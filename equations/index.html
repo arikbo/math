@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>תרגול משוואות | עתידים</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f4f6fb; --card:#ffffff; --ink:#1b2236; --muted:#667089; --line:#e3e7f0;
+  --brand:#7a3cf0; --brand-soft:#f0e9ff; --ok:#14935f; --ok-soft:#e3f6ee; --bad:#d63b3b; --bad-soft:#fdecec;
+  --radius:18px;
+}
+*{box-sizing:border-box}
+body{margin:0;font-family:'Heebo',Arial,sans-serif;background:var(--bg);color:var(--ink);direction:rtl}
+.wrap{max-width:980px;margin:0 auto;padding:20px 16px 40px}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:16px}
+h1{font-size:26px;margin:0;font-weight:800}
+h1 span{color:var(--brand)}
+.nav a{color:var(--brand);text-decoration:none;font-weight:600;font-size:15px;background:var(--brand-soft);padding:8px 14px;border-radius:999px}
+.stats{display:flex;gap:10px;flex-wrap:wrap}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:8px 14px;text-align:center;min-width:86px}
+.stat b{display:block;font-size:20px}
+.stat small{color:var(--muted);font-size:12px}
+.levels{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 14px}
+.lv{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:9px 16px;font:inherit;font-size:15px;cursor:pointer}
+.lv small{color:var(--muted);margin-inline-start:6px;font-size:13px}
+.lv.on{background:var(--brand);border-color:var(--brand);color:#fff;font-weight:600}
+.lv.on small{color:#e8dcff}
+.grid{display:grid;grid-template-columns:1.25fr 1fr;gap:16px}
+@media(max-width:820px){.grid{grid-template-columns:1fr}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:20px;box-shadow:0 2px 10px rgba(27,34,54,.04)}
+.qtitle{font-size:14px;color:var(--muted);font-weight:600;margin-bottom:6px}
+.ltr{direction:ltr;unicode-bidi:isolate;display:inline-block}
+.board{background:#fbfaff;border:1px solid var(--line);border-radius:14px;padding:12px 14px;min-height:120px}
+.row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 6px;border-bottom:1px dashed #e8e3f6;direction:ltr}
+.row:last-child{border-bottom:0}
+.eqn{font-size:24px;font-weight:500;letter-spacing:.3px;white-space:nowrap}
+.row.cur .eqn{font-size:30px;font-weight:700;color:var(--brand)}
+.row.done .eqn{color:var(--ok)}
+.opn{font-size:16px;color:#9a4b0c;background:#fff4e8;border-radius:8px;padding:2px 10px;white-space:nowrap}
+.tools{margin-top:14px}
+.tools .lbl{font-weight:600;margin-bottom:6px}
+.opsel{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.opbtn{font:inherit;font-size:20px;width:48px;height:46px;border:2px solid var(--line);background:#fff;border-radius:12px;cursor:pointer}
+.opbtn.on{border-color:var(--brand);background:var(--brand-soft);color:var(--brand);font-weight:700}
+.opsel input{font:inherit;font-size:20px;width:120px;padding:9px 12px;border:2px solid var(--line);border-radius:12px;direction:ltr;text-align:center;outline:none}
+.opsel input:focus,.field input:focus{border-color:var(--brand)}
+.btn{font:inherit;font-size:16px;font-weight:600;border:0;border-radius:12px;padding:11px 18px;cursor:pointer}
+.btn.primary{background:var(--brand);color:#fff}
+.btn.ghost{background:var(--brand-soft);color:var(--brand)}
+.btn.soft{background:#f1f2f6;color:var(--ink)}
+.btn.warm{background:#fff1e3;color:#9a4b0c}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.field{display:flex;align-items:center;gap:8px;margin-top:6px;direction:ltr;justify-content:flex-end}
+.field span{font-size:22px;font-weight:700}
+.field input{font:inherit;font-size:22px;width:110px;padding:9px 12px;border:2px solid var(--line);border-radius:12px;text-align:center;outline:none}
+.fb{margin-top:14px;padding:12px 16px;border-radius:12px;font-weight:600;display:none;line-height:1.7}
+.fb.ok{display:block;background:var(--ok-soft);color:var(--ok)}
+.fb.bad{display:block;background:var(--bad-soft);color:var(--bad)}
+.fb.hint{display:block;background:#fff6ec;color:#9a4b0c}
+.side h3{margin:0 0 8px;font-size:17px}
+.side ol,.side ul{margin:0;padding-inline-start:22px;line-height:1.9}
+.sol{display:none;margin-top:14px;border-top:1px dashed var(--line);padding-top:12px}
+.sol.show{display:block}
+.balance{display:block;margin:4px auto 10px;max-width:280px}
+.muted{color:var(--muted);font-size:14px}
+footer{margin-top:28px;text-align:center;color:var(--muted);font-size:13px}
+footer .h{direction:ltr;unicode-bidi:isolate}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>תרגול <span>משוואות</span></h1>
+    <div class="stats">
+      <div class="stat"><b id="sOk">0</b><small>נפתרו לבד</small></div>
+      <div class="stat"><b id="sAll">0</b><small>משוואות</small></div>
+      <div class="stat"><b id="sStreak">0</b><small>ברצף 🔥</small></div>
+    </div>
+  </header>
+  <div class="nav" style="margin-bottom:12px"><a href="../">← לתרגול פונקציה קווית</a></div>
+
+  <div class="levels" id="levels">
+    <button class="lv on" data-l="1">רמה 1<small>צעד אחד</small></button>
+    <button class="lv" data-l="2">רמה 2<small>שני צעדים</small></button>
+    <button class="lv" data-l="3">רמה 3<small>נעלם בשני האגפים</small></button>
+    <button class="lv" data-l="4">רמה 4<small>סוגריים</small></button>
+  </div>
+
+  <div class="grid">
+    <div class="card">
+      <div class="qtitle">פתרו את המשוואה – כל פעולה נעשית על שני האגפים</div>
+      <div class="board" id="board"></div>
+
+      <div class="tools" id="tools">
+        <div class="lbl">הפעולה הבאה על שני האגפים:</div>
+        <div class="opsel">
+          <button class="opbtn on" data-o="-">−</button>
+          <button class="opbtn" data-o="+">+</button>
+          <button class="opbtn" data-o=":">:</button>
+          <button class="opbtn" data-o="*">·</button>
+          <input id="inOp" autocomplete="off" placeholder="5 / 3x">
+          <button class="btn primary" id="bApply">בצעו</button>
+          <button class="btn warm" id="bExpand" style="display:none">פתיחת סוגריים</button>
+        </div>
+        <div class="actions">
+          <button class="btn soft" id="bUndo">↶ צעד אחורה</button>
+          <button class="btn ghost" id="bHint">רמז לצעד הבא</button>
+          <button class="btn soft" id="bSol">פתרון מלא</button>
+          <button class="btn soft" id="bNext">משוואה חדשה ←</button>
+        </div>
+        <div style="margin-top:14px" class="muted">יודעים כבר את התשובה? כתבו אותה ישר:</div>
+        <div class="field"><span>x =</span><input id="inX" autocomplete="off"><button class="btn ghost" id="bCheck">בדיקה</button></div>
+      </div>
+      <div class="fb" id="fb"></div>
+      <div class="sol" id="sol"><h3>פתרון מלא</h3><div id="solBody"></div></div>
+    </div>
+
+    <div class="card side">
+      <svg class="balance" viewBox="0 0 280 150" aria-hidden="true">
+        <rect x="134" y="40" width="12" height="96" rx="4" fill="#cdbdf6"/>
+        <rect x="90" y="132" width="100" height="12" rx="6" fill="#b9a4f2"/>
+        <rect x="30" y="34" width="220" height="8" rx="4" fill="#7a3cf0"/>
+        <circle cx="140" cy="36" r="9" fill="#7a3cf0"/>
+        <path d="M40 42 L20 92 H90 L70 42" fill="none" stroke="#b9a4f2" stroke-width="3"/>
+        <path d="M210 42 L190 92 H260 L240 42" fill="none" stroke="#b9a4f2" stroke-width="3"/>
+        <rect x="18" y="92" width="74" height="10" rx="5" fill="#7a3cf0"/>
+        <rect x="188" y="92" width="74" height="10" rx="5" fill="#7a3cf0"/>
+      </svg>
+      <h3>המשוואה היא מאזניים</h3>
+      <ul>
+        <li>מה שעושים לאגף אחד – עושים גם לשני.</li>
+        <li>מוסיפים או מחסירים כדי להעביר מספרים ואיברים עם x.</li>
+        <li>בסוף מחלקים במקדם של x.</li>
+        <li>בסוגריים: פותחים אותם, או מחלקים את שני האגפים במספר שלפניהם.</li>
+        <li>בודקים: מציבים את התשובה במשוואה המקורית.</li>
+      </ul>
+      <p class="muted">איך כותבים את הפעולה? בוחרים סימן וכותבים מספר (5) או איבר עם x (3x).</p>
+    </div>
+  </div>
+
+  <footer>נבנה על ידי: אריק - <span class="h">@mathfun.with.arik</span> · חטיבת הביניים עתידים, חולון</footer>
+</div>
+
+<script>
+/* ---------- שברים ---------- */
+function gcd(a,b){a=Math.abs(a);b=Math.abs(b);while(b){[a,b]=[b,a%b]}return a||1}
+function F(n,d=1){if(d<0){n=-n;d=-d}const g=gcd(n,d);return{n:n/g,d:d/g}}
+const add=(a,b)=>F(a.n*b.d+b.n*a.d,a.d*b.d), sub=(a,b)=>F(a.n*b.d-b.n*a.d,a.d*b.d),
+      mul=(a,b)=>F(a.n*b.n,a.d*b.d), div=(a,b)=>F(a.n*b.d,a.d*b.n), eq=(a,b)=>a.n===b.n&&a.d===b.d,
+      isZ=a=>a.n===0, isOne=a=>a.n===1&&a.d===1;
+const M='−';
+function fs(a){const s=a.d===1?String(Math.abs(a.n)):Math.abs(a.n)+'/'+a.d;return (a.n<0?M:'')+s}
+function fp(a){return a.n<0?'('+fs(a)+')':fs(a)}
+
+/* ---------- אגף: k(ax+b) או ax+b ---------- */
+const clone=o=>JSON.parse(JSON.stringify(o));
+function lin(a,b){
+  let s='';
+  if(!isZ(a)){const c=a.d===1?(isOne(a)?'':eq(a,F(-1))?M:fs(a)):'('+fs(a)+')';s=c+'x'}
+  if(!isZ(b)){if(!s)s=fs(b);else s+=(b.n<0?' '+M+' ':' + ')+fs(F(Math.abs(b.n),b.d))}
+  return s||'0';
+}
+function sideStr(S){
+  if(!S.p)return lin(S.a,S.b);
+  const k=isOne(S.k)?'':eq(S.k,F(-1))?M:fs(S.k);
+  return k+'('+lin(S.a,S.b)+')';
+}
+const eqStr=E=>sideStr(E.L)+' = '+sideStr(E.R);
+const sideVal=(S,x)=>{const v=add(mul(S.a,x),S.b);return S.p?mul(S.k,v):v};
+function expand(S){if(!S.p)return S;return{p:false,k:F(1),a:mul(S.k,S.a),b:mul(S.k,S.b)}}
+function opStr(op,t){
+  if(op==='expand')return 'פתיחת סוגריים';
+  const v=lin(t.a,t.b);
+  if(op==='+'||op==='-'){let neg=(t.a.n||t.b.n)<0,body=v.replace(/^−/,'');const real=op==='-'?!neg:neg;return '/ '+(real?M:'+')+' '+body}
+  return '/ '+(op===':'?':':'·')+' '+(t.b.n<0?'('+v+')':v);
+}
+function applyOp(E,op,t){ // מחזיר משוואה חדשה או מחרוזת שגיאה
+  const N=clone(E);
+  if(op==='expand'){N.L=expand(N.L);N.R=expand(N.R);return N}
+  if(op==='+'||op==='-'){
+    if(N.L.p||N.R.p)return 'כשיש סוגריים, קודם פותחים אותם (או מחלקים את שני האגפים במספר שלפני הסוגריים).';
+    const f=op==='+'?add:sub;for(const S of[N.L,N.R]){S.a=f(S.a,t.a);S.b=f(S.b,t.b)}return N;
+  }
+  if(!isZ(t.a))return 'כופלים ומחלקים רק במספר, לא באיבר עם x.';
+  if(isZ(t.b))return op===':'?'אי אפשר לחלק באפס.':'כפל באפס מוחק את המשוואה – בחרו מספר אחר.';
+  const c=op===':'?div(F(1),t.b):t.b;
+  for(const S of[N.L,N.R]){if(S.p){S.k=mul(S.k,c);if(isOne(S.k))S.p=false}else{S.a=mul(S.a,c);S.b=mul(S.b,c)}}
+  return N;
+}
+function solvedX(E){
+  const {L,R}=E;if(L.p||R.p)return null;
+  if(isOne(L.a)&&isZ(L.b)&&isZ(R.a))return R.b;
+  if(isOne(R.a)&&isZ(R.b)&&isZ(L.a))return L.b;
+  return null;
+}
+function nextStep(E){ // הצעד הבא הטבעי
+  const {L,R}=E;
+  if(L.p||R.p){
+    const P=L.p?L:R,O=L.p?R:L;
+    if(!O.p&&isZ(O.a)&&div(O.b,P.k).d===1)return{op:':',t:{a:F(0),b:P.k},why:'מחלקים את שני האגפים ב־'+fs(P.k)+', המספר שלפני הסוגריים.'};
+    return{op:'expand',why:'פותחים סוגריים: כופלים את המספר שלפני הסוגריים בכל איבר שבתוכם.'};
+  }
+  if(isZ(L.a)&&!isZ(R.a)){
+    if(!isZ(R.b))return{op:'-',t:{a:F(0),b:R.b},why:'ה־x נמצא באגף ימין. מעבירים את המספר החופשי לאגף שמאל: '+(R.b.n>0?'מחסירים ':'מוסיפים ')+fs(F(Math.abs(R.b.n),R.b.d))+' משני האגפים.'};
+    if(!isOne(R.a))return{op:':',t:{a:F(0),b:R.a},why:'מחלקים את שני האגפים במקדם של x, כלומר ב־'+fs(R.a)+'.'};
+    return null;
+  }
+  if(!isZ(R.a)){const t={a:R.a,b:F(0)};return{op:'-',t,why:'מעבירים את האיברים עם x לאגף שמאל: '+(R.a.n>0?'מחסירים ':'מוסיפים ')+lin(F(Math.abs(R.a.n),R.a.d),F(0))+' משני האגפים.'}}
+  if(!isZ(L.b)){return{op:'-',t:{a:F(0),b:L.b},why:'מעבירים את המספר החופשי לאגף ימין: '+(L.b.n>0?'מחסירים ':'מוסיפים ')+fs(F(Math.abs(L.b.n),L.b.d))+' משני האגפים.'}}
+  if(!isOne(L.a))return{op:':',t:{a:F(0),b:L.a},why:'מחלקים את שני האגפים במקדם של x, כלומר ב־'+fs(L.a)+'.'};
+  return null;
+}
+
+/* ---------- יצירת משוואה ---------- */
+const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const nz=(a,b)=>{let v;do v=rnd(a,b);while(!v);return v};
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const S0=(a,b)=>({p:false,k:F(1),a:F(a),b:F(b)});
+function gen(level){
+  const x=nz(-9,9);
+  if(level===1){
+    if(Math.random()<.5){const a=nz(-12,12);return{L:S0(1,a),R:S0(0,x+a)}}
+    const a=pick([2,3,4,5,6,7,8,9,-2,-3,-4,-5]);return{L:S0(a,0),R:S0(0,a*x)};
+  }
+  if(level===2){const a=pick([2,3,4,5,6,7,8,-2,-3,-4,-5]),b=nz(-15,15);
+    return Math.random()<.8?{L:S0(a,b),R:S0(0,a*x+b)}:{L:S0(0,a*x+b),R:S0(a,b)}}
+  if(level===3){let a,c;do{a=nz(-7,9);c=nz(-7,9)}while(a===c);const b=nz(-15,15),d=a*x+b-c*x;
+    return{L:S0(a,b),R:S0(c,d)}}
+  const k=pick([2,3,4,5,-2,-3]),b=nz(-8,8);
+  if(Math.random()<.6)return{L:{p:true,k:F(k),a:F(1),b:F(b)},R:S0(0,k*(x+b))};
+  let c;do c=nz(-5,7);while(c===k);const d=k*(x+b)-c*x;
+  return{L:{p:true,k:F(k),a:F(1),b:F(b)},R:S0(c,d)};
+}
+
+/* ---------- מצב ---------- */
+let level=1,E0=null,hist=[],op='-',revealed=false,counted=false;
+const st={ok:0,all:0,streak:0};
+const $=id=>document.getElementById(id);
+const L_=s=>'<span class="ltr">'+s+'</span>';
+function cur(){return hist[hist.length-1].E}
+function render(){
+  const done=solvedX(cur())!==null;
+  $('board').innerHTML=hist.map((h,i)=>{
+    const last=i===hist.length-1,next=hist[i+1];
+    return `<div class="row ${last?'cur':''} ${last&&done?'done':''}"><span class="eqn">${eqStr(h.E)}</span>${next?`<span class="opn">${opStr(next.op,next.t)}</span>`:''}</div>`;
+  }).join('');
+  const hasP=cur().L.p||cur().R.p;
+  $('bExpand').style.display=hasP?'':'none';
+  $('bUndo').disabled=hist.length<2;
+}
+function fb(cls,m){$('fb').className='fb '+cls;$('fb').innerHTML=m}
+function newQ(){
+  E0=gen(level);hist=[{E:E0}];revealed=false;counted=false;
+  $('fb').className='fb';$('sol').className='sol';$('inOp').value='';$('inX').value='';render();
+}
+function parseTerm(s){
+  s=s.replace(/[−–—]/g,'-').replace(/\s+/g,'').replace(/[()]/g,'');if(!s)return null;
+  const m=s.match(/^([+-]?)(\d*)(?:\/(\d+))?(x?)$/);if(!m||(!m[2]&&!m[4]))return null;
+  const sg=m[1]==='-'?-1:1,num=m[2]?+m[2]:1,den=m[3]?+m[3]:1,v=F(sg*num,den);
+  return m[4]?{a:v,b:F(0)}:{a:F(0),b:v};
+}
+function finish(x,self){
+  if(counted)return;counted=true;st.all++;
+  if(self&&!revealed){st.ok++;st.streak++}else st.streak=0;
+  $('sOk').textContent=st.ok;$('sAll').textContent=st.all;$('sStreak').textContent=st.streak;
+  const l=sideVal(E0.L,x),r=sideVal(E0.R,x);
+  fb('ok','🎉 כל הכבוד! '+L_('x = '+fs(x))+'<br>בדיקה – מציבים '+L_('x = '+fs(x))+' במשוואה המקורית: אגף שמאל = '+L_(fs(l))+', אגף ימין = '+L_(fs(r))+' ✔');
+}
+function doOp(o,t){
+  const N=applyOp(cur(),o,t);
+  if(typeof N==='string'){fb('hint',N);return}
+  hist.push({E:N,op:o,t});$('fb').className='fb';render();
+  const x=solvedX(N);if(x!==null)finish(x,true);
+}
+function apply(){
+  if(solvedX(cur())!==null){fb('hint','המשוואה כבר פתורה. לחצו על "משוואה חדשה".');return}
+  const t=parseTerm($('inOp').value);
+  if(!t){fb('hint','כתבו מספר (למשל 5) או איבר עם x (למשל 3x).');return}
+  doOp(op,t);$('inOp').value='';$('inOp').focus();
+}
+function hint(){
+  const s=nextStep(cur());
+  if(!s){fb('hint','המשוואה כבר פתורה!');return}
+  fb('hint','💡 '+s.why+(s.op!=='expand'?' הפעולה: '+L_(opStr(s.op,s.t)):''));
+}
+function fullSol(){
+  revealed=true;let E=E0,rows=[eqStr(E)],guard=0,s;
+  const lines=[];
+  while((s=nextStep(E))&&guard++<8){E=applyOp(E,s.op,s.t);lines.push({why:s.why,eq:eqStr(E),op:s.op==='expand'?'':opStr(s.op,s.t)})}
+  const x=solvedX(E);
+  $('solBody').innerHTML='<ol><li>המשוואה: '+L_('<b>'+rows[0]+'</b>')+'</li>'+lines.map(l=>'<li>'+l.why+'<br>'+L_('<b>'+l.eq+'</b>'+(l.op?'&nbsp;&nbsp;<span class="opn">'+l.op+'</span>':''))+'</li>').join('')+
+    '<li>בדיקה: מציבים '+L_('x = '+fs(x))+' ומקבלים בשני האגפים '+L_(fs(sideVal(E0.L,x)))+' ✔</li></ol>';
+  $('sol').className='sol show';
+}
+function checkX(){
+  const t=parseTerm($('inX').value);
+  if(!t||!isZ(t.a)){fb('hint','כתבו מספר, למשל 4 או −3.');return}
+  const x=t.b,ok=eq(sideVal(E0.L,x),sideVal(E0.R,x));
+  if(ok){finish(x,true)}else fb('bad','לא מדויק: כשמציבים '+L_('x = '+fs(x))+' אגף שמאל שווה '+L_(fs(sideVal(E0.L,x)))+' ואגף ימין שווה '+L_(fs(sideVal(E0.R,x)))+'. נסו שוב או פתרו צעד־צעד.');
+}
+
+/* ---------- אירועים ---------- */
+document.querySelectorAll('.opbtn').forEach(b=>b.onclick=()=>{document.querySelectorAll('.opbtn').forEach(x=>x.classList.toggle('on',x===b));op=b.dataset.o;$('inOp').focus()});
+$('levels').onclick=e=>{const b=e.target.closest('.lv');if(!b)return;document.querySelectorAll('.lv').forEach(x=>x.classList.toggle('on',x===b));level=+b.dataset.l;newQ()};
+$('bApply').onclick=apply;
+$('bExpand').onclick=()=>doOp('expand',null);
+$('bUndo').onclick=()=>{if(hist.length>1){hist.pop();$('fb').className='fb';render()}};
+$('bHint').onclick=hint;$('bSol').onclick=()=>{if(!counted){revealed=true}fullSol()};
+$('bNext').onclick=()=>{if(!counted&&hist.length>1){st.streak=0;$('sStreak').textContent=0}newQ()};
+$('bCheck').onclick=checkX;
+$('inOp').addEventListener('keydown',e=>{if(e.key==='Enter')apply()});
+$('inX').addEventListener('keydown',e=>{if(e.key==='Enter')checkX()});
+newQ();
+</script>
+</body>
+</html>
