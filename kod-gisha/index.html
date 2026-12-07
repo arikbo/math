@@ -3,178 +3,173 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#0b1020">
+<meta name="theme-color" content="#2e1f13">
 <title>תעלומת הטלפון – קוד גישה לנייד</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700;800;900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@700;900&family=Heebo:wght@400;500;700;800;900&display=swap" rel="stylesheet">
 <style>
 :root{
-  --bg:#0b1020; --card:rgba(255,255,255,.07); --card2:rgba(255,255,255,.12);
-  --line:rgba(255,255,255,.14); --text:#f3f5fb; --muted:#9aa3bd;
-  --accent:#4dd0e1; --accent2:#7c5cff; --ok:#34d399; --bad:#fb7185; --gold:#fbbf24;
+  --paper:#f4e8cf; --paper2:#ead9b5; --card:#fbf5e6; --ink:#3a2817; --muted:#7d6447;
+  --line:rgba(58,40,23,.2); --red:#a8322a; --brass:#b07d2a; --ok:#4c7a37; --bad:#a8322a;
+  --accent:#a8322a;
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%}
 body{
-  font-family:'Heebo',system-ui,sans-serif;color:var(--text);
-  background:radial-gradient(1200px 700px at 80% -10%,#1d2a5a 0%,transparent 60%),
-             radial-gradient(900px 600px at -10% 110%,#2a1650 0%,transparent 60%),#070a14;
+  font-family:'Heebo',system-ui,sans-serif;color:var(--ink);
+  background:radial-gradient(ellipse at 50% 40%,#5a3d26 0%,#2e1f13 60%,#1a110a 100%);
   display:flex;align-items:center;justify-content:center;min-height:100%;
 }
-/* ---------- phone frame (desktop) ---------- */
-.phone{
-  position:relative;width:390px;height:800px;max-height:calc(100vh - 32px);
-  border-radius:54px;padding:12px;background:#111;
-  box-shadow:0 0 0 2px #2b2b2e,0 0 0 9px #0c0c0d,0 40px 90px rgba(0,0,0,.6),inset 0 0 0 1px #333;
-}
-.screen{
-  position:relative;width:100%;height:100%;border-radius:44px;overflow:hidden;
-  background:linear-gradient(160deg,#141b36 0%,#0b1020 55%,#120b26 100%);
-  display:flex;flex-direction:column;
-}
+.serif{font-family:'Frank Ruhl Libre',serif}
+/* ---------- phone frame ---------- */
+.phone{position:relative;width:390px;height:800px;max-height:calc(100vh - 32px);border-radius:54px;padding:12px;background:#1b1410;
+  box-shadow:0 0 0 2px #4a3a2c,0 0 0 9px #120d09,0 40px 90px rgba(0,0,0,.65)}
+.screen{position:relative;width:100%;height:100%;border-radius:44px;overflow:hidden;display:flex;flex-direction:column;color:var(--ink);
+  background:
+   radial-gradient(ellipse at 20% 0%,rgba(255,255,255,.55),transparent 55%),
+   radial-gradient(ellipse at 100% 100%,rgba(150,100,40,.25),transparent 60%),
+   repeating-linear-gradient(0deg,transparent 0 27px,rgba(120,80,40,.06) 27px 28px),
+   var(--paper);
+  transition:background .4s}
+.screen.dark{color:#f4e8cf;background:radial-gradient(ellipse at 50% 0%,#5b3b22 0%,#2a1c11 55%,#160e08 100%)}
 .island{position:absolute;top:10px;left:50%;transform:translateX(-50%);width:118px;height:34px;background:#000;border-radius:20px;z-index:5}
 .status{display:flex;justify-content:space-between;align-items:center;padding:16px 30px 0;height:50px;font-size:15px;font-weight:700;direction:ltr;flex-shrink:0}
 .status .icons{display:flex;gap:6px;align-items:center;font-size:12px}
-.batt{width:24px;height:12px;border:1.5px solid #fff;border-radius:4px;position:relative;padding:1.5px}
-.batt i{display:block;height:100%;width:70%;background:#fff;border-radius:1.5px}
-.home-bar{position:absolute;bottom:8px;left:50%;transform:translateX(-50%);width:130px;height:5px;border-radius:3px;background:rgba(255,255,255,.55)}
+.batt{width:24px;height:12px;border:1.5px solid currentColor;border-radius:4px;padding:1.5px}
+.batt i{display:block;height:100%;width:70%;background:currentColor;border-radius:1.5px}
+.home-bar{position:absolute;bottom:8px;left:50%;transform:translateX(-50%);width:130px;height:5px;border-radius:3px;background:currentColor;opacity:.45}
 .view{flex:1;overflow-y:auto;overflow-x:hidden;padding:10px 22px 34px;scrollbar-width:none}
 .view::-webkit-scrollbar{display:none}
-
-/* phone-sized devices: the real phone is the frame */
 @media (max-width:520px){
-  body{display:block;background:#0b1020}
+  body{display:block;background:var(--paper)}
   .phone{width:100%;height:100dvh;max-height:none;border-radius:0;padding:0;box-shadow:none;background:none}
   .screen{border-radius:0}
   .island,.status,.home-bar{display:none}
   .view{padding:calc(env(safe-area-inset-top) + 14px) 18px calc(env(safe-area-inset-bottom) + 24px)}
 }
-
 /* ---------- generic ---------- */
 .fade{animation:fade .35s ease both}
 @keyframes fade{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
-h1{font-size:26px;font-weight:900;margin:6px 0 4px;text-align:center}
-h2{font-size:21px;font-weight:800;margin:4px 0 10px}
+h1{font-family:'Frank Ruhl Libre',serif;font-size:30px;font-weight:900;margin:6px 0 2px;text-align:center}
+h2{font-family:'Frank Ruhl Libre',serif;font-size:22px;font-weight:900;margin:4px 0 10px}
 p{line-height:1.6;margin:6px 0}
 .muted{color:var(--muted)}
 .center{text-align:center}
-.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:16px;backdrop-filter:blur(8px)}
-.btn{
-  display:block;width:100%;border:0;border-radius:16px;padding:15px 16px;margin-top:14px;
-  font:800 17px 'Heebo',sans-serif;color:#fff;cursor:pointer;
-  background:linear-gradient(135deg,#2f80ff,#7c5cff);box-shadow:0 10px 24px rgba(76,92,255,.35);
-  transition:transform .12s,filter .12s;
-}
-.btn:active{transform:scale(.97)}
-.btn:disabled{filter:grayscale(.8) brightness(.7);cursor:default}
-.btn.ghost{background:var(--card);box-shadow:none;border:1px solid var(--line);font-weight:700}
-.btn.small{padding:10px 12px;font-size:15px;margin-top:8px}
-label.lbl{display:block;font-size:14px;color:var(--muted);margin:12px 4px 6px;font-weight:500}
-input.field{
-  width:100%;padding:14px 16px;border-radius:14px;border:1px solid var(--line);
-  background:rgba(255,255,255,.06);color:var(--text);font:500 17px 'Heebo',sans-serif;outline:none;
-}
-input.field:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(77,208,225,.2)}
-.err{color:var(--bad);font-size:14px;min-height:20px;margin-top:6px;text-align:center}
-
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;box-shadow:0 2px 0 rgba(58,40,23,.08)}
+.btn{display:block;width:100%;border:0;border-radius:12px;padding:15px 16px;margin-top:14px;
+  font:800 17px 'Heebo',sans-serif;color:#fbf5e6;cursor:pointer;background:var(--red);
+  box-shadow:0 3px 0 #6e1f19,0 8px 18px rgba(110,31,25,.25);transition:transform .12s}
+.btn:active{transform:translateY(2px);box-shadow:0 1px 0 #6e1f19}
+.btn.ghost{background:transparent;color:var(--ink);border:1.5px solid var(--ink);box-shadow:none;font-weight:700}
+.screen.dark .btn.ghost{color:#f4e8cf;border-color:rgba(244,232,207,.6)}
+.btn.small{padding:9px 12px;font-size:15px;margin-top:8px}
+label.lbl{display:block;font-size:14px;color:var(--muted);margin:12px 4px 6px;font-weight:700}
+input.field{width:100%;padding:13px 14px;border-radius:10px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font:500 17px 'Heebo',sans-serif;outline:none}
+input.field:focus{border-color:var(--brass);box-shadow:0 0 0 3px rgba(176,125,42,.2)}
+.err{color:var(--bad);font-size:14px;min-height:20px;margin-top:6px;text-align:center;font-weight:700}
 /* ---------- login ---------- */
-.badge{width:84px;height:84px;margin:14px auto 6px;border-radius:26px;display:grid;place-items:center;font-size:48px;
-  background:linear-gradient(145deg,#243b7a,#3b1e6e);box-shadow:0 12px 30px rgba(0,0,0,.4),inset 0 1px 0 rgba(255,255,255,.2)}
-.cases{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.case{
-  border:1px solid var(--line);background:var(--card);border-radius:16px;padding:12px 8px;cursor:pointer;
-  text-align:center;color:var(--text);font:700 16px 'Heebo',sans-serif;transition:.15s;
-}
-.case .ico{font-size:24px;display:block;margin-bottom:2px}
-.case.sel{border-color:var(--accent);background:rgba(77,208,225,.14);box-shadow:0 0 0 2px rgba(77,208,225,.35)}
-.credit{font-size:11px;color:var(--muted);text-align:center;margin-top:18px;opacity:.75;direction:rtl}
-
-/* ---------- story (messages) ---------- */
-.chat-head{display:flex;align-items:center;gap:10px;padding-bottom:10px;border-bottom:1px solid var(--line);margin-bottom:12px}
-.avatar{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;font-size:22px;background:linear-gradient(135deg,#ff9a62,#ff5e8a)}
-.bubble{max-width:85%;padding:10px 14px;border-radius:20px 20px 20px 6px;background:#262d47;margin:6px 0;line-height:1.5;
-  opacity:0;animation:pop .35s ease forwards}
-.bubble.me{margin-right:auto;border-radius:20px 20px 6px 20px;background:#2f6bff}
+.head-wrap{position:relative;text-align:center;padding-top:8px}
+.badge{width:80px;height:80px;margin:8px auto 4px;border-radius:50%;display:grid;place-items:center;font-size:44px;
+  background:var(--card);border:3px double var(--brass);box-shadow:0 4px 12px rgba(58,40,23,.18)}
+.stamp{position:absolute;top:10px;left:-4px;transform:rotate(-14deg);color:var(--red);border:3px solid var(--red);border-radius:8px;
+  padding:2px 10px;font:900 15px 'Frank Ruhl Libre',serif;opacity:.8;letter-spacing:1px}
+.cases{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:4px}
+.case{position:relative;border:0;cursor:pointer;color:var(--ink);font:800 16px 'Heebo',sans-serif;
+  background:linear-gradient(#e0c48e,#d6b67a);border-radius:4px 10px 10px 10px;padding:16px 8px 12px;margin-top:10px;
+  box-shadow:0 2px 0 #a8874c,0 4px 10px rgba(58,40,23,.18);transition:.15s}
+.case::before{content:"";position:absolute;top:-10px;right:0;width:46%;height:12px;background:#e0c48e;border-radius:6px 6px 0 0}
+.case .ico{font-size:22px;display:block;margin-bottom:2px}
+.case.sel{background:linear-gradient(#f0d9a6,#e6c88c);outline:2.5px solid var(--red);outline-offset:2px}
+.case.sel::before{background:#f0d9a6}
+.credit{font-size:11px;color:var(--muted);text-align:center;margin-top:18px}
+/* ---------- story ---------- */
+.chat-head{display:flex;align-items:center;gap:10px;padding-bottom:10px;border-bottom:1.5px dashed var(--line);margin-bottom:12px}
+.avatar{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;font-size:22px;background:var(--card);border:2px solid var(--brass)}
+.bubble{max-width:85%;padding:10px 14px;border-radius:16px 16px 16px 4px;background:var(--card);border:1px solid var(--line);margin:6px 0;line-height:1.5;
+  opacity:0;animation:pop .35s ease forwards;box-shadow:0 2px 0 rgba(58,40,23,.06)}
+.bubble.me{margin-right:auto;border-radius:16px 16px 4px 16px;background:#6b4a2b;color:#fbf5e6;border-color:transparent}
 @keyframes pop{from{opacity:0;transform:translateY(8px) scale(.96)}to{opacity:1;transform:none}}
-
 /* ---------- task ---------- */
 .topbar{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
-.icon-btn{border:0;background:var(--card);color:var(--text);width:38px;height:38px;border-radius:12px;font-size:18px;cursor:pointer}
-.icon-btn:disabled{opacity:.3}
+.icon-btn{border:1.5px solid var(--line);background:var(--card);color:var(--ink);width:38px;height:38px;border-radius:10px;font-size:18px;cursor:pointer}
 .slots{display:flex;gap:8px;direction:ltr}
-.slot{width:30px;height:38px;border-radius:10px;border:1.5px dashed var(--line);display:grid;place-items:center;font-weight:900;font-size:18px;color:var(--accent)}
-.slot.filled{border-style:solid;border-color:var(--accent);background:rgba(77,208,225,.1)}
-.slot.cur{border-color:#fff}
-.task-tag{display:inline-block;font-size:13px;font-weight:800;color:var(--accent);letter-spacing:.5px;background:rgba(77,208,225,.12);padding:3px 10px;border-radius:999px}
+.slot{width:30px;height:38px;border-radius:6px;border:1.5px dashed var(--muted);display:grid;place-items:center;font-weight:900;font-size:16px;color:var(--red)}
+.slot.filled{border-style:solid;border-color:var(--ink);background:var(--card)}
+.slot.cur{border-color:var(--red);border-width:2px}
+.task-tag{display:inline-block;font:900 14px 'Frank Ruhl Libre',serif;color:var(--red);border:2px solid var(--red);padding:1px 10px;border-radius:6px;transform:rotate(-2deg)}
 .q{font-size:17.5px;font-weight:600;line-height:1.6;margin:10px 0}
 .visual{margin:10px 0;display:flex;justify-content:center}
-.note{font-size:14px;color:#c8cee0;background:rgba(251,191,36,.08);border:1px solid rgba(251,191,36,.25);border-radius:14px;padding:9px 12px;margin-top:10px}
-.note b{color:var(--gold)}
+.note{font-size:14px;color:var(--ink);background:#f7e7b8;border-right:4px solid var(--brass);border-radius:6px;padding:9px 12px;margin-top:10px;
+  box-shadow:0 2px 6px rgba(58,40,23,.12);transform:rotate(-.6deg)}
+.note b{color:var(--red)}
 .rects{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;width:100%}
-.rect-card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:8px 4px;text-align:center}
-.rect-card .t{font-weight:800;color:var(--accent);font-size:15px}
+.rect-card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 4px;text-align:center}
+.rect-card .t{font-weight:800;color:var(--red);font-size:15px}
 .rect-card svg{display:block;margin:4px auto}
-.rect-card .d{font-size:12.5px;color:var(--muted)}
+.rect-card .d{font-size:13px;color:var(--muted)}
 .pv{direction:ltr;display:grid;grid-template-columns:repeat(4,1fr);gap:6px;width:100%}
-.pv > div{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:8px 2px;text-align:center}
+.pv > div{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 2px;text-align:center}
 .pv .h{font-size:13px;color:var(--muted);direction:rtl}
 .pv .v{font-size:26px;font-weight:900;margin-top:2px}
-.pv .v.q{color:var(--gold);font-size:26px;margin:2px 0 0}
-.pv .target{border-color:var(--gold);box-shadow:0 0 0 2px rgba(251,191,36,.3)}
+.pv .v.q{color:var(--brass);margin:2px 0 0}
+.pv .target{border:2px solid var(--red)}
 .clues{list-style:none;padding:0;margin:10px 0 0}
-.clues li{background:var(--card);border-radius:12px;padding:8px 12px;margin:6px 0;font-size:15.5px}
+.clues li{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:8px 12px;margin:6px 0;font-size:15.5px}
 .illus{font-size:26px;line-height:1.5;text-align:center;letter-spacing:2px}
 .illus small{font-size:13px;color:var(--muted);display:block;letter-spacing:0}
-
 .answer-row{display:flex;align-items:center;justify-content:center;gap:12px;margin:14px 0 4px}
-.answer-box{width:58px;height:62px;border-radius:18px;border:2px solid var(--accent);display:grid;place-items:center;font-size:38px;font-weight:900;background:rgba(77,208,225,.08)}
-.answer-box.empty{color:transparent;border-style:dashed}
+.answer-box{width:58px;height:62px;border-radius:10px;border:2px solid var(--ink);display:grid;place-items:center;font-size:36px;font-weight:900;background:var(--card)}
+.answer-box.empty{color:transparent;border-style:dashed;border-color:var(--muted)}
 .keypad{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;direction:ltr;margin-top:10px}
-.key{height:58px;border-radius:50%;width:58px;margin:auto;border:0;background:rgba(255,255,255,.1);color:#fff;
-  font:500 26px 'Heebo',sans-serif;cursor:pointer;transition:background .1s,transform .1s}
-.key:active{background:rgba(255,255,255,.3);transform:scale(.94)}
-.key.fn{background:none;font-size:15px;font-weight:700;color:var(--muted)}
+.key{height:58px;border-radius:50%;width:58px;margin:auto;border:0;cursor:pointer;font:500 26px 'Heebo',sans-serif;transition:transform .1s,background .1s;
+  background:var(--card);color:var(--ink);box-shadow:0 2px 0 rgba(58,40,23,.25)}
+.key:active{transform:translateY(2px);box-shadow:none}
+.key.fn{background:none;box-shadow:none;font-size:15px;font-weight:700;color:var(--muted)}
 .wide-keys{gap:8px}
-.wide-keys .key{width:100%;border-radius:14px;height:46px;font-size:22px}
-.wide-keys .key.fn{font-size:15px;background:none}
-
+.wide-keys .key{width:100%;border-radius:10px;height:46px;font-size:22px;border:1px solid var(--line)}
+.wide-keys .key.fn{font-size:15px;border:0}
 details.scratch{margin-top:12px}
 details.scratch summary{cursor:pointer;color:var(--muted);font-size:14px}
-details.scratch textarea{width:100%;min-height:80px;margin-top:6px;border-radius:12px;border:1px solid var(--line);background:rgba(255,255,255,.05);color:var(--text);font:15px 'Heebo',sans-serif;padding:10px;direction:rtl}
-
-/* ---------- lock screen ---------- */
+details.scratch textarea{width:100%;min-height:80px;margin-top:6px;border-radius:8px;border:1px solid var(--line);color:var(--ink);font:15px 'Heebo',sans-serif;padding:10px;direction:rtl;
+  background:repeating-linear-gradient(#fbf5e6 0 25px,#d9c49c 25px 26px)}
+/* ---------- lock screen (dark warm) ---------- */
 .lock{display:flex;flex-direction:column;align-items:center;text-align:center}
 .lock .time{font-size:64px;font-weight:300;letter-spacing:-1px;line-height:1;margin-top:4px;direction:ltr}
-.lock .date{color:var(--muted);font-weight:500;margin-bottom:8px}
+.lock .date{opacity:.75;font-weight:500;margin-bottom:8px}
 .lock .padlock{font-size:26px;margin:14px 0 2px}
-.collected{font-size:14px;color:var(--muted);margin:4px 0 2px}
-.collected b{color:var(--accent);letter-spacing:4px;font-size:18px;direction:ltr;display:inline-block}
+.collected{font-size:14px;opacity:.8;margin:4px 0 2px}
+.collected b{color:#e9b961;letter-spacing:4px;font-size:18px;direction:ltr;display:inline-block}
 .dots{display:flex;gap:16px;margin:14px 0 6px;direction:ltr}
-.dot{width:15px;height:15px;border-radius:50%;border:2px solid #fff;transition:.15s}
-.dot.on{background:#fff}
+.dot{width:15px;height:15px;border-radius:50%;border:2px solid #f4e8cf;transition:.15s}
+.dot.on{background:#f4e8cf}
 .shake{animation:shake .45s}
 @keyframes shake{20%,60%{transform:translateX(-10px)}40%,80%{transform:translateX(10px)}}
 .lock .keypad{width:100%;max-width:290px;gap:14px 20px}
-.lock .key{width:74px;height:74px}
-.lock .key small{display:block;font-size:9px;letter-spacing:2px;color:#cfd3e0;margin-top:-4px}
+.lock .key{width:74px;height:74px;background:rgba(244,232,207,.14);color:#f4e8cf;box-shadow:none}
+.lock .key:active{background:rgba(244,232,207,.32)}
+.lock .key.fn{background:none;color:#e0cfae}
+.lock .key small{display:block;font-size:9px;letter-spacing:2px;opacity:.8;margin-top:-4px}
 .feedback{margin-top:10px;width:100%}
+.lock .card{background:rgba(244,232,207,.1);border-color:rgba(244,232,207,.2);color:#f4e8cf}
+.lock .muted{color:#d6c3a0}
 .fix-list{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:8px}
-
 /* ---------- success ---------- */
 .success{text-align:center;padding-top:20px}
-.big-ok{width:110px;height:110px;margin:10px auto;border-radius:50%;display:grid;place-items:center;font-size:56px;
-  background:radial-gradient(circle at 30% 30%,#5ef0b0,#10a36b);box-shadow:0 0 0 10px rgba(52,211,153,.15),0 0 60px rgba(52,211,153,.45);animation:pop .5s ease both}
+.big-ok{width:110px;height:110px;margin:10px auto;border-radius:50%;display:grid;place-items:center;font-size:52px;
+  background:var(--card);border:4px double var(--ok);box-shadow:0 6px 16px rgba(58,40,23,.2);animation:pop .5s ease both}
+.solved{display:inline-block;margin-top:4px;color:var(--ok);border:3px solid var(--ok);border-radius:8px;padding:2px 14px;
+  font:900 20px 'Frank Ruhl Libre',serif;transform:rotate(-6deg);animation:stamp .5s .4s both}
+@keyframes stamp{from{opacity:0;transform:rotate(-6deg) scale(2.2)}to{opacity:.9;transform:rotate(-6deg) scale(1)}}
 .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:16px}
-.stats div{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:10px 4px}
+.stats div{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 4px}
 .stats b{display:block;font-size:20px}
 .stats span{font-size:12px;color:var(--muted)}
 .save-state{font-size:14px;margin-top:12px;color:var(--muted)}
 canvas#confetti{position:absolute;inset:0;pointer-events:none;z-index:10}
-
-/* modal */
-.modal{position:absolute;inset:0;background:rgba(0,0,0,.55);display:flex;align-items:flex-end;z-index:20;animation:fade .2s}
-.sheet{width:100%;background:#1a2140;border-radius:26px 26px 0 0;padding:20px 22px 30px;border-top:1px solid var(--line)}
+.modal{position:absolute;inset:0;background:rgba(20,12,6,.55);display:flex;align-items:flex-end;z-index:20;animation:fade .2s}
+.sheet{width:100%;background:var(--paper);color:var(--ink);border-radius:22px 22px 0 0;padding:20px 22px 30px}
+.sheet .btn.ghost{color:var(--ink);border-color:var(--ink)}
 </style>
 </head>
 <body>
@@ -260,6 +255,7 @@ setInterval(tick,10000); tick();
 
 function go(step){ S.step=step; render(); app.scrollTop=0; }
 function render(){
+  document.getElementById('screen').classList.toggle('dark', S.step==='lock');
   ({login:renderLogin, story:renderStory, task:renderTask, lock:renderLock, success:renderSuccess})[S.step]();
 }
 
@@ -269,7 +265,7 @@ function renderLogin(){
   const pre = new URLSearchParams(location.search).get('v');
   const ver = S.user.ver || (CASES[pre] ? pre : '');
   app.innerHTML = `<div class="fade">
-    <div class="badge">🕵️‍♂️</div>
+    <div class="head-wrap"><span class="stamp">סודי ביותר</span><div class="badge">🕵️‍♂️</div></div>
     <h1>זיהוי חוקר</h1>
     <p class="center muted" style="margin-top:0">תעלומת הטלפון</p>
     <label class="lbl" for="name">שם מלא</label>
@@ -315,7 +311,7 @@ function renderStory(){
 function rectSVG(l,w){
   const max=9, s=64/max, W=Math.max(l*s,8), H=Math.max(w*s,8);
   return `<svg width="76" height="76" viewBox="0 0 76 76" aria-hidden="true">
-    <rect x="${(76-W)/2}" y="${(76-H)/2}" width="${W}" height="${H}" rx="3" fill="rgba(77,208,225,.18)" stroke="#4dd0e1" stroke-width="2"/></svg>`;
+    <rect x="${(76-W)/2}" y="${(76-H)/2}" width="${W}" height="${H}" rx="3" fill="rgba(176,125,42,.18)" stroke="#6b4a2b" stroke-width="2"/></svg>`;
 }
 function boxSVG(a,b,c){
   // תיבה איזומטרית פשוטה עם סימון מידות
@@ -328,12 +324,12 @@ function boxSVG(a,b,c){
   const r=[p(ox+L,oy),p(ox+L+D,oy-D*dy/dx),p(ox+L+D,oy+H-D*dy/dx),p(ox+L,oy+H)];
   const W=ox+L+D+44, HH=oy+H+30;
   return `<svg width="${W}" height="${HH}" viewBox="0 0 ${W} ${HH}" style="max-width:100%;direction:ltr" direction="ltr" aria-hidden="true" font-family="Heebo" font-weight="700" font-size="15">
-    <polygon points="${t.join(' ')}" fill="#3a5fd9" stroke="#9fb4ff"/>
-    <polygon points="${r.join(' ')}" fill="#2a3f9a" stroke="#9fb4ff"/>
-    <polygon points="${f.join(' ')}" fill="#3350c4" stroke="#9fb4ff"/>
-    <text x="${ox+L/2}" y="${oy+H+20}" fill="#4dd0e1" text-anchor="middle">${a}</text>
-    <text x="${ox+L+D/2+10}" y="${oy+H-D*dy/dx/2+16}" fill="#fbbf24" text-anchor="start">${b}</text>
-    <text x="${ox-8}" y="${oy+H/2+5}" fill="#f472b6" text-anchor="end">${c}</text>
+    <polygon points="${t.join(' ')}" fill="#d9b679" stroke="#6b4a2b"/>
+    <polygon points="${r.join(' ')}" fill="#b8925a" stroke="#6b4a2b"/>
+    <polygon points="${f.join(' ')}" fill="#c9a468" stroke="#6b4a2b"/>
+    <text x="${ox+L/2}" y="${oy+H+20}" fill="#a8322a" text-anchor="middle">${a}</text>
+    <text x="${ox+L+D/2+10}" y="${oy+H-D*dy/dx/2+16}" fill="#3d6e8c" text-anchor="start">${b}</text>
+    <text x="${ox-8}" y="${oy+H/2+5}" fill="#4c7a37" text-anchor="end">${c}</text>
   </svg>`;
 }
 
@@ -350,7 +346,7 @@ function taskBody(t){
   if(t.type==='box') return `
     <p class="q">הספרה היא <b>הנפח</b> של הקופסה שמידותיה רשומות כאן:</p>
     <div class="visual">${boxSVG(...t.dims)}</div>
-    <div class="muted center" style="font-size:14px">אורך: <b style="color:#4dd0e1">${t.dims[0]}</b> · רוחב: <b style="color:#fbbf24">${t.dims[1]}</b> · גובה: <b style="color:#f472b6">${t.dims[2]}</b></div>
+    <div class="muted center" style="font-size:14px">אורך: <b style="color:#a8322a">${t.dims[0]}</b> · רוחב: <b style="color:#3d6e8c">${t.dims[1]}</b> · גובה: <b style="color:#4c7a37">${t.dims[2]}</b></div>
     <div class="note">💡 ${NOTE_SUM}</div>`;
   if(t.type==='pv'){
     const cols=[['thousands','אלפים'],['hundreds','מאות'],['tens','עשרות'],['units','יחידות']];
@@ -496,6 +492,7 @@ function renderSuccess(){
   app.innerHTML=`<div class="success fade">
     <div class="big-ok">🔓</div>
     <h1>כל הכבוד, ${esc(S.user.name.split(' ')[0])}!</h1>
+    <div class="solved">התיק פוענח</div>
     <p class="muted">הטלפון של אריק נפתח בהצלחה 🎉</p>
     <div class="stats">
       <div><b style="direction:ltr">${S.ans.join('')}</b><span>הקוד</span></div>
@@ -510,7 +507,7 @@ function renderSuccess(){
 function confetti(){
   const c=document.createElement('canvas'); c.id='confetti'; $('#screen').appendChild(c);
   const r=$('#screen').getBoundingClientRect(); c.width=r.width; c.height=r.height;
-  const x=c.getContext('2d'), cols=['#4dd0e1','#7c5cff','#fbbf24','#34d399','#fb7185','#fff'];
+  const x=c.getContext('2d'), cols=['#a8322a','#b07d2a','#4c7a37','#6b4a2b','#e0c48e','#3d6e8c'];
   const P=Array.from({length:140},()=>({x:r.width/2,y:r.height*.3,vx:(Math.random()-.5)*9,vy:Math.random()*-9-3,
     s:Math.random()*6+4,c:cols[Math.random()*cols.length|0],a:Math.random()*6,va:(Math.random()-.5)*.3}));
   let f=0; (function loop(){ x.clearRect(0,0,c.width,c.height);
