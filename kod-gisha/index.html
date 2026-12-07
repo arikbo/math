@@ -1,0 +1,525 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b1020">
+<title>תעלומת הטלפון – קוד גישה לנייד</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0b1020; --card:rgba(255,255,255,.07); --card2:rgba(255,255,255,.12);
+  --line:rgba(255,255,255,.14); --text:#f3f5fb; --muted:#9aa3bd;
+  --accent:#4dd0e1; --accent2:#7c5cff; --ok:#34d399; --bad:#fb7185; --gold:#fbbf24;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%}
+body{
+  font-family:'Heebo',system-ui,sans-serif;color:var(--text);
+  background:radial-gradient(1200px 700px at 80% -10%,#1d2a5a 0%,transparent 60%),
+             radial-gradient(900px 600px at -10% 110%,#2a1650 0%,transparent 60%),#070a14;
+  display:flex;align-items:center;justify-content:center;min-height:100%;
+}
+/* ---------- phone frame (desktop) ---------- */
+.phone{
+  position:relative;width:390px;height:800px;max-height:calc(100vh - 32px);
+  border-radius:54px;padding:12px;background:#111;
+  box-shadow:0 0 0 2px #2b2b2e,0 0 0 9px #0c0c0d,0 40px 90px rgba(0,0,0,.6),inset 0 0 0 1px #333;
+}
+.screen{
+  position:relative;width:100%;height:100%;border-radius:44px;overflow:hidden;
+  background:linear-gradient(160deg,#141b36 0%,#0b1020 55%,#120b26 100%);
+  display:flex;flex-direction:column;
+}
+.island{position:absolute;top:10px;left:50%;transform:translateX(-50%);width:118px;height:34px;background:#000;border-radius:20px;z-index:5}
+.status{display:flex;justify-content:space-between;align-items:center;padding:16px 30px 0;height:50px;font-size:15px;font-weight:700;direction:ltr;flex-shrink:0}
+.status .icons{display:flex;gap:6px;align-items:center;font-size:12px}
+.batt{width:24px;height:12px;border:1.5px solid #fff;border-radius:4px;position:relative;padding:1.5px}
+.batt i{display:block;height:100%;width:70%;background:#fff;border-radius:1.5px}
+.home-bar{position:absolute;bottom:8px;left:50%;transform:translateX(-50%);width:130px;height:5px;border-radius:3px;background:rgba(255,255,255,.55)}
+.view{flex:1;overflow-y:auto;overflow-x:hidden;padding:10px 22px 34px;scrollbar-width:none}
+.view::-webkit-scrollbar{display:none}
+
+/* phone-sized devices: the real phone is the frame */
+@media (max-width:520px){
+  body{display:block;background:#0b1020}
+  .phone{width:100%;height:100dvh;max-height:none;border-radius:0;padding:0;box-shadow:none;background:none}
+  .screen{border-radius:0}
+  .island,.status,.home-bar{display:none}
+  .view{padding:calc(env(safe-area-inset-top) + 14px) 18px calc(env(safe-area-inset-bottom) + 24px)}
+}
+
+/* ---------- generic ---------- */
+.fade{animation:fade .35s ease both}
+@keyframes fade{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+h1{font-size:26px;font-weight:900;margin:6px 0 4px;text-align:center}
+h2{font-size:21px;font-weight:800;margin:4px 0 10px}
+p{line-height:1.6;margin:6px 0}
+.muted{color:var(--muted)}
+.center{text-align:center}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:16px;backdrop-filter:blur(8px)}
+.btn{
+  display:block;width:100%;border:0;border-radius:16px;padding:15px 16px;margin-top:14px;
+  font:800 17px 'Heebo',sans-serif;color:#fff;cursor:pointer;
+  background:linear-gradient(135deg,#2f80ff,#7c5cff);box-shadow:0 10px 24px rgba(76,92,255,.35);
+  transition:transform .12s,filter .12s;
+}
+.btn:active{transform:scale(.97)}
+.btn:disabled{filter:grayscale(.8) brightness(.7);cursor:default}
+.btn.ghost{background:var(--card);box-shadow:none;border:1px solid var(--line);font-weight:700}
+.btn.small{padding:10px 12px;font-size:15px;margin-top:8px}
+label.lbl{display:block;font-size:14px;color:var(--muted);margin:12px 4px 6px;font-weight:500}
+input.field{
+  width:100%;padding:14px 16px;border-radius:14px;border:1px solid var(--line);
+  background:rgba(255,255,255,.06);color:var(--text);font:500 17px 'Heebo',sans-serif;outline:none;
+}
+input.field:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(77,208,225,.2)}
+.err{color:var(--bad);font-size:14px;min-height:20px;margin-top:6px;text-align:center}
+
+/* ---------- login ---------- */
+.badge{width:84px;height:84px;margin:14px auto 6px;border-radius:26px;display:grid;place-items:center;font-size:48px;
+  background:linear-gradient(145deg,#243b7a,#3b1e6e);box-shadow:0 12px 30px rgba(0,0,0,.4),inset 0 1px 0 rgba(255,255,255,.2)}
+.cases{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.case{
+  border:1px solid var(--line);background:var(--card);border-radius:16px;padding:12px 8px;cursor:pointer;
+  text-align:center;color:var(--text);font:700 16px 'Heebo',sans-serif;transition:.15s;
+}
+.case .ico{font-size:24px;display:block;margin-bottom:2px}
+.case.sel{border-color:var(--accent);background:rgba(77,208,225,.14);box-shadow:0 0 0 2px rgba(77,208,225,.35)}
+.credit{font-size:11px;color:var(--muted);text-align:center;margin-top:18px;opacity:.75;direction:rtl}
+
+/* ---------- story (messages) ---------- */
+.chat-head{display:flex;align-items:center;gap:10px;padding-bottom:10px;border-bottom:1px solid var(--line);margin-bottom:12px}
+.avatar{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;font-size:22px;background:linear-gradient(135deg,#ff9a62,#ff5e8a)}
+.bubble{max-width:85%;padding:10px 14px;border-radius:20px 20px 20px 6px;background:#262d47;margin:6px 0;line-height:1.5;
+  opacity:0;animation:pop .35s ease forwards}
+.bubble.me{margin-right:auto;border-radius:20px 20px 6px 20px;background:#2f6bff}
+@keyframes pop{from{opacity:0;transform:translateY(8px) scale(.96)}to{opacity:1;transform:none}}
+
+/* ---------- task ---------- */
+.topbar{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+.icon-btn{border:0;background:var(--card);color:var(--text);width:38px;height:38px;border-radius:12px;font-size:18px;cursor:pointer}
+.icon-btn:disabled{opacity:.3}
+.slots{display:flex;gap:8px;direction:ltr}
+.slot{width:30px;height:38px;border-radius:10px;border:1.5px dashed var(--line);display:grid;place-items:center;font-weight:900;font-size:18px;color:var(--accent)}
+.slot.filled{border-style:solid;border-color:var(--accent);background:rgba(77,208,225,.1)}
+.slot.cur{border-color:#fff}
+.task-tag{display:inline-block;font-size:13px;font-weight:800;color:var(--accent);letter-spacing:.5px;background:rgba(77,208,225,.12);padding:3px 10px;border-radius:999px}
+.q{font-size:17.5px;font-weight:600;line-height:1.6;margin:10px 0}
+.visual{margin:10px 0;display:flex;justify-content:center}
+.note{font-size:14px;color:#c8cee0;background:rgba(251,191,36,.08);border:1px solid rgba(251,191,36,.25);border-radius:14px;padding:9px 12px;margin-top:10px}
+.note b{color:var(--gold)}
+.rects{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;width:100%}
+.rect-card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:8px 4px;text-align:center}
+.rect-card .t{font-weight:800;color:var(--accent);font-size:15px}
+.rect-card svg{display:block;margin:4px auto}
+.rect-card .d{font-size:12.5px;color:var(--muted)}
+.pv{direction:ltr;display:grid;grid-template-columns:repeat(4,1fr);gap:6px;width:100%}
+.pv > div{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:8px 2px;text-align:center}
+.pv .h{font-size:13px;color:var(--muted);direction:rtl}
+.pv .v{font-size:26px;font-weight:900;margin-top:2px}
+.pv .v.q{color:var(--gold);font-size:26px;margin:2px 0 0}
+.pv .target{border-color:var(--gold);box-shadow:0 0 0 2px rgba(251,191,36,.3)}
+.clues{list-style:none;padding:0;margin:10px 0 0}
+.clues li{background:var(--card);border-radius:12px;padding:8px 12px;margin:6px 0;font-size:15.5px}
+.illus{font-size:26px;line-height:1.5;text-align:center;letter-spacing:2px}
+.illus small{font-size:13px;color:var(--muted);display:block;letter-spacing:0}
+
+.answer-row{display:flex;align-items:center;justify-content:center;gap:12px;margin:14px 0 4px}
+.answer-box{width:58px;height:62px;border-radius:18px;border:2px solid var(--accent);display:grid;place-items:center;font-size:38px;font-weight:900;background:rgba(77,208,225,.08)}
+.answer-box.empty{color:transparent;border-style:dashed}
+.keypad{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;direction:ltr;margin-top:10px}
+.key{height:58px;border-radius:50%;width:58px;margin:auto;border:0;background:rgba(255,255,255,.1);color:#fff;
+  font:500 26px 'Heebo',sans-serif;cursor:pointer;transition:background .1s,transform .1s}
+.key:active{background:rgba(255,255,255,.3);transform:scale(.94)}
+.key.fn{background:none;font-size:15px;font-weight:700;color:var(--muted)}
+.wide-keys{gap:8px}
+.wide-keys .key{width:100%;border-radius:14px;height:46px;font-size:22px}
+.wide-keys .key.fn{font-size:15px;background:none}
+
+details.scratch{margin-top:12px}
+details.scratch summary{cursor:pointer;color:var(--muted);font-size:14px}
+details.scratch textarea{width:100%;min-height:80px;margin-top:6px;border-radius:12px;border:1px solid var(--line);background:rgba(255,255,255,.05);color:var(--text);font:15px 'Heebo',sans-serif;padding:10px;direction:rtl}
+
+/* ---------- lock screen ---------- */
+.lock{display:flex;flex-direction:column;align-items:center;text-align:center}
+.lock .time{font-size:64px;font-weight:300;letter-spacing:-1px;line-height:1;margin-top:4px;direction:ltr}
+.lock .date{color:var(--muted);font-weight:500;margin-bottom:8px}
+.lock .padlock{font-size:26px;margin:14px 0 2px}
+.collected{font-size:14px;color:var(--muted);margin:4px 0 2px}
+.collected b{color:var(--accent);letter-spacing:4px;font-size:18px;direction:ltr;display:inline-block}
+.dots{display:flex;gap:16px;margin:14px 0 6px;direction:ltr}
+.dot{width:15px;height:15px;border-radius:50%;border:2px solid #fff;transition:.15s}
+.dot.on{background:#fff}
+.shake{animation:shake .45s}
+@keyframes shake{20%,60%{transform:translateX(-10px)}40%,80%{transform:translateX(10px)}}
+.lock .keypad{width:100%;max-width:290px;gap:14px 20px}
+.lock .key{width:74px;height:74px}
+.lock .key small{display:block;font-size:9px;letter-spacing:2px;color:#cfd3e0;margin-top:-4px}
+.feedback{margin-top:10px;width:100%}
+.fix-list{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:8px}
+
+/* ---------- success ---------- */
+.success{text-align:center;padding-top:20px}
+.big-ok{width:110px;height:110px;margin:10px auto;border-radius:50%;display:grid;place-items:center;font-size:56px;
+  background:radial-gradient(circle at 30% 30%,#5ef0b0,#10a36b);box-shadow:0 0 0 10px rgba(52,211,153,.15),0 0 60px rgba(52,211,153,.45);animation:pop .5s ease both}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:16px}
+.stats div{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:10px 4px}
+.stats b{display:block;font-size:20px}
+.stats span{font-size:12px;color:var(--muted)}
+.save-state{font-size:14px;margin-top:12px;color:var(--muted)}
+canvas#confetti{position:absolute;inset:0;pointer-events:none;z-index:10}
+
+/* modal */
+.modal{position:absolute;inset:0;background:rgba(0,0,0,.55);display:flex;align-items:flex-end;z-index:20;animation:fade .2s}
+.sheet{width:100%;background:#1a2140;border-radius:26px 26px 0 0;padding:20px 22px 30px;border-top:1px solid var(--line)}
+</style>
+</head>
+<body>
+<div class="phone">
+  <div class="screen" id="screen">
+    <div class="island"></div>
+    <div class="status"><span id="clock">9:41</span><span class="icons">📶 <span class="batt"><i></i></span></span></div>
+    <main class="view" id="app" aria-live="polite"></main>
+    <div class="home-bar"></div>
+  </div>
+</div>
+
+<script>
+/* ===================== הגדרות ===================== */
+// אותה כתובת Google Apps Script כמו באתר הקודם — הנתונים ממשיכים להגיע לאותו גיליון
+const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbziSsYU6t8wagugze-oF--HSjXJUEzLBPNv2BixvFdTq0NvQr4R8e7Y8OeqI7nutooB/exec";
+
+// הקודים לא נשמרים בגלוי — רק "טביעת אצבע" (SHA-256) של כל ספרה ושל הקוד המלא
+const CODE_HASH = {
+  '1':'a4423f47b4b4986c63fdea3390e4b7965b84f0494dafc8ab5755696166b27ede',
+  '2':'55f3f16db6c552bf689013c7c6b35301c06792dd88dfee687c36074093a74b02',
+  '3':'4046e6b6f03c498d4b03a9df951907056a83e418be3c47e5d87f46b329e78cda',
+  '4':'4379af794c1dd093b1aa4110475812861c93bba99f5c3f081d7d858cd1823781'
+};
+const DIGIT_HASH = {
+  '1':['dfffe694da764fc2','dce9623801f52869','7ceef7d5076ee68d','28804fc134494683'],
+  '2':['b7c9a39d348aadf0','f9bd54ace9d664c2','6e4f176d77bd0449','444f5dc066da5616'],
+  '3':['f2520922c2928abe','3ae6f08f2af95426','c665f0e1d2b30e69','67fd925ffe8fd622'],
+  '4':['a53c0efa6fd9201b','c0daedf1b0535024','7e60fc8ac0100f9c','1f927e6f1765c218']
+};
+
+const NOTE_SUM = "סכמו את ספרות התוצאה עד שתישאר <b>ספרה אחת</b> (למשל: 24 ← 2+4=6) והקלידו אותה.";
+
+/* ===================== תיקי החקירה ===================== */
+// type: rects | story | box | pv
+const CASES = {
+  '1': { icon:'🔍', tasks:[
+    { type:'rects', rects:[[6,4],[3,3],[8,2]] },
+    { type:'story', q:"בחנות יש 5 כדורים פזורים על המדף. בנוסף, יש 3 ארגזים, ובכל ארגז 12 כדורים. כמה כדורים יש בסך הכול?",
+      illus:'⚽⚽⚽⚽⚽<br>📦📦📦', cap:'5 כדורים + 3 ארגזים (12 בכל ארגז)' },
+    { type:'box', dims:[4,5,2.5] },
+    { type:'pv', known:{tens:5}, clues:["מאות: קטנה ב-1 מעשרות","אלפים: קטנה פי 2 ממאות","יחידות: גדולה ב-5 מאלפים"] }
+  ]},
+  '2': { icon:'🕵️', tasks:[
+    { type:'rects', rects:[[5,2],[4,4],[7,1]] },
+    { type:'story', q:"על השולחן מונחים 8 ספרים. בנוסף, ישנן 4 חבילות סגורות, ובכל חבילה 10 ספרים. כמה ספרים יש בסך הכול?",
+      illus:'📚📚📚📚📚📚📚📚<br>📦📦📦📦', cap:'8 ספרים + 4 חבילות (10 בכל חבילה)' },
+    { type:'box', dims:[6,2,1.5] },
+    { type:'pv', known:{hundreds:8}, clues:["עשרות: קטנה פי 4 ממאות","אלפים: גדולה פי 3 מעשרות","יחידות: קטנה ב-3 מאלפים"] }
+  ]},
+  '3': { icon:'🧪', tasks:[
+    { type:'rects', rects:[[5,5],[9,1],[4,3]] },
+    { type:'story', q:"במעמד יש 6 מבחנות. בארון יש עוד 5 קופסאות, ובכל קופסה 4 מבחנות. כמה מבחנות יש בסך הכול?",
+      illus:'🧪🧪🧪🧪🧪🧪<br>📦📦📦📦📦', cap:'6 מבחנות + 5 קופסאות (4 בכל קופסה)' },
+    { type:'box', dims:[2,5,3.5] },
+    { type:'pv', known:{tens:3}, clues:["מאות: גדולה פי 3 מעשרות","אלפים: קטנה ב-2 ממאות","יחידות: גדולה ב-2 מאלפים"] }
+  ]},
+  '4': { icon:'🗂️', tasks:[
+    { type:'rects', rects:[[7,3],[4,2],[6,5]] },
+    { type:'story', q:"גלית קנתה 2 פיצות (20 ש\"ח כל אחת) ושתייה (8 ש\"ח). היא קיבלה הנחה של 3 ש\"ח. כמה שילמה?",
+      illus:'🍕🍕 🥤 <span style="font-size:18px">−3₪</span>', cap:'2 פיצות × 20 ש"ח + שתייה 8 ש"ח − הנחה 3 ש"ח' },
+    { type:'box', dims:[4,4,2.5] },
+    { type:'pv', known:{tens:2}, clues:["מאות: גדולה ב-6 מעשרות","אלפים: קטנה פי 2 ממאות","יחידות: קטנה ב-3 מאלפים"] }
+  ]}
+};
+
+/* ===================== מצב ===================== */
+const S = { step:'login', user:{}, ans:['','','',''], cur:0, input:'', attempts:0, t0:0, t1:0, scratch:['','','',''] };
+const app = document.getElementById('app');
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+async function sha(text){
+  const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
+  return [...new Uint8Array(buf)].map(b=>b.toString(16).padStart(2,'0')).join('');
+}
+function vibrate(p){ try{ navigator.vibrate && navigator.vibrate(p) }catch(e){} }
+
+/* שעון בשורת המצב */
+function tick(){ const d=new Date(); const t=d.getHours()+':'+String(d.getMinutes()).padStart(2,'0');
+  $('#clock').textContent=t; const lt=$('#lock-time'); if(lt) lt.textContent=t; }
+setInterval(tick,10000); tick();
+
+function go(step){ S.step=step; render(); app.scrollTop=0; }
+function render(){
+  ({login:renderLogin, story:renderStory, task:renderTask, lock:renderLock, success:renderSuccess})[S.step]();
+}
+
+/* ===================== מסך כניסה ===================== */
+function renderLogin(){
+  const saved = (()=>{ try{return JSON.parse(localStorage.getItem('kg_user')||'{}')}catch(e){return {}} })();
+  const pre = new URLSearchParams(location.search).get('v');
+  const ver = S.user.ver || (CASES[pre] ? pre : '');
+  app.innerHTML = `<div class="fade">
+    <div class="badge">🕵️‍♂️</div>
+    <h1>זיהוי חוקר</h1>
+    <p class="center muted" style="margin-top:0">תעלומת הטלפון</p>
+    <label class="lbl" for="name">שם מלא</label>
+    <input class="field" id="name" autocomplete="name" value="${esc(S.user.name||saved.name||'')}" placeholder="שם פרטי ושם משפחה">
+    <label class="lbl" for="school">בית ספר</label>
+    <input class="field" id="school" value="${esc(S.user.school||saved.school||'')}" placeholder="שם בית הספר">
+    <label class="lbl">בחרו תיק חקירה</label>
+    <div class="cases">${Object.keys(CASES).map(k=>`
+      <button class="case ${ver===k?'sel':''}" data-v="${k}"><span class="ico">${CASES[k].icon}</span>תיק חקירה ${k}</button>`).join('')}
+    </div>
+    <div class="err" id="err"></div>
+    <button class="btn" id="go">התחברות למערכת</button>
+    <div class="credit">נבנה על ידי: אריק - @mathfun.with.arik</div>
+  </div>`;
+  let sel = ver;
+  app.querySelectorAll('.case').forEach(b=>b.onclick=()=>{
+    sel=b.dataset.v; app.querySelectorAll('.case').forEach(x=>x.classList.toggle('sel',x===b));
+  });
+  $('#go').onclick=()=>{
+    const name=$('#name').value.trim(), school=$('#school').value.trim();
+    if(!name||!school){ $('#err').textContent='חסרים פרטים: שם מלא ובית ספר'; return }
+    if(!sel){ $('#err').textContent='בחרו תיק חקירה (1, 2, 3 או 4)'; return }
+    try{ localStorage.setItem('kg_user',JSON.stringify({name,school})) }catch(e){}
+    if(S.user.ver!==sel){ S.ans=['','','','']; S.scratch=['','','','']; S.cur=0; S.attempts=0; }
+    S.user={name,school,ver:sel}; go('story');
+  };
+}
+
+/* ===================== סיפור ===================== */
+function renderStory(){
+  const msgs=["היי חוקרים! 👋","זה אריק, תלמיד כיתה ו׳.","שכחתי את קוד הגישה לנייד שלי 😬","השארתי לעצמי 4 רמזים לפתיחת המכשיר.","כל רמז = ספרה אחת בקוד.","תפתרו אותם ותגלו את הקוד?"];
+  app.innerHTML=`<div class="fade">
+    <div class="chat-head"><div class="avatar">🧒</div><div><b>אריק</b><div class="muted" style="font-size:13px">הודעה חדשה · תיק חקירה ${S.user.ver}</div></div></div>
+    ${msgs.map((m,i)=>`<div class="bubble" style="animation-delay:${i*.45}s">${m}</div>`).join('')}
+    <div class="bubble me" style="animation-delay:${msgs.length*.45+.2}s">בטח! מתחילים 💪</div>
+    <button class="btn" id="go" style="opacity:0;animation:fade .4s ${msgs.length*.45+.5}s forwards">מתחילים בחקירה 🔎</button>
+  </div>`;
+  $('#go').onclick=()=>{ if(!S.t0) S.t0=Date.now(); S.cur=S.ans.findIndex(a=>a==='');
+    if(S.cur<0) return go('lock'); go('task'); };
+}
+
+/* ===================== ויזואליזציות ===================== */
+function rectSVG(l,w){
+  const max=9, s=64/max, W=Math.max(l*s,8), H=Math.max(w*s,8);
+  return `<svg width="76" height="76" viewBox="0 0 76 76" aria-hidden="true">
+    <rect x="${(76-W)/2}" y="${(76-H)/2}" width="${W}" height="${H}" rx="3" fill="rgba(77,208,225,.18)" stroke="#4dd0e1" stroke-width="2"/></svg>`;
+}
+function boxSVG(a,b,c){
+  // תיבה איזומטרית פשוטה עם סימון מידות
+  const sx=18, sy=16, dx=11, dy=7;
+  const L=Math.min(a,7)*sx/1.4+30, D=Math.min(b,7)*dx/1.4+14, H=Math.min(c,6)*sy/1.3+22;
+  const ox=54, oy=30+D*dy/dx;
+  const p=(x,y)=>`${x},${y}`;
+  const f=[p(ox,oy),p(ox+L,oy),p(ox+L,oy+H),p(ox,oy+H)];
+  const t=[p(ox,oy),p(ox+D,oy-D*dy/dx),p(ox+L+D,oy-D*dy/dx),p(ox+L,oy)];
+  const r=[p(ox+L,oy),p(ox+L+D,oy-D*dy/dx),p(ox+L+D,oy+H-D*dy/dx),p(ox+L,oy+H)];
+  const W=ox+L+D+44, HH=oy+H+30;
+  return `<svg width="${W}" height="${HH}" viewBox="0 0 ${W} ${HH}" style="max-width:100%;direction:ltr" direction="ltr" aria-hidden="true" font-family="Heebo" font-weight="700" font-size="15">
+    <polygon points="${t.join(' ')}" fill="#3a5fd9" stroke="#9fb4ff"/>
+    <polygon points="${r.join(' ')}" fill="#2a3f9a" stroke="#9fb4ff"/>
+    <polygon points="${f.join(' ')}" fill="#3350c4" stroke="#9fb4ff"/>
+    <text x="${ox+L/2}" y="${oy+H+20}" fill="#4dd0e1" text-anchor="middle">${a}</text>
+    <text x="${ox+L+D/2+10}" y="${oy+H-D*dy/dx/2+16}" fill="#fbbf24" text-anchor="start">${b}</text>
+    <text x="${ox-8}" y="${oy+H/2+5}" fill="#f472b6" text-anchor="end">${c}</text>
+  </svg>`;
+}
+
+function taskBody(t){
+  if(t.type==='rects') return `
+    <p class="q">מצאו את ההיקף של כל מלבן. <b>מספר המלבן</b> עם ההיקף הקטן ביותר — זו הספרה.</p>
+    <div class="rects">${t.rects.map((r,i)=>`<div class="rect-card"><div class="t">מלבן ${i+1}</div>${rectSVG(r[0],r[1])}
+      <div class="d">אורך: ${r[0]}<br>רוחב: ${r[1]}</div></div>`).join('')}</div>
+    <div class="note">💡 רשמו את <b>מספר המלבן</b> (1, 2 או 3) — לא את ההיקף.</div>`;
+  if(t.type==='story') return `
+    <p class="q">${t.q}</p>
+    <div class="card illus">${t.illus}<small>${t.cap}</small></div>
+    <div class="note">💡 ${NOTE_SUM}</div>`;
+  if(t.type==='box') return `
+    <p class="q">הספרה היא <b>הנפח</b> של הקופסה שמידותיה רשומות כאן:</p>
+    <div class="visual">${boxSVG(...t.dims)}</div>
+    <div class="muted center" style="font-size:14px">אורך: <b style="color:#4dd0e1">${t.dims[0]}</b> · רוחב: <b style="color:#fbbf24">${t.dims[1]}</b> · גובה: <b style="color:#f472b6">${t.dims[2]}</b></div>
+    <div class="note">💡 ${NOTE_SUM}</div>`;
+  if(t.type==='pv'){
+    const cols=[['thousands','אלפים'],['hundreds','מאות'],['tens','עשרות'],['units','יחידות']];
+    return `<p class="q">מצאו את <b>ספרת היחידות</b> של המספר — זו הספרה לקוד.</p>
+    <div class="pv">${cols.map(([k,h])=>`<div class="${k==='units'?'target':''}"><div class="h">${h}</div>
+      <div class="v ${t.known[k]===undefined?'q':''}">${t.known[k]??'?'}</div></div>`).join('')}</div>
+    <ul class="clues">${t.clues.map(c=>`<li>🔹 ${c}</li>`).join('')}</ul>
+    <div class="note">💡 הקלידו את <b>ספרת היחידות</b> בלבד.</div>`;
+  }
+}
+
+/* ===================== משימה ===================== */
+function slotsHTML(){
+  return `<div class="slots">${S.ans.map((a,i)=>`<div class="slot ${a!==''?'filled':''} ${i===S.cur&&S.step==='task'?'cur':''}">${a!==''?'●':''}</div>`).join('')}</div>`;
+}
+function renderTask(){
+  const t=CASES[S.user.ver].tasks[S.cur];
+  S.input=S.ans[S.cur];
+  app.innerHTML=`<div class="fade">
+    <div class="topbar">
+      <button class="icon-btn" id="prev" aria-label="למשימה הקודמת" ${S.cur===0?'':''}>→</button>
+      ${slotsHTML()}
+      <span style="width:38px"></span>
+    </div>
+    <span class="task-tag">משימה ${S.cur+1} מתוך 4</span>
+    ${taskBody(t)}
+    <details class="scratch"><summary>✏️ טיוטה</summary><textarea id="scr" placeholder="אפשר לכתוב כאן חישובים...">${esc(S.scratch[S.cur])}</textarea></details>
+    <div class="answer-row"><span class="muted">הספרה שלי:</span><div class="answer-box ${S.input===''?'empty':''}" id="abox">${S.input===''?'0':S.input}</div></div>
+    <div class="keypad wide-keys">${[1,2,3,4,5,6,7,8,9].map(n=>`<button class="key" data-k="${n}">${n}</button>`).join('')}
+      <button class="key fn" data-k="del">מחיקה</button><button class="key" data-k="0">0</button><span></span></div>
+    <div class="err" id="err"></div>
+    <button class="btn" id="next">${S.cur<3?'המשך למשימה הבאה ←':'למסך הנעילה 🔒'}</button>
+  </div>`;
+  $('#scr').oninput=e=>S.scratch[S.cur]=e.target.value;
+  $('#prev').onclick=()=>{ S.ans[S.cur]=S.input; if(S.cur===0) return go('story'); S.cur--; render(); };
+  app.querySelectorAll('.key').forEach(k=>k.onclick=()=>{
+    const v=k.dataset.k; vibrate(8);
+    S.input = v==='del' ? '' : v;
+    const b=$('#abox'); b.textContent=S.input===''?'0':S.input; b.classList.toggle('empty',S.input==='');
+    $('#err').textContent='';
+  });
+  $('#next').onclick=()=>{
+    if(S.input===''){ $('#err').textContent='יש להקליד ספרה'; vibrate([30,40,30]); return }
+    S.ans[S.cur]=S.input;
+    const nxt=S.ans.findIndex((a,i)=>a===''&&i>S.cur);
+    const any=S.ans.findIndex(a=>a==='');
+    if(nxt>=0){ S.cur=nxt; render(); app.scrollTop=0; }
+    else if(any>=0){ S.cur=any; render(); app.scrollTop=0; }
+    else go('lock');
+  };
+}
+document.addEventListener('keydown',e=>{
+  if(S.step==='task' && document.activeElement?.tagName!=='TEXTAREA'){
+    if(/^[0-9]$/.test(e.key)) app.querySelector(`.key[data-k="${e.key}"]`)?.click();
+    else if(e.key==='Backspace') app.querySelector('.key[data-k="del"]')?.click();
+    else if(e.key==='Enter') $('#next')?.click();
+  } else if(S.step==='lock'){
+    if(/^[0-9]$/.test(e.key)) lockPress(e.key);
+    else if(e.key==='Backspace') lockPress('del');
+  }
+});
+
+/* ===================== מסך נעילה ===================== */
+let lockBusy=false;
+function renderLock(){
+  S.input='';
+  const d=new Date();
+  const days=['ראשון','שני','שלישי','רביעי','חמישי','שישי','שבת'];
+  app.innerHTML=`<div class="lock fade">
+    <div class="padlock">🔒</div>
+    <div class="time" id="lock-time"></div>
+    <div class="date">יום ${days[d.getDay()]}, ${d.getDate()}.${d.getMonth()+1}</div>
+    <div class="collected">הקוד שאספתם: <b>${S.ans.join('')}</b></div>
+    <div class="muted" style="font-size:14px">הקלידו את הקוד כדי לפתוח את הטלפון</div>
+    <div class="dots" id="dots">${'<div class="dot"></div>'.repeat(4)}</div>
+    <div class="keypad">${[[1,''],[2,'ABC'],[3,'DEF'],[4,'GHI'],[5,'JKL'],[6,'MNO'],[7,'PQRS'],[8,'TUV'],[9,'WXYZ']]
+      .map(([n,l])=>`<button class="key" data-k="${n}">${n}<small>${l}&nbsp;</small></button>`).join('')}
+      <button class="key fn" data-k="back">חזרה</button><button class="key" data-k="0">0</button><button class="key fn" data-k="del">מחיקה</button></div>
+    <div class="feedback" id="fb"></div>
+  </div>`;
+  tick();
+  app.querySelectorAll('.key').forEach(k=>k.onclick=()=>lockPress(k.dataset.k));
+}
+function updateDots(){ document.querySelectorAll('#dots .dot').forEach((d,i)=>d.classList.toggle('on',i<S.input.length)); }
+function lockPress(k){
+  if(lockBusy) return;
+  if(k==='back'){ S.cur=3; return go('task'); }
+  if(k==='del'){ S.input=S.input.slice(0,-1); return updateDots(); }
+  if(S.input.length>=4) return;
+  vibrate(8); S.input+=k; updateDots();
+  if(S.input.length===4) checkFinal();
+}
+async function checkFinal(){
+  lockBusy=true;
+  const v=S.user.ver, code=S.input;
+  S.attempts++;
+  if(await sha('kodgisha:'+v+':'+code)===CODE_HASH[v]){ S.t1=Date.now(); lockBusy=false; return go('success'); }
+  // כמה ספרות נכונות (מתוך הקוד שהוקלד)
+  const ok=[]; for(let i=0;i<4;i++){ ok.push((await sha('kodgisha-d:'+v+':'+i+':'+code[i])).slice(0,16)===DIGIT_HASH[v][i]); }
+  const n=ok.filter(Boolean).length;
+  vibrate([60,40,60]);
+  const dots=$('#dots'); dots.classList.add('shake');
+  setTimeout(()=>{
+    dots.classList.remove('shake'); S.input=''; updateDots(); lockBusy=false;
+    const typedIsCollected = code===S.ans.join('');
+    const wrong = ok.map((o,i)=>o?null:i).filter(i=>i!==null);
+    $('#fb').innerHTML=`<div class="card" style="text-align:center">
+      <b style="color:var(--bad)">קוד שגוי</b> · ${n} מתוך 4 ספרות במקום הנכון
+      ${typedIsCollected && S.attempts>=2 ? `<div class="muted" style="font-size:14px;margin-top:6px">בדקו שוב את המשימות:</div>
+        <div class="fix-list">${wrong.map(i=>`<button class="btn ghost small" style="width:auto;padding:8px 14px" data-fix="${i}">משימה ${i+1}</button>`).join('')}</div>`
+      : typedIsCollected ? `<div class="muted" style="font-size:14px;margin-top:6px">משהו בפתרונות לא מסתדר. בדקו את החישובים — אפשר לחזור למשימות עם "חזרה".</div>`
+      : `<div class="muted" style="font-size:14px;margin-top:6px">שימו לב: הקלדתם קוד שונה מהקוד שאספתם (${S.ans.join('')}).</div>`}
+      <button class="btn ghost small" id="restart">התחלה מחדש</button></div>`;
+    app.querySelectorAll('[data-fix]').forEach(b=>b.onclick=()=>{ S.cur=+b.dataset.fix; go('task'); });
+    $('#restart').onclick=askRestart;
+    app.scrollTop=app.scrollHeight;
+  },480);
+}
+function askRestart(){
+  const m=document.createElement('div'); m.className='modal';
+  m.innerHTML=`<div class="sheet"><h2>להתחיל מהתחלה?</h2><p class="muted">כל התשובות יימחקו ותחזרו למשימה 1.</p>
+    <button class="btn" id="y">כן, להתחיל מחדש</button><button class="btn ghost" id="n">ביטול</button></div>`;
+  $('#screen').appendChild(m);
+  m.querySelector('#n').onclick=()=>m.remove();
+  m.onclick=e=>{ if(e.target===m) m.remove() };
+  m.querySelector('#y').onclick=()=>{ m.remove(); S.ans=['','','','']; S.scratch=['','','','']; S.cur=0; go('task'); };
+}
+
+/* ===================== הצלחה ===================== */
+function sendData(){
+  const secs=Math.round((S.t1-S.t0)/1000);
+  const data={ name:S.user.name, school:S.user.school, version:S.user.ver,
+    code:S.ans.join(''), attempts:S.attempts, seconds:secs };
+  const p={ toString:()=>Object.entries(data).map(([k,v])=>k+'='+encodeURIComponent(v)).join('&') };
+  return new Promise(res=>{
+    const img=new Image(); let done=false; const fin=()=>{ if(!done){done=true;res()} };
+    img.onload=fin; img.onerror=fin; setTimeout(fin,2500);
+    img.src=GOOGLE_SCRIPT_URL+'?'+p.toString();
+  });
+}
+function renderSuccess(){
+  const secs=Math.round((S.t1-S.t0)/1000), mm=Math.floor(secs/60), ss=String(secs%60).padStart(2,'0');
+  app.innerHTML=`<div class="success fade">
+    <div class="big-ok">🔓</div>
+    <h1>כל הכבוד, ${esc(S.user.name.split(' ')[0])}!</h1>
+    <p class="muted">הטלפון של אריק נפתח בהצלחה 🎉</p>
+    <div class="stats">
+      <div><b style="direction:ltr">${S.ans.join('')}</b><span>הקוד</span></div>
+      <div><b style="direction:ltr">${mm}:${ss}</b><span>זמן חקירה</span></div>
+      <div><b>${S.attempts}</b><span>ניסיונות</span></div>
+    </div>
+    <div class="save-state" id="save">⏳ שומרים את הנתונים במערכת...</div>
+  </div>`;
+  confetti();
+  sendData().then(()=>{ const el=$('#save'); if(el) el.innerHTML='✅ הנתונים נשמרו במערכת'; });
+}
+function confetti(){
+  const c=document.createElement('canvas'); c.id='confetti'; $('#screen').appendChild(c);
+  const r=$('#screen').getBoundingClientRect(); c.width=r.width; c.height=r.height;
+  const x=c.getContext('2d'), cols=['#4dd0e1','#7c5cff','#fbbf24','#34d399','#fb7185','#fff'];
+  const P=Array.from({length:140},()=>({x:r.width/2,y:r.height*.3,vx:(Math.random()-.5)*9,vy:Math.random()*-9-3,
+    s:Math.random()*6+4,c:cols[Math.random()*cols.length|0],a:Math.random()*6,va:(Math.random()-.5)*.3}));
+  let f=0; (function loop(){ x.clearRect(0,0,c.width,c.height);
+    P.forEach(p=>{p.vy+=.22;p.x+=p.vx;p.y+=p.vy;p.vx*=.99;p.a+=p.va;
+      x.save();x.translate(p.x,p.y);x.rotate(p.a);x.fillStyle=p.c;x.fillRect(-p.s/2,-p.s/4,p.s,p.s/2);x.restore();});
+    if(++f<220) requestAnimationFrame(loop); else c.remove(); })();
+}
+
+render();
+</script>
+</body>
+</html>
