@@ -13,7 +13,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700;800;900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700;800;900&family=Secular+One&display=swap" rel="stylesheet">
 <style>
 /* VOICE: arcade phone game for 12-year-olds, bold and bouncy but readable
    IDEA: a naval battle on a coordinate chart; the sea is the grid
@@ -43,103 +43,158 @@ section{animation:screenIn .35s ease-out}
 </head>
 <body>
 <style>
-#splash{position:fixed;inset:0;z-index:60;background:#04162a;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff;cursor:pointer;overflow:hidden;transition:opacity .55s,transform .55s}
-#splash.out{opacity:0;transform:scale(1.15);pointer-events:none}
-#spArt{position:absolute;inset:0;width:100%;height:100%}
-.sp-fg{position:relative;z-index:2;text-align:center;margin-top:min(56vh,calc(100vh - 230px))}
-.sp-ray{opacity:.0;animation:ray 5s ease-in-out infinite alternate}
-.sp-ray.b{animation-delay:1.3s}.sp-ray.c{animation-delay:2.4s}
-.sp-bub{animation:rise 4s linear infinite;opacity:0}
-.sp-sub{transform:translateX(320px);animation:subin 1.6s .3s cubic-bezier(.2,.8,.3,1) forwards}
-.sp-sub>g{animation:bob 3s 1.9s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
-.sp-prop{transform-box:fill-box;transform-origin:center;animation:prop .25s linear infinite}
-.sp-sonar{transform-box:fill-box;transform-origin:center;opacity:0;animation:sonar 2.2s 1s ease-out infinite}
-.sp-sonar.b{animation-delay:2.1s}
-.sp-trail{stroke-dasharray:6 7;stroke-dashoffset:0;opacity:0;animation:trail 1.8s 1.9s linear forwards}
-.sp-ship{animation:sink 2.4s 2.6s ease-in forwards;transform-box:fill-box;transform-origin:50% 100%}
-.sp-boom{transform-box:fill-box;transform-origin:center;transform:scale(0);opacity:0;animation:boom .9s 2.6s ease-out forwards}
-.sp-boom.b{animation-delay:2.68s}.sp-boom.c{animation-delay:2.76s}
-.sp-flash{opacity:0;animation:flash .5s 2.6s ease-out forwards}
-.sp-shake{animation:sshake .45s 2.6s}
-.sp-grid{opacity:0;animation:fadein 1s .2s forwards}
-.sp-title{font-size:clamp(46px,13vw,66px);font-weight:900;line-height:1;letter-spacing:-1px;text-shadow:0 5px 0 rgba(0,0,0,.35),0 0 30px rgba(95,211,255,.35);opacity:0;animation:stamp .6s 2.95s cubic-bezier(.3,1.7,.6,1) forwards}
-.sp-sub2{opacity:0;margin-top:8px;font-size:16px;color:#cfe3f3;animation:fadein .5s 3.35s forwards}
-.sp-go{margin-top:24px;opacity:0;background:var(--sun);color:var(--deep);font:900 20px "Heebo";border:0;border-radius:999px;padding:14px 32px;box-shadow:0 6px 0 #c48d10;animation:fadein .4s 3.6s forwards,pulse 1.4s 4s infinite}
+#splash{position:fixed;inset:0;z-index:60;background:#000;color:#fff;cursor:pointer;overflow:hidden;transition:opacity .6s,transform .6s}
+#splash.out{opacity:0;transform:scale(1.12);pointer-events:none}
+#spArt{position:absolute;inset:0;width:100%;height:100%;opacity:0;animation:fadein 1.2s .1s forwards}
+.sp-shake{animation:sshake .6s 3.1s}
+.sp-ray{opacity:.1;animation:ray 4s ease-in-out infinite alternate}.sp-ray.b{animation-delay:1.2s}.sp-ray.c{animation-delay:2.3s}
+.sp-snow{animation:snow linear infinite}
+.sp-subm{transform:translateX(300px);animation:glide 3.4s .2s cubic-bezier(.15,.7,.25,1) forwards}
+.sp-subm>g{animation:drift 6s 3.6s ease-in-out infinite}
+.sp-trail{stroke-dasharray:420;stroke-dashoffset:420;animation:trail .8s 2.3s linear forwards,fadeout 1.5s 3.6s forwards}
+.sp-tgt{animation:sinkT 3s 3.15s ease-in forwards;transform-box:fill-box;transform-origin:50% 50%}
+.sp-blast{transform-box:fill-box;transform-origin:center;transform:scale(0);opacity:0;animation:blast 1.3s 3.1s cubic-bezier(.1,.7,.3,1) forwards}
+.sp-blast.b{animation-delay:3.18s;animation-duration:1.6s}
+.sp-flash{opacity:0;animation:flash .7s 3.1s ease-out forwards}
+.sp-bubs circle{opacity:0;animation:bub 2.2s 3.2s ease-out forwards}
+.sp-lock{transform-box:fill-box;transform-origin:center;opacity:0;animation:lock .6s 1.5s cubic-bezier(.2,.9,.3,1.2) forwards}
+.sp-lock path{animation:lockred .01s 2.1s forwards}
+.sp-sweep{transform-box:view-box;transform-origin:306px 168px;animation:spin 2.4s linear infinite}
+.sp-scan{animation:scan 3s linear infinite}
+.sp-bars i{position:absolute;left:0;right:0;height:6vh;background:#000;z-index:3;transition:height .8s}
+.sp-bars i:first-child{top:0}.sp-bars i:last-child{bottom:0}
+.sp-hud{position:absolute;bottom:calc(6vh + 12px);right:14px;left:14px;z-index:4;direction:ltr;text-align:left;font:700 12px/1.6 "Courier New",monospace;color:#7cffb2;text-shadow:0 0 8px rgba(124,255,178,.6);letter-spacing:1px}
+.sp-hud div{opacity:0;animation:fadein .01s forwards}
+.sp-hud .r{color:#ff5a4a;text-shadow:0 0 8px rgba(255,90,74,.7)}
+.sp-fg{position:absolute;left:0;right:0;top:29%;z-index:4;text-align:center;direction:rtl}
+.sp-title{font:400 clamp(52px,15vw,76px)/1 "Secular One","Heebo",sans-serif;letter-spacing:1px;background:linear-gradient(180deg,#ffffff 0%,#cfe0ea 45%,#7f97a6 55%,#e9f2f7 100%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 4px 0 rgba(0,0,0,.6)) drop-shadow(0 0 22px rgba(124,255,178,.25));opacity:0;animation:stamp .7s 3.6s cubic-bezier(.3,1.6,.6,1) forwards}
+.sp-sub2{opacity:0;margin-top:10px;font:700 15px "Heebo";color:#bfe0d0;letter-spacing:.5px;animation:fadein .5s 4.1s forwards}
+.sp-go{margin-top:22px;opacity:0;background:rgba(10,30,22,.75);color:#7cffb2;font:900 19px "Heebo";border:2px solid #7cffb2;border-radius:12px;padding:12px 30px;box-shadow:0 0 18px rgba(124,255,178,.45),inset 0 0 12px rgba(124,255,178,.2);animation:fadein .4s 4.4s forwards,glow 1.6s 4.8s infinite}
 @keyframes fadein{to{opacity:1}}
-@keyframes ray{from{opacity:.05}to{opacity:.22}}
-@keyframes rise{0%{transform:translateY(0);opacity:0}10%{opacity:.7}100%{transform:translateY(-260px);opacity:0}}
-@keyframes subin{to{transform:translateX(0)}}
-@keyframes prop{to{transform:scaleY(.2)}}
-@keyframes sonar{0%{transform:scale(.3);opacity:.9}100%{transform:scale(3.2);opacity:0}}
-@keyframes trail{0%{opacity:1;stroke-dashoffset:0}40%{opacity:1}100%{opacity:0;stroke-dashoffset:-90}}
-@keyframes sink{0%{transform:none}20%{transform:rotate(-6deg)}100%{transform:translateY(70px) rotate(-24deg);opacity:.15}}
-@keyframes boom{0%{transform:scale(0);opacity:1}60%{opacity:.9}100%{transform:scale(1);opacity:0}}
-@keyframes flash{0%{opacity:.45}100%{opacity:0}}
-@keyframes sshake{0%,100%{transform:translate(0,0)}20%{transform:translate(-8px,4px)}40%{transform:translate(7px,-5px)}60%{transform:translate(-5px,3px)}80%{transform:translate(4px,-2px)}}
-@keyframes stamp{0%{opacity:0;transform:scale(2.2) rotate(-6deg)}100%{opacity:1;transform:scale(1) rotate(-2deg)}}
+@keyframes fadeout{to{opacity:0}}
+@keyframes ray{from{opacity:.06}to{opacity:.2}}
+@keyframes snow{from{transform:translate(0,0)}to{transform:translate(-60px,140px)}}
+@keyframes glide{to{transform:translateX(0)}}
+@keyframes drift{0%,100%{transform:translateY(0)}50%{transform:translateY(5px)}}
+@keyframes trail{to{stroke-dashoffset:0}}
+@keyframes sinkT{0%{transform:none}25%{transform:translateY(-3px) rotate(4deg)}100%{transform:translateY(40px) rotate(18deg);opacity:.25}}
+@keyframes blast{0%{transform:scale(0);opacity:1}70%{opacity:.8}100%{transform:scale(1);opacity:0}}
+@keyframes flash{0%{opacity:.75}100%{opacity:0}}
+@keyframes bub{0%{opacity:.9;transform:translate(0,0)}100%{opacity:0;transform:translate(var(--dx),-70px)}}
+@keyframes lock{0%{opacity:0;transform:scale(2.6) rotate(45deg)}100%{opacity:1;transform:scale(1) rotate(0)}}
+@keyframes lockred{to{stroke:#ff5a4a}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes scan{from{transform:translateY(-20px)}to{transform:translateY(660px)}}
+@keyframes sshake{0%,100%{transform:translate(0,0)}15%{transform:translate(-9px,5px)}30%{transform:translate(8px,-6px)}45%{transform:translate(-6px,4px)}60%{transform:translate(5px,-3px)}80%{transform:translate(-2px,1px)}}
+@keyframes stamp{0%{opacity:0;transform:scale(1.8);letter-spacing:18px}100%{opacity:1;transform:scale(1);letter-spacing:1px}}
+@keyframes glow{0%,100%{box-shadow:0 0 14px rgba(124,255,178,.35),inset 0 0 10px rgba(124,255,178,.15)}50%{box-shadow:0 0 28px rgba(124,255,178,.75),inset 0 0 16px rgba(124,255,178,.35)}}
 </style>
 <div id="splash" onclick="startApp()">
   <svg id="spArt" viewBox="0 0 360 640" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
     <defs>
-      <linearGradient id="spSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#071a33"/><stop offset="1" stop-color="#123c66"/></linearGradient>
-      <linearGradient id="spSea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1b6aa5"/><stop offset=".45" stop-color="#0b3a63"/><stop offset="1" stop-color="#03142a"/></linearGradient>
-      <linearGradient id="spRay" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#bfe9ff"/><stop offset="1" stop-color="#bfe9ff" stop-opacity="0"/></linearGradient>
-      <radialGradient id="spBoom"><stop offset="0" stop-color="#fff6c2"/><stop offset=".35" stop-color="#ffc23d"/><stop offset=".7" stop-color="#ff6a4d"/><stop offset="1" stop-color="#ff6a4d" stop-opacity="0"/></radialGradient>
+      <linearGradient id="spSea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3f8fae"/><stop offset=".12" stop-color="#14506e"/><stop offset=".45" stop-color="#082c42"/><stop offset="1" stop-color="#010a12"/></linearGradient>
+      <linearGradient id="spSurf" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d9f3ff"/><stop offset="1" stop-color="#d9f3ff" stop-opacity="0"/></linearGradient>
+      <linearGradient id="spRay" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#cdefff"/><stop offset="1" stop-color="#cdefff" stop-opacity="0"/></linearGradient>
+      <linearGradient id="spHull" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7d97a6"/><stop offset=".08" stop-color="#4a5f6c"/><stop offset=".35" stop-color="#26343e"/><stop offset=".75" stop-color="#121a21"/><stop offset="1" stop-color="#070b0f"/></linearGradient>
+      <linearGradient id="spSail" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#2a3843"/><stop offset=".3" stop-color="#4a5f6c"/><stop offset="1" stop-color="#1a242c"/></linearGradient>
+      <linearGradient id="spFog" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#062236" stop-opacity="0"/><stop offset="1" stop-color="#010a12" stop-opacity=".85"/></linearGradient>
+      <radialGradient id="spBlast"><stop offset="0" stop-color="#ffffff"/><stop offset=".3" stop-color="#fff3c4"/><stop offset=".6" stop-color="#ffb347" stop-opacity=".8"/><stop offset="1" stop-color="#ff7a3d" stop-opacity="0"/></radialGradient>
+      <radialGradient id="spVign" cx="50%" cy="50%" r="75%"><stop offset=".55" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".75"/></radialGradient>
+      <radialGradient id="spSweepG" cx="0" cy="0" r="1"><stop offset="0" stop-color="#7cffb2" stop-opacity=".55"/><stop offset="1" stop-color="#7cffb2" stop-opacity="0"/></radialGradient>
+      <filter id="spBlur" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="7"/></filter>
+      <filter id="spSoft"><feGaussianBlur stdDeviation="1.2"/></filter>
+      <pattern id="spTiles" width="9" height="9" patternUnits="userSpaceOnUse"><rect width="9" height="9" fill="none" stroke="#000" stroke-opacity=".18" stroke-width=".8"/></pattern>
     </defs>
     <g class="sp-shake">
-    <rect width="360" height="150" fill="url(#spSky)"/>
-    <g fill="#fff"><circle cx="40" cy="40" r="1.3"/><circle cx="120" cy="22" r="1"/><circle cx="300" cy="34" r="1.5"/><circle cx="250" cy="70" r="1"/><circle cx="190" cy="48" r="1.2"/><circle cx="70" cy="95" r="1"/></g>
-    <circle cx="300" cy="80" r="16" fill="#e8f1ff" opacity=".9"/><circle cx="293" cy="75" r="15" fill="#071a33" opacity=".85"/>
-    <!-- enemy ship on the surface -->
-    <g class="sp-ship"><g transform="translate(96 150)">
-      <path d="M-52 0 h104 l-14 16 h-76z" fill="#2c4156" stroke="#0e1d2c" stroke-width="2"/><rect x="-20" y="-18" width="32" height="18" rx="2" fill="#4a6178"/><rect x="-12" y="-30" width="16" height="13" rx="2" fill="#4a6178"/>
-      <rect x="-5" y="-46" width="2.5" height="17" fill="#4a6178"/><circle cx="30" cy="-5" r="6" fill="#4a6178"/><rect x="30" y="-7" width="18" height="3" rx="1.5" fill="#4a6178"/>
-      <rect x="-14" y="-12" width="4" height="4" fill="#ffc23d" opacity=".8"/><rect x="-5" y="-12" width="4" height="4" fill="#ffc23d" opacity=".8"/>
-    </g></g>
-    <rect y="150" width="360" height="490" fill="url(#spSea)"/>
-    <path d="M0 150 q15 -5 30 0 t30 0 t30 0 t30 0 t30 0 t30 0 t30 0 t30 0 t30 0 t30 0 t30 0 t30 0" fill="none" stroke="#8fd3ff" stroke-width="2" opacity=".6"/>
-    <polygon class="sp-ray" points="60,150 100,150 170,640 40,640" fill="url(#spRay)"/>
-    <polygon class="sp-ray b" points="180,150 210,150 300,640 170,640" fill="url(#spRay)"/>
-    <polygon class="sp-ray c" points="270,150 300,150 360,560 290,640" fill="url(#spRay)"/>
-    <!-- faint coordinate grid underwater -->
-    <g class="sp-grid" stroke="#8fd3ff" stroke-opacity=".12"><path d="M0 230H360M0 290H360M0 410H360M0 470H360M0 530H360M60 160V640M120 160V640M240 160V640M300 160V640"/><path d="M0 350H360M180 160V640" stroke-opacity=".35" stroke-width="2"/></g>
-    <!-- bubbles -->
-    <g fill="none" stroke="#bfe9ff" stroke-width="1.5">
-      <circle class="sp-bub" cx="40" cy="600" r="4"/><circle class="sp-bub" cx="110" cy="620" r="3" style="animation-delay:1s"/><circle class="sp-bub" cx="330" cy="610" r="5" style="animation-delay:2s"/>
-      <circle class="sp-bub" cx="210" cy="630" r="3" style="animation-delay:.5s"/><circle class="sp-bub" cx="290" cy="590" r="2.5" style="animation-delay:3s"/><circle class="sp-bub" cx="150" cy="600" r="4" style="animation-delay:2.6s"/>
-    </g>
-    <!-- torpedo trail from submarine nose up to the ship -->
-    <path class="sp-trail" d="M165 272 Q125 215 100 166" fill="none" stroke="#bfe9ff" stroke-width="3" stroke-linecap="round"/>
-    <g opacity="0"><animate attributeName="opacity" values="0;1;1;0" keyTimes="0;.05;.95;1" dur=".7s" begin="1.9s" fill="freeze"/>
-      <ellipse rx="9" ry="3.2" fill="#dfe7ee"><animateMotion path="M165 272 Q125 215 100 166" dur=".7s" begin="1.9s" rotate="auto" fill="freeze"/></ellipse></g>
-    <!-- submarine -->
-    <g class="sp-sub"><g>
-      <g transform="translate(225 272)">
-        <circle class="sp-sonar" r="22" fill="none" stroke="#5fd3ff" stroke-width="2"/>
-        <circle class="sp-sonar b" r="22" fill="none" stroke="#5fd3ff" stroke-width="2"/>
-        <path d="M-62 0 C-62 -20 -44 -22 -30 -22 L40 -22 C62 -22 66 -10 66 0 C66 10 62 22 40 22 L-30 22 C-44 22 -62 20 -62 0z" fill="#3d4f61" stroke="#1b2a38" stroke-width="2.5"/>
-        <path d="M-40 -14 h80" stroke="#56697c" stroke-width="3" stroke-linecap="round"/>
-        <rect x="-6" y="-44" width="30" height="24" rx="8" fill="#4c6075" stroke="#1b2a38" stroke-width="2.5"/>
-        <rect x="6" y="-62" width="4" height="20" fill="#1b2a38"/><rect x="6" y="-64" width="12" height="5" rx="2" fill="#1b2a38"/>
-        <g fill="#5fd3ff"><circle cx="-30" cy="2" r="5"/><circle cx="-10" cy="2" r="5"/><circle cx="10" cy="2" r="5"/><circle cx="30" cy="2" r="5"/></g>
-        <path d="M66 -12 l14 -10 v44 l-14 -10z" fill="#3d4f61" stroke="#1b2a38" stroke-width="2.5"/>
-        <ellipse class="sp-prop" cx="84" cy="0" rx="3" ry="14" fill="#8a9bad"/>
+      <rect width="360" height="640" fill="url(#spSea)"/>
+      <!-- bright surface seen from below -->
+      <rect width="360" height="130" fill="url(#spSurf)" opacity=".55"/>
+      <g transform="translate(0 62)">
+      <path d="M0 18 q20 -6 40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width="2"/>
+      <!-- target ship hull from below -->
+      <g class="sp-tgt">
+        <path d="M30 22 Q110 52 196 22 Q192 34 176 40 L52 40 Q36 34 30 22z" fill="#0b1a24"/>
+        <path d="M160 38 l10 6 -4 3 -10 -5z" fill="#0b1a24"/><circle cx="168" cy="46" r="3" fill="#0b1a24"/>
+        <path d="M30 22 Q110 52 196 22" fill="none" stroke="#8fc8e0" stroke-opacity=".4" stroke-width="1.5"/>
+      </g></g>
+      <!-- god rays -->
+      <g filter="url(#spBlur)">
+        <polygon class="sp-ray" points="70,0 110,0 190,640 60,640" fill="url(#spRay)"/>
+        <polygon class="sp-ray b" points="200,0 225,0 320,640 210,640" fill="url(#spRay)"/>
+        <polygon class="sp-ray c" points="290,0 320,0 360,500 300,640" fill="url(#spRay)"/>
       </g>
-    </g></g>
-    <!-- explosion at the ship -->
-    <g transform="translate(100 150)">
-      <circle class="sp-boom" r="70" fill="url(#spBoom)"/>
-      <circle class="sp-boom b" r="46" fill="url(#spBoom)"/>
-      <circle class="sp-boom c" r="90" fill="none" stroke="#fff" stroke-width="3"/>
-    </g>
+      <!-- marine snow -->
+      <g fill="#bfe6f5" opacity=".55" id="spSnow"></g>
+      <!-- torpedo trail and torpedo -->
+      <path class="sp-trail" d="M58 448 C 70 340 90 240 112 118" fill="none" stroke="#e6f7ff" stroke-opacity=".55" stroke-width="5" stroke-linecap="round" filter="url(#spSoft)"/>
+      <g opacity="0"><animate attributeName="opacity" values="0;1;1;0" keyTimes="0;.05;.92;1" dur=".8s" begin="2.3s" fill="freeze"/>
+        <g><animateMotion path="M58 448 C 70 340 90 240 112 118" dur=".8s" begin="2.3s" rotate="auto" fill="freeze"/>
+          <rect x="-12" y="-2.6" width="22" height="5.2" rx="2.6" fill="#2f3d47"/><path d="M10 -2.6 q5 2.6 0 5.2z" fill="#4a5f6c"/><circle cx="-14" cy="0" r="3" fill="#e6f7ff" opacity=".7"/></g></g>
+      <!-- submarine (nuclear attack sub, profile, bow to the left) -->
+      <g class="sp-subm"><g><g transform="translate(26 448) scale(.66)">
+        <ellipse cx="300" cy="62" rx="300" ry="14" fill="#000" opacity=".35" filter="url(#spBlur)"/>
+        <!-- stern planes behind hull -->
+        <path d="M545 -22 L585 -74 L604 -74 L598 -16z" fill="#1a242c"/>
+        <path d="M545 22 L585 74 L604 74 L598 16z" fill="#10171d"/>
+        <!-- hull -->
+        <path id="spHullP" d="M0 0 C0 -27 20 -34 54 -34 L470 -34 C522 -34 562 -21 598 -9 L606 -8 L606 8 L598 9 C562 21 522 34 470 34 L54 34 C20 34 0 27 0 0z" fill="url(#spHull)"/>
+        <path d="M0 0 C0 -27 20 -34 54 -34 L470 -34 C522 -34 562 -21 598 -9 L606 -8 L606 8 L598 9 C562 21 522 34 470 34 L54 34 C20 34 0 27 0 0z" fill="url(#spTiles)"/>
+        <path d="M8 -20 C20 -32 36 -33 54 -33 L470 -33 C510 -33 548 -24 590 -10" fill="none" stroke="#a9c3d1" stroke-opacity=".55" stroke-width="1.6"/>
+        <g stroke="#000" stroke-opacity=".35" stroke-width="1.2"><path d="M120 -34V34M250 -34V34M380 -34V34M470 -34V34"/></g>
+        <g fill="#05080b" opacity=".8"><rect x="70" y="20" width="6" height="2.5"/><rect x="84" y="20" width="6" height="2.5"/><rect x="98" y="20" width="6" height="2.5"/><rect x="290" y="21" width="6" height="2.5"/><rect x="304" y="21" width="6" height="2.5"/><rect x="318" y="21" width="6" height="2.5"/><rect x="332" y="21" width="6" height="2.5"/><rect x="346" y="21" width="6" height="2.5"/></g>
+        <circle cx="34" cy="10" r="5" fill="#0a0f13"/><circle cx="34" cy="10" r="5" fill="none" stroke="#5d7586" stroke-opacity=".5"/>
+        <!-- sail -->
+        <path d="M142 -33 L152 -96 Q154 -104 164 -104 L210 -104 Q218 -104 219 -96 L228 -33z" fill="url(#spSail)"/>
+        <path d="M152 -96 Q154 -104 164 -104 L210 -104" fill="none" stroke="#a9c3d1" stroke-opacity=".5" stroke-width="1.5"/>
+        <path d="M148 -70 L205 -70 L212 -66 L148 -64z" fill="#1a242c"/>
+        <rect x="170" y="-122" width="4" height="20" fill="#1a242c"/><rect x="182" y="-116" width="3" height="14" fill="#1a242c"/><rect x="194" y="-126" width="3.5" height="24" fill="#1a242c"/>
+        <!-- pump-jet and rudder -->
+        <rect x="598" y="-13" width="24" height="26" rx="6" fill="#1a242c"/>
+        <path d="M592 -6 L628 -3 L628 3 L592 6z" fill="#26343e"/>
+        <!-- depth haze over hull bottom -->
+        <path d="M0 0 C0 27 20 34 54 34 L470 34 C522 34 562 21 598 9 L606 8 L606 0z" fill="#031320" opacity=".35"/>
+      </g></g></g>
+      <!-- explosion at the target -->
+      <g transform="translate(112 112)">
+        <circle class="sp-blast" r="95" fill="url(#spBlast)"/>
+        <circle class="sp-blast b" r="150" fill="none" stroke="#e6f7ff" stroke-width="3" stroke-opacity=".8"/>
+        <g class="sp-bubs" fill="#e6f7ff" fill-opacity=".8">
+          <circle cx="-20" cy="20" r="4" style="--dx:-14px"/><circle cx="10" cy="30" r="3" style="--dx:8px;animation-delay:3.3s"/><circle cx="25" cy="10" r="5" style="--dx:16px"/><circle cx="-35" cy="5" r="2.5" style="--dx:-20px;animation-delay:3.4s"/><circle cx="0" cy="40" r="3.5" style="--dx:2px;animation-delay:3.35s"/><circle cx="40" cy="28" r="2.5" style="--dx:22px;animation-delay:3.25s"/>
+        </g>
+      </g>
+      <!-- fog toward the deep -->
+      <rect y="380" width="360" height="260" fill="url(#spFog)"/>
+      <!-- HUD -->
+      <g stroke="#7cffb2" stroke-width="2" fill="none" opacity=".75">
+        <path d="M14 90 v-14 h14 M346 90 v-14 h-14 M14 566 v14 h14 M346 566 v14 h-14"/>
+      </g>
+      <g class="sp-lock" transform="translate(112 94)"><path d="M-30 -18 v-8 h10 M30 -18 v-8 h-10 M-30 18 v8 h10 M30 18 v8 h-10" stroke="#7cffb2" stroke-width="2.5" fill="none"/></g>
+      <g opacity=".85">
+        <circle cx="306" cy="168" r="38" fill="rgba(4,30,20,.55)" stroke="#7cffb2" stroke-opacity=".7"/>
+        <circle cx="306" cy="168" r="24" fill="none" stroke="#7cffb2" stroke-opacity=".3"/><path d="M268 168h76M306 130v76" stroke="#7cffb2" stroke-opacity=".3"/>
+        <path class="sp-sweep" d="M306 168 L306 130 A38 38 0 0 1 338 148z" fill="url(#spSweepG)"/>
+        <circle cx="292" cy="150" r="3" fill="#ff5a4a"><animate attributeName="opacity" values="1;.2;1" dur="1.2s" repeatCount="indefinite"/></circle>
+        <circle cx="318" cy="184" r="2.5" fill="#7cffb2"/>
+      </g>
+      <rect class="sp-scan" x="0" y="0" width="360" height="2" fill="#7cffb2" opacity=".18"/>
+      <rect width="360" height="640" fill="url(#spVign)"/>
     </g>
     <rect class="sp-flash" width="360" height="640" fill="#fff"/>
   </svg>
+  <div class="sp-bars"><i></i><i></i></div>
+  <div class="sp-hud">
+    <div style="animation-delay:.9s">SONAR // ACTIVE</div>
+    <div style="animation-delay:1.4s">CONTACT BEARING 312</div>
+    <div style="animation-delay:1.8s">TARGET <span dir="ltr">(−3, 2)</span> · QUAD 2</div>
+    <div class="r" style="animation-delay:2.2s">▶ TORPEDO AWAY</div>
+    <div class="r" style="animation-delay:3.2s">■ TARGET DESTROYED</div>
+  </div>
   <div class="sp-fg">
     <div class="sp-title">קרב בצירים</div>
-    <div class="sp-sub2">משחקים במערכת הצירים · כיתה ז'</div>
-    <button class="sp-go">הקישו להתחלה</button>
+    <div class="sp-sub2">משימה: לשלוט בכל ארבעת הרביעים</div>
+    <button class="sp-go">התחילו משימה</button>
   </div>
+</div>
 </div>
 <div class="wrap">
 
@@ -897,6 +952,7 @@ window.playAgain=()=>{
   if(MODE==='net'){if(!(N.conn&&N.conn.open)){netLost();return;}N.meReady=false;netSend({t:'again'});go('bsSetup');}
   else go('bsSetup');
 };
+(function(){const g=$('spSnow');if(!g)return;for(let i=0;i<46;i++){const c=el('circle',{cx:Math.random()*420,cy:Math.random()*640-80,r:(Math.random()*1.4+.4).toFixed(2),class:'sp-snow'},g);c.style.animationDuration=(6+Math.random()*8)+'s';c.style.animationDelay=(-Math.random()*10)+'s';c.setAttribute('opacity',(.3+Math.random()*.7).toFixed(2));}})();
 window.startApp=()=>{ac();if(S.on){tone(1250,.5,.12,'sine',0,1150);noise(.9,900,60,.6,'lowpass',.15);[392,523,659,784].forEach((f,i)=>tone(f,.16,.1,'square',.35+i*.1));}
   const sp=$('splash');sp.classList.add('out');setTimeout(()=>sp.remove(),550);};
 window.__T={get B(){return B},get C(){return C},get H(){return H},fire,quad,key,cpuTurn};
