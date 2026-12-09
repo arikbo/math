@@ -4,145 +4,170 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <title>משחקים במערכת הצירים</title>
-<meta name="claude:search" content="Two mobile math games for 7th graders on the full coordinate plane. In Battleship, students fire at points by choosing x and y and naming the quadrant, then mark the computer's shots on their own board. In Hidden Picture, they plot points in order and lines connect into a sailboat or a fish, with hints after mistakes. Hebrew, right-to-left, light blue grid style.">
+<meta name="claude:search" content="Two mobile math games for 7th graders on the full coordinate plane, styled like an arcade phone game. In Battleship, students tap a point on an ocean board, see its coordinates, name the quadrant to fire, and watch shells, explosions and illustrated warships sink; then they plot the computer's shot on their own fleet. In Hidden Picture, they plot points in order and animated lines reveal a sailboat or a fish. Hebrew, right-to-left, animated sea theme with sound.">
+<meta name="theme-color" content="#0b2a45">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700;800;900&display=swap" rel="stylesheet">
 <style>
-/* VOICE: playful but tidy, a math notebook at sea
-   IDEA: graph paper meets nautical chart
-   PICTURE: a sea scene drawn on a coordinate grid, sailboat at the origin
-   COLOUR/TYPE: deep sea navy, foam white, coral accent, sun yellow; Heebo
-   LAYOUT: one column, phone first, cards with illustrated thumbnails */
-:root{color-scheme:light;--sea:#0d3352;--sea2:#155a8a;--sea3:#2f86c4;--foam:#eaf4fb;--paper:#fff;--ink:#11263a;--muted:#5b6f82;--coral:#ff6a4d;--coral2:#e04a2f;--sun:#ffc23d;--ok:#12a066;--bad:#e2483d;--line:#d6e6f3}
+/* VOICE: arcade phone game for 12-year-olds, bold and bouncy but readable
+   IDEA: a naval battle on a coordinate chart; the sea is the grid
+   PICTURE: animated ocean hero with a bobbing ship, illustrated warships on the board
+   COLOUR/TYPE: night-sea navy, cyan water, coral fire, sun yellow; Heebo 900 for titles
+   LAYOUT: one phone column; board in the middle, controls under it */
+:root{color-scheme:light;--deep:#0b2a45;--sea:#0d3352;--sea2:#155a8a;--sea3:#2f86c4;--cyan:#5fd3ff;--foam:#eaf4fb;--paper:#fff;--ink:#11263a;--muted:#5b6f82;--coral:#ff6a4d;--coral2:#e04a2f;--sun:#ffc23d;--ok:#12a066;--bad:#e2483d;--line:#d6e6f3}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;min-width:0}
-html,body{margin:0;background:var(--foam);color:var(--ink);font:16px/1.5 "Heebo",Arial,sans-serif}
-body{background:linear-gradient(180deg,#dcecf8 0,var(--foam) 260px)}
-.wrap{max-width:520px;margin:0 auto;padding:0 14px 28px;min-height:100vh;display:flex;flex-direction:column}
+html,body{margin:0;color:var(--ink);font:16px/1.5 "Heebo",Arial,sans-serif}
+body{background:radial-gradient(120% 60% at 50% 0,#1a5d92 0,var(--deep) 60%) fixed;min-height:100vh;overflow-x:hidden}
+.wrap{max-width:520px;margin:0 auto;padding:0 14px 24px;min-height:100vh;display:flex;flex-direction:column}
 .ltr{direction:ltr;unicode-bidi:isolate;display:inline-block}
 .hidden{display:none!important}
-@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-
-/* hero */
-.hero{margin:0 -14px 18px;background:var(--sea);color:#fff;border-radius:0 0 28px 28px;overflow:hidden;position:relative}
-.hero svg{display:block;width:100%;height:auto}
-.hero .t{position:absolute;inset:18px 18px auto 18px;text-align:center}
-.hero h1{margin:0;font-size:clamp(28px,8vw,38px);font-weight:900;line-height:1.05;letter-spacing:-.5px}
-.hero p{margin:6px 0 0;opacity:.85;font-size:15px}
-
-/* game cards */
-.gcard{display:flex;align-items:center;gap:14px;width:100%;text-align:right;background:var(--paper);border:0;border-radius:20px;padding:12px;margin:0 0 12px;cursor:pointer;font-family:inherit;color:var(--ink);box-shadow:0 1px 0 #c9dced,0 8px 20px -12px rgba(13,51,82,.35);transition:transform .15s}
-.gcard:active{transform:scale(.98)}
-.gcard .th{flex:none;width:86px;height:86px;border-radius:16px;overflow:hidden}
-.gcard .th svg{width:100%;height:100%;display:block}
-.gcard .tx{flex:1}
-.gcard b{display:block;font-size:20px;font-weight:800;line-height:1.2}
-.gcard span{display:block;color:var(--muted);font-size:14px;line-height:1.35;margin-top:3px}
-.gcard .go{flex:none;width:34px;height:34px;border-radius:50%;background:var(--foam);display:grid;place-items:center;color:var(--sea2);font-weight:900}
-.lvl{display:inline-flex;gap:2px;margin-inline-start:6px;vertical-align:2px}
-.lvl i{width:10px;height:10px;border-radius:50%;background:var(--sun)}
-.lvl i.off{background:#e3e9ef}
-
-/* screen header */
-.bar2{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:14px 0 10px}
-.back{background:var(--paper);border:0;border-radius:999px;padding:8px 14px;color:var(--sea2);font:700 15px "Heebo",sans-serif;cursor:pointer;box-shadow:0 1px 0 #c9dced}
-.bar2 h2{margin:0;font-size:20px;font-weight:800;color:var(--sea)}
-.chip{background:var(--sea);color:#fff;border-radius:999px;padding:6px 12px;font-size:13px;font-weight:700;white-space:nowrap}
-h2.c{font-size:24px;font-weight:900;color:var(--sea);text-align:center;margin:8px 0 6px}
-.sub{text-align:center;color:var(--muted);margin:0 0 16px;font-size:15px}
-
-.card{background:var(--paper);border-radius:20px;padding:14px;margin-bottom:12px;box-shadow:0 1px 0 #c9dced,0 8px 20px -14px rgba(13,51,82,.35)}
-.boardbox{background:var(--paper);border-radius:20px;padding:8px;box-shadow:0 1px 0 #c9dced,0 8px 20px -14px rgba(13,51,82,.35)}
-svg.board{width:100%;height:auto;display:block;touch-action:manipulation;user-select:none}
-.btn{border:0;border-radius:14px;padding:12px 20px;font:800 17px "Heebo",sans-serif;cursor:pointer;background:var(--sea2);color:#fff;min-height:48px}
-.btn:disabled{opacity:.35}
-.btn.sec{background:#e3eef7;color:var(--sea2)}
-.btn.ok{background:var(--coral)}
-.row{display:flex;gap:10px;align-items:center;justify-content:center;flex-wrap:wrap}
-.prompt{font-size:17px;text-align:center;line-height:1.5}
-.coord{font-size:28px;font-weight:900;color:var(--sea)}
-.msg{min-height:1.5em;text-align:center;font-weight:700;margin:6px 0;font-size:16px}
-.msg.ok{color:var(--ok)}.msg.bad{color:var(--bad)}.msg.info{color:var(--sea2)}
-.prog{height:8px;background:#e3eef7;border-radius:8px;overflow:hidden;margin:8px 0 2px}
-.prog>i{display:block;height:100%;background:linear-gradient(90deg,var(--coral),var(--sun));width:0;transition:width .3s}
-.qlab{font-size:15px;text-align:center;color:var(--muted);margin-top:8px}
-.qbtns{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-top:6px}
-.qbtns button{padding:10px 0;min-height:48px;font:800 18px "Heebo",sans-serif;border-radius:12px;border:2px solid var(--line);background:#f7fbfe;color:var(--sea);cursor:pointer}
-.qbtns button:last-child{font-size:14px}
-.qbtns button:active{background:var(--foam)}
-.fleet{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;font-size:13px;margin:10px 0 0}
-.fleet span{padding:4px 10px;border-radius:999px;background:var(--paper);box-shadow:0 1px 0 #c9dced;font-weight:500}
-.fleet span.sunk{background:#fde4e1;color:var(--bad);text-decoration:line-through;box-shadow:none}
-.turn{font-weight:800;text-align:center;padding:8px;border-radius:14px;margin-bottom:10px;font-size:16px}
-.turn.me{background:#dff4ea;color:#0b7a4c}.turn.cpu{background:#fde4e1;color:#b8342b}
-.blabel{text-align:center;font-weight:700;color:var(--muted);font-size:14px;margin:0 0 6px}
-.shake{animation:sh .35s}
-@keyframes sh{0%,100%{transform:translateX(0)}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
-.rules{margin:0;padding:0;list-style:none}
-.rules li{position:relative;padding-inline-start:26px;margin:6px 0;font-size:15px;line-height:1.45}
-.rules li::before{content:"";position:absolute;inset-inline-start:4px;top:7px;width:10px;height:10px;border-radius:50%;background:var(--coral)}
-.stat{font-size:17px;text-align:center;line-height:1.9}
-.endart{display:block;width:120px;margin:4px auto 0}
-.foot{margin-top:auto;padding-top:24px;text-align:center;color:#9aabbb;font-size:12px}
+section{animation:screenIn .35s ease-out}
+@keyframes screenIn{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@keyframes pop{0%{transform:scale(.6);opacity:0}70%{transform:scale(1.08);opacity:1}100%{transform:scale(1)}}
+@keyframes bob{0%,100%{transform:translateY(0) rotate(-2deg)}50%{transform:translateY(5px) rotate(2deg)}}
+@keyframes waves{from{transform:translateX(0)}to{transform:translateX(-100px)}}
+@keyframes flick{from{transform:scale(.85);opacity:.85}to{transform:scale(1.12);opacity:1}}
+@keyframes smoke{0%{transform:translate(0,0) scale(.6);opacity:.7}100%{transform:translate(6px,-34px) scale(1.6);opacity:0}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.06)}}
+@keyframes shine{from{transform:translateX(-120%)}to{transform:translateX(220%)}}
+@keyframes sh{0%,100%{transform:translateX(0)}25%{transform:translateX(-7px)}75%{transform:translateX(7px)}}
 </style>
 </head>
 <body>
 <div class="wrap">
 
+<style>
+.topbar{display:flex;align-items:center;justify-content:space-between;padding:12px 0 6px}
+.icon{width:42px;height:42px;border-radius:14px;border:0;background:rgba(255,255,255,.12);color:#fff;font:800 18px "Heebo";cursor:pointer;display:grid;place-items:center}
+.hero{position:relative;margin:0 -14px;height:300px;overflow:hidden}
+.hero svg{position:absolute;inset:0;width:100%;height:100%}
+.wave{animation:waves 5s linear infinite}.wave.b{animation-duration:8s;animation-direction:reverse}
+.boat{animation:bob 3s ease-in-out infinite;transform-box:fill-box;transform-origin:50% 100%}
+.logo{position:absolute;inset:26px 0 auto;text-align:center;color:#fff}
+.logo small{display:inline-block;background:var(--sun);color:var(--deep);font-weight:900;font-size:13px;padding:3px 12px;border-radius:999px;animation:pop .6s .1s both}
+.logo h1{margin:8px 0 0;font-size:clamp(34px,10vw,46px);font-weight:900;line-height:1;letter-spacing:-1px;text-shadow:0 4px 0 rgba(0,0,0,.25);animation:pop .7s .2s both}
+.gcard{position:relative;overflow:hidden;display:flex;align-items:center;gap:14px;width:100%;text-align:right;border:0;border-radius:24px;padding:14px;margin:0 0 14px;cursor:pointer;font-family:inherit;color:#fff;box-shadow:0 6px 0 rgba(0,0,0,.25),0 14px 30px -10px rgba(0,0,0,.5);transition:transform .12s;animation:pop .5s both}
+.gcard:active{transform:translateY(4px);box-shadow:0 2px 0 rgba(0,0,0,.25)}
+.gcard.a{background:linear-gradient(135deg,#2f86c4,#155a8a)}
+.gcard.b{background:linear-gradient(135deg,#ff8a4d,#e04a2f);animation-delay:.12s}
+.gcard::after{content:"";position:absolute;top:0;bottom:0;width:40%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.22),transparent);animation:shine 3.5s 1s infinite}
+.gcard .th{flex:none;width:92px;height:92px;border-radius:18px;overflow:hidden;background:rgba(255,255,255,.14)}
+.gcard .th svg{width:100%;height:100%;display:block}
+.gcard .tx{flex:1}
+.gcard b{display:block;font-size:24px;font-weight:900;line-height:1.1}
+.gcard span{display:block;opacity:.9;font-size:14px;line-height:1.35;margin-top:4px}
+.play{flex:none;background:#fff;color:var(--deep);font-weight:900;font-size:15px;border-radius:999px;padding:8px 14px;animation:pulse 1.6s infinite}
+.lvl{display:inline-flex;gap:3px;margin-inline-start:6px;vertical-align:3px}
+.lvl i{width:11px;height:11px;border-radius:50%;background:var(--sun)}.lvl i.off{background:rgba(255,255,255,.3)}
+</style>
+
 <!-- HOME -->
 <section id="home">
+  <div class="topbar"><span></span><button class="icon" id="snd1" onclick="toggleSound()" aria-label="צליל">🔊</button></div>
   <div class="hero">
-    <svg viewBox="0 0 400 250" aria-hidden="true">
+    <svg viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
       <defs>
-        <pattern id="gp" width="20" height="20" patternUnits="userSpaceOnUse"><path d="M20 0H0V20" fill="none" stroke="#ffffff" stroke-opacity=".09"/></pattern>
-        <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0d3352"/><stop offset="1" stop-color="#1b5f91"/></linearGradient>
-        <linearGradient id="sea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2f86c4"/><stop offset="1" stop-color="#155a8a"/></linearGradient>
+        <pattern id="gp" width="20" height="20" patternUnits="userSpaceOnUse"><path d="M20 0H0V20" fill="none" stroke="#fff" stroke-opacity=".07"/></pattern>
+        <linearGradient id="sw" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a9ad8"/><stop offset="1" stop-color="#0d3352"/></linearGradient>
       </defs>
-      <rect width="400" height="250" fill="url(#sky)"/>
-      <rect width="400" height="250" fill="url(#gp)"/>
-      <circle cx="330" cy="120" r="26" fill="#ffc23d"/><circle cx="330" cy="120" r="38" fill="#ffc23d" opacity=".15"/>
-      <line x1="20" y1="190" x2="384" y2="190" stroke="#fff" stroke-opacity=".55" stroke-width="2"/>
-      <line x1="200" y1="96" x2="200" y2="246" stroke="#fff" stroke-opacity=".55" stroke-width="2"/>
-      <path d="M384 190l-9-5v10z M200 96l-5 9h10z" fill="#fff" fill-opacity=".55"/>
-      <path d="M0 196 q25 -10 50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 V250 H0z" fill="url(#sea)"/>
-      <path d="M0 214 q25 -8 50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 V250 H0z" fill="#0f4a75" opacity=".7"/>
-      <g transform="translate(200 190)">
-        <path d="M-46 0 h92 l-16 22 h-60z" fill="#ff6a4d"/><path d="M-46 0 h92 l-4 6 h-84z" fill="#ffb3a3"/>
-        <rect x="-2" y="-78" width="4" height="78" fill="#fff"/>
-        <path d="M4 -76 L48 -8 H4z" fill="#ffffff"/><path d="M4 -76 L48 -8 H30z" fill="#dbe9f4"/>
-        <path d="M-6 -64 L-36 -8 H-6z" fill="#ffffff" opacity=".9"/>
-        <path d="M2 -78 l16 5 -16 5z" fill="#ffc23d"/>
-      </g>
-      <g fill="#ff6a4d"><circle cx="80" cy="150" r="5"/><circle cx="120" cy="230" r="5" fill="#ffc23d"/><circle cx="300" cy="232" r="5"/></g>
-      <g font-family="Heebo,Arial" font-size="11" fill="#fff" fill-opacity=".8" direction="ltr"><text x="84" y="143">(−6, 2)</text><text x="306" y="244">(5, −2)</text></g>
+      <rect width="400" height="300" fill="url(#gp)"/>
+      <g fill="#fff" opacity=".8"><circle cx="40" cy="60" r="1.5"/><circle cx="90" cy="30" r="1"/><circle cx="350" cy="50" r="1.5"/><circle cx="300" cy="90" r="1"/><circle cx="60" cy="120" r="1"/></g>
+      <circle cx="320" cy="170" r="30" fill="#ffc23d" opacity=".9"/><circle cx="320" cy="170" r="48" fill="#ffc23d" opacity=".12"/>
+      <line x1="10" y1="230" x2="390" y2="230" stroke="#fff" stroke-opacity=".35" stroke-width="2"/>
+      <line x1="200" y1="130" x2="200" y2="296" stroke="#fff" stroke-opacity=".35" stroke-width="2"/>
+      <g class="boat"><g transform="translate(200 232)">
+        <path d="M-70 0 h140 l-22 26 h-96z" fill="#7d8fa1"/><path d="M-70 0 h140 l-5 7 h-130z" fill="#a9b8c6"/>
+        <rect x="-30" y="-22" width="40" height="22" rx="3" fill="#c9d5e0"/><rect x="-22" y="-36" width="22" height="16" rx="3" fill="#dfe7ee"/>
+        <rect x="-26" y="-16" width="6" height="6" fill="#5fd3ff"/><rect x="-14" y="-16" width="6" height="6" fill="#5fd3ff"/><rect x="-2" y="-16" width="6" height="6" fill="#5fd3ff"/>
+        <rect x="-13" y="-58" width="3" height="24" fill="#2b3d4f"/><path d="M-10 -58 l16 5 -16 5z" fill="#ff6a4d"/>
+        <circle cx="35" cy="-6" r="8" fill="#5f7183"/><rect x="35" y="-8" width="24" height="4" rx="2" fill="#5f7183"/>
+        <circle cx="-50" cy="-6" r="7" fill="#5f7183"/><rect x="-72" y="-8" width="22" height="4" rx="2" fill="#5f7183"/>
+      </g></g>
+      <g class="wave b"><path d="M0 250 q25 -10 50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 V300 H0z" fill="#1b5f91" opacity=".8"/></g>
+      <g class="wave"><path d="M0 262 q25 -9 50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 V300 H0z" fill="url(#sw)"/></g>
+      <g font-family="Heebo,Arial" font-size="12" font-weight="700" fill="#ffc23d" direction="ltr"><circle cx="80" cy="190" r="5"/><text x="88" y="186">(−6, 2)</text></g>
     </svg>
-    <div class="t"><h1>משחקים במערכת הצירים</h1><p>כל ארבעת הרביעים · כיתה ז'</p></div>
+    <div class="logo"><small>כיתה ז' · כל ארבעת הרביעים</small><h1>קרב בצירים</h1></div>
   </div>
 
-  <button class="gcard" onclick="go('bsSetup')">
-    <div class="th"><svg viewBox="0 0 86 86"><rect width="86" height="86" fill="#0d3352"/><path d="M0 14.3H86M0 28.6H86M0 43H86M0 57.3H86M0 71.6H86M14.3 0V86M28.6 0V86M43 0V86M57.3 0V86M71.6 0V86" stroke="#fff" stroke-opacity=".14"/><path d="M0 43H86M43 0V86" stroke="#fff" stroke-opacity=".45" stroke-width="1.5"/><rect x="10" y="20" width="40" height="15" rx="7.5" fill="#8fc3ea"/><rect x="56" y="48" width="15" height="30" rx="7.5" fill="#8fc3ea"/><path d="M22 54l10 10M32 54l-10 10" stroke="#ff6a4d" stroke-width="4" stroke-linecap="round"/><circle cx="64" cy="20" r="5" fill="none" stroke="#fff" stroke-width="2"/></svg></div>
-    <div class="tx"><b>צוללות</b><span>מטביעים את הצי של המחשב. כל ירייה: נקודה ורביע.</span></div>
-    <div class="go">‹</div>
+  <button class="gcard a" onclick="tapSnd();go('bsSetup')">
+    <div class="th"><svg viewBox="0 0 92 92" id="thumbBs"></svg></div>
+    <div class="tx"><b>צוללות</b><span>מטביעים את הצי של המחשב. כל ירייה: נקודה + רביע.</span></div>
+    <div class="play">שחקו</div>
   </button>
-  <button class="gcard" onclick="go('hpMenu')">
-    <div class="th"><svg viewBox="0 0 86 86"><rect width="86" height="86" fill="#fff6e6"/><path d="M0 14.3H86M0 28.6H86M0 43H86M0 57.3H86M0 71.6H86M14.3 0V86M28.6 0V86M43 0V86M57.3 0V86M71.6 0V86" stroke="#f0c77a" stroke-opacity=".45"/><path d="M0 43H86M43 0V86" stroke="#c58a1a" stroke-opacity=".6" stroke-width="1.5"/><path d="M14 50 L72 50 L62 66 L24 66Z M43 50 V12 L66 44 H43" fill="none" stroke="#e04a2f" stroke-width="3" stroke-linejoin="round"/><g fill="#e04a2f"><circle cx="14" cy="50" r="3.5"/><circle cx="72" cy="50" r="3.5"/><circle cx="62" cy="66" r="3.5"/><circle cx="24" cy="66" r="3.5"/><circle cx="43" cy="12" r="3.5"/><circle cx="66" cy="44" r="3.5"/></g></svg></div>
-    <div class="tx"><b>ציור נסתר</b><span>מסמנים נקודות לפי הסדר ומגלים מה מסתתר בציור.</span></div>
-    <div class="go">‹</div>
+  <button class="gcard b" onclick="tapSnd();go('hpMenu')">
+    <div class="th"><svg viewBox="0 0 92 92"><path d="M0 15H92M0 31H92M0 46H92M0 61H92M0 77H92M15 0V92M31 0V92M46 0V92M61 0V92M77 0V92" stroke="#fff" stroke-opacity=".2"/><path d="M0 46H92M46 0V92" stroke="#fff" stroke-opacity=".55" stroke-width="1.5"/><path d="M16 54 L76 54 L66 70 L26 70Z M46 54 V14 L70 48 H46" fill="none" stroke="#fff" stroke-width="3.5" stroke-linejoin="round"/><g fill="#ffc23d"><circle cx="16" cy="54" r="4"/><circle cx="76" cy="54" r="4"/><circle cx="66" cy="70" r="4"/><circle cx="26" cy="70" r="4"/><circle cx="46" cy="14" r="4"/><circle cx="70" cy="48" r="4"/></g></svg></div>
+    <div class="tx"><b>ציור נסתר</b><span>מסמנים נקודות לפי הסדר ומגלים מה מסתתר.</span></div>
+    <div class="play">שחקו</div>
   </button>
 </section>
 
+<style>
+.bar2{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:12px 0 10px}
+.back{background:rgba(255,255,255,.14);border:0;border-radius:999px;padding:9px 16px;color:#fff;font:800 15px "Heebo",sans-serif;cursor:pointer}
+.bar2 h2{margin:0;font-size:22px;font-weight:900;color:#fff}
+.chip{background:rgba(255,255,255,.14);color:#fff;border-radius:999px;padding:7px 12px;font-size:13px;font-weight:800;white-space:nowrap}
+.sub{text-align:center;color:#cfe3f3;margin:0 0 16px;font-size:15px}
+.card{background:var(--paper);border-radius:22px;padding:14px;margin-bottom:12px;box-shadow:0 6px 0 rgba(0,0,0,.18)}
+.boardbox{border-radius:22px;padding:6px;background:rgba(255,255,255,.08);box-shadow:inset 0 0 0 2px rgba(255,255,255,.12)}
+.boardbox.paper{background:#fff;box-shadow:0 6px 0 rgba(0,0,0,.18)}
+svg.board{width:100%;height:auto;display:block;touch-action:manipulation;user-select:none;border-radius:18px}
+.btn{border:0;border-radius:16px;padding:12px 22px;font:900 18px "Heebo",sans-serif;cursor:pointer;background:var(--sea3);color:#fff;min-height:52px;box-shadow:0 5px 0 #155a8a;transition:transform .1s}
+.btn:active{transform:translateY(3px);box-shadow:0 2px 0 #155a8a}
+.btn:disabled{opacity:.35}
+.btn.sec{background:#e3eef7;color:var(--sea2);box-shadow:0 5px 0 #b9cfe2}
+.btn.ok{background:var(--coral);box-shadow:0 5px 0 #b8341c}
+.btn.big{font-size:22px;padding:14px 34px}
+.row{display:flex;gap:12px;align-items:center;justify-content:center;flex-wrap:wrap}
+.prompt{font-size:17px;text-align:center;line-height:1.5}
+.coord{font-size:30px;font-weight:900;color:var(--sea)}
+.msg{min-height:1.5em;text-align:center;font-weight:800;margin:6px 0;font-size:17px}
+.msg.ok{color:var(--ok)}.msg.bad{color:var(--bad)}.msg.info{color:var(--sea2)}.msg.hot{color:#d9770b}
+.prog{height:10px;background:#e3eef7;border-radius:8px;overflow:hidden;margin:8px 0 2px}
+.prog>i{display:block;height:100%;background:linear-gradient(90deg,var(--coral),var(--sun));width:0;transition:width .4s}
+.qlab{font-size:15px;text-align:center;color:var(--muted);margin-top:6px;font-weight:700}
+.qbtns{display:grid;grid-template-columns:repeat(5,1fr);gap:7px;margin-top:8px}
+.qbtns button{padding:8px 0;min-height:52px;font:900 20px "Heebo",sans-serif;border-radius:14px;border:0;background:#e9f2fa;color:var(--sea);cursor:pointer;box-shadow:0 4px 0 #c3d6e7}
+.qbtns button small{display:block;font-size:10px;font-weight:700;color:var(--muted);line-height:1}
+.qbtns button:last-child{font-size:14px}
+.qbtns button:active{transform:translateY(3px);box-shadow:0 1px 0 #c3d6e7}
+.fleet{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;margin:10px 0 0}
+.fleet div{display:flex;align-items:center;gap:6px;padding:4px 10px 4px 6px;border-radius:999px;background:rgba(255,255,255,.12);color:#fff;font-size:12px;font-weight:700}
+.fleet svg{height:16px;width:auto}
+.fleet .sunk{background:rgba(226,72,61,.35);text-decoration:line-through;opacity:.8}
+.turn{font-weight:900;text-align:center;padding:8px;border-radius:16px;margin-bottom:8px;font-size:17px;color:#fff}
+.turn.me{background:linear-gradient(90deg,#12a066,#0e8a57)}.turn.cpu{background:linear-gradient(90deg,#e2483d,#b8342b)}
+.shake{animation:sh .35s}
+.rules{margin:0;padding:0;list-style:none}
+.rules li{position:relative;padding-inline-start:26px;margin:6px 0;font-size:15px;line-height:1.45}
+.rules li::before{content:"";position:absolute;inset-inline-start:4px;top:7px;width:10px;height:10px;border-radius:50%;background:var(--coral)}
+.stat{font-size:17px;text-align:center;line-height:1.9}
+.fire{animation:flick .25s infinite alternate;transform-box:fill-box;transform-origin:center}
+.smoke{animation:smoke 1.8s infinite;transform-box:fill-box;transform-origin:center}
+.reticle{animation:spin 3s linear infinite;transform-box:fill-box;transform-origin:center}
+.banner{position:fixed;left:50%;top:40%;transform:translate(-50%,-50%) scale(.5);opacity:0;pointer-events:none;z-index:20;padding:16px 28px;border-radius:22px;font:900 28px "Heebo";color:#fff;white-space:nowrap;box-shadow:0 8px 0 rgba(0,0,0,.25);transition:all .25s cubic-bezier(.3,1.6,.6,1)}
+.banner.show{opacity:1;transform:translate(-50%,-50%) scale(1)}
+.banner.me{background:var(--ok)}.banner.cpu{background:var(--bad)}.banner.hit{background:var(--coral)}.banner.sunk{background:#1d2b3a;border:3px solid var(--sun)}
+#fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:30}
+.endart{display:block;width:150px;margin:0 auto;animation:pop .6s both}
+.endtitle{font-size:28px;font-weight:900;text-align:center;color:var(--sea);margin:6px 0;animation:pop .6s .15s both}
+.foot{margin-top:auto;padding-top:22px;text-align:center;color:rgba(255,255,255,.45);font-size:12px}
+</style>
+
 <!-- HIDDEN PICTURE MENU -->
 <section id="hpMenu" class="hidden">
-  <div class="bar2"><button class="back" onclick="go('home')">→ חזרה</button><h2>ציור נסתר</h2><span></span></div>
+  <div class="bar2"><button class="back" onclick="go('home')">→ חזרה</button><h2>ציור נסתר</h2><span style="width:70px"></span></div>
   <p class="sub">מסמנים כל נקודה לפי הסדר, והקווים נמתחים לבד</p>
-  <button class="gcard" onclick="hpStart('A')">
-    <div class="th"><svg viewBox="0 0 86 86"><rect width="86" height="86" fill="#e9f5ee"/><path d="M0 21.5H86M0 43H86M0 64.5H86M21.5 0V86M43 0V86M64.5 0V86" stroke="#9fd3b6" stroke-opacity=".6"/><text x="43" y="56" text-anchor="middle" font-size="38" font-weight="900" fill="#12a066" font-family="Heebo">?</text></svg></div>
+  <button class="gcard a" onclick="tapSnd();hpStart('A')">
+    <div class="th"><svg viewBox="0 0 92 92"><text x="46" y="64" text-anchor="middle" font-size="50" font-weight="900" fill="#fff" font-family="Heebo">?</text></svg></div>
     <div class="tx"><b>ציור ראשון <span class="lvl"><i></i><i class="off"></i></span></b><span>21 נקודות · מ־(−6) עד 6</span></div>
-    <div class="go">‹</div>
+    <div class="play">שחקו</div>
   </button>
-  <button class="gcard" onclick="hpStart('B')">
-    <div class="th"><svg viewBox="0 0 86 86"><rect width="86" height="86" fill="#fff0ec"/><path d="M0 17.2H86M0 34.4H86M0 51.6H86M0 68.8H86M17.2 0V86M34.4 0V86M51.6 0V86M68.8 0V86" stroke="#f6b9aa" stroke-opacity=".6"/><text x="43" y="56" text-anchor="middle" font-size="38" font-weight="900" fill="#e04a2f" font-family="Heebo">?</text></svg></div>
+  <button class="gcard b" onclick="tapSnd();hpStart('B')">
+    <div class="th"><svg viewBox="0 0 92 92"><text x="46" y="64" text-anchor="middle" font-size="50" font-weight="900" fill="#fff" font-family="Heebo">?</text></svg></div>
     <div class="tx"><b>ציור שני <span class="lvl"><i></i><i></i></span></b><span>26 נקודות · מ־(−8) עד 8 · וגם: באיזה רביע?</span></div>
-    <div class="go">‹</div>
+    <div class="play">שחקו</div>
   </button>
 </section>
 
@@ -153,302 +178,415 @@ svg.board{width:100%;height:auto;display:block;touch-action:manipulation;user-se
     <div class="prompt" id="hpPrompt"></div>
     <div class="prog"><i id="hpBar"></i></div>
     <div class="msg" id="hpMsg"></div>
-    <div id="hpQ" class="hidden">
-      <div class="qlab">באיזה רביע הנקודה?</div>
-      <div class="qbtns" id="hpQbtns"></div>
-    </div>
+    <div id="hpQ" class="hidden"><div class="qlab">באיזה רביע הנקודה?</div><div class="qbtns" id="hpQbtns"></div></div>
     <div class="row" id="hpCheckRow"><button class="btn" id="hpCheck" disabled onclick="hpCheck()">בדיקה ✓</button></div>
   </div>
-  <div class="boardbox"><svg class="board" id="hpSvg"></svg></div>
+  <div class="boardbox paper"><svg class="board" id="hpSvg"></svg></div>
   <div class="card hidden" id="hpEnd" style="margin-top:12px">
-    <h2 class="c" id="hpEndTitle"></h2>
+    <div class="endtitle" id="hpEndTitle"></div>
     <div class="stat" id="hpEndStat"></div>
-    <div class="row" style="margin-top:10px"><button class="btn" onclick="go('hpMenu')">לציור אחר</button><button class="btn sec" onclick="go('home')">לתפריט</button></div>
+    <div class="row" style="margin-top:12px"><button class="btn" onclick="go('hpMenu')">לציור אחר</button><button class="btn sec" onclick="go('home')">לתפריט</button></div>
   </div>
 </section>
 
 <!-- BATTLESHIP SETUP -->
 <section id="bsSetup" class="hidden">
-  <div class="bar2"><button class="back" onclick="go('home')">→ חזרה</button><h2>צוללות</h2><span></span></div>
-  <div class="card">
+  <div class="bar2"><button class="back" onclick="go('home')">→ חזרה</button><h2>הצי שלכם</h2><button class="icon" id="snd2" onclick="toggleSound()" aria-label="צליל">🔊</button></div>
+  <div class="boardbox"><svg class="board" id="setupSvg"></svg></div>
+  <div class="fleet" id="setupFleet"></div>
+  <div class="card" style="margin-top:12px">
     <ul class="rules">
-      <li>זה הצי שלכם. לא אוהבים את הסידור? לחצו "ערבוב".</li>
       <li>בתור שלכם מקישים על נקודה בלוח של המחשב, רואים את השיעורים שלה ובוחרים באיזה רביע היא. רביע לא נכון: התור עובר למחשב.</li>
-      <li>"חם" = פספסתם, אבל יש ספינה צמודה לנקודה.</li>
+      <li>"חם!" = פספסתם, אבל יש ספינה צמודה לנקודה.</li>
       <li>בתור של המחשב: הוא אומר נקודה, ואתם מסמנים אותה בלוח שלכם.</li>
     </ul>
   </div>
-  <div class="boardbox"><svg class="board" id="setupSvg"></svg></div>
-  <div class="fleet" id="setupFleet"></div>
-  <div class="row" style="margin-top:14px"><button class="btn sec" onclick="bsShuffle()">ערבוב</button><button class="btn ok" onclick="bsBegin()">מתחילים!</button></div>
+  <div class="row"><button class="btn sec" onclick="bsShuffle()">ערבוב הצי</button><button class="btn ok big" onclick="bsBegin()">לקרב!</button></div>
 </section>
 
 <!-- BATTLESHIP GAME -->
 <section id="bs" class="hidden">
-  <div class="bar2"><button class="back" onclick="go('home')">→ יציאה</button><span class="chip" id="bsScore"></span></div>
+  <div class="bar2"><button class="back" onclick="go('home')">→ יציאה</button><span class="chip" id="bsScore"></span><button class="icon" id="snd3" onclick="toggleSound()" aria-label="צליל">🔊</button></div>
   <div class="turn" id="bsTurn"></div>
-  <div class="blabel" id="bsBoardLabel"></div>
   <div class="boardbox"><svg class="board" id="bsSvg"></svg></div>
   <div class="fleet" id="bsFleet"></div>
-  <div class="card" id="bsPanel" style="margin-top:10px"></div>
+  <div class="card" id="bsPanel" style="margin-top:12px"></div>
 </section>
 
 <!-- BATTLESHIP END -->
 <section id="bsEnd" class="hidden">
-  <div style="height:30px"></div>
+  <div style="height:40px"></div>
   <div class="card">
-    <svg class="endart" viewBox="0 0 120 90" id="bsEndArt"></svg>
-    <h2 class="c" id="bsEndTitle"></h2>
+    <svg class="endart" viewBox="0 0 150 110" id="bsEndArt"></svg>
+    <div class="endtitle" id="bsEndTitle"></div>
     <div class="stat" id="bsEndStat"></div>
-    <div class="row" style="margin-top:10px"><button class="btn ok" onclick="go('bsSetup')">משחק חדש</button><button class="btn sec" onclick="go('home')">לתפריט</button></div>
+    <div class="row" style="margin-top:12px"><button class="btn ok" onclick="go('bsSetup')">משחק חדש</button><button class="btn sec" onclick="go('home')">לתפריט</button></div>
   </div>
 </section>
 
 <div class="foot">נבנה על ידי: אריק - <span class="ltr">@mathfun.with.arik</span></div>
 </div>
+<div class="banner" id="banner"></div>
+<canvas id="fx"></canvas>
 
 <script>
-// ---------- helpers ----------
+{
+// ================= helpers =================
 const $=id=>document.getElementById(id);
 const fmt=n=>n<0?'−'+(-n):String(n);
 const P=(x,y)=>`<span class="ltr">(${fmt(x)}, ${fmt(y)})</span>`;
 const quad=(x,y)=>x>0&&y>0?1:x<0&&y>0?2:x<0&&y<0?3:x>0&&y<0?4:0;
 const QN=['על ציר','ראשון','שני','שלישי','רביעי'];
 const NS='http://www.w3.org/2000/svg';
-function go(id){document.querySelectorAll('section').forEach(s=>s.classList.add('hidden'));$(id).classList.remove('hidden');window.scrollTo(0,0);
-  if(id==='bsSetup')bsSetup();}
-function confirmLeave(){return confirm('לצאת מהמשחק?');}
+const el=(t,a,p)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);if(p)p.appendChild(e);return e;};
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+function tween(dur,fn){return new Promise(res=>{const t0=performance.now();const f=t=>{const k=Math.max(0,Math.min(1,(t-t0)/dur));fn(k);k<1?requestAnimationFrame(f):res();};requestAnimationFrame(f);});}
+const ease=k=>1-Math.pow(1-k,3);
+function shake(e){e.classList.remove('shake');void e.getBoundingClientRect();e.classList.add('shake');}
+function buzz(ms){try{navigator.vibrate&&navigator.vibrate(ms);}catch(e){}}
 
-// draw a coordinate grid into svg; returns mapper
-function drawGrid(svg,r){
-  const pad=1.1,u=40,S=(2*r+2*pad)*u;
-  svg.setAttribute('viewBox',`0 0 ${S} ${S}`);svg.innerHTML='';
-  const X=x=>(x+r+pad)*u, Y=y=>(r+pad-y)*u;
-  const g=(t,a,p=svg)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);p.appendChild(e);return e;};
+// ================= sound (synthesized) =================
+const S={on:true,ctx:null};
+try{S.on=localStorage.getItem('tzirim-sound')!=='0';}catch(e){}
+function ac(){if(!S.ctx){try{S.ctx=new (window.AudioContext||window.webkitAudioContext)();}catch(e){return null;}}if(S.ctx.state==='suspended')S.ctx.resume();return S.ctx;}
+function noise(dur,f0,f1,vol,type='lowpass',delay=0){const c=ac();if(!c)return;const t=c.currentTime+delay;const n=c.createBufferSource();const b=c.createBuffer(1,Math.floor(c.sampleRate*dur),c.sampleRate);const d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;n.buffer=b;const f=c.createBiquadFilter();f.type=type;f.frequency.setValueAtTime(f0,t);f.frequency.exponentialRampToValueAtTime(f1,t+dur);const g=c.createGain();g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+dur);n.connect(f).connect(g).connect(c.destination);n.start(t);}
+function tone(fr,dur,vol=.15,type='square',delay=0,fr2){const c=ac();if(!c)return;const t=c.currentTime+delay;const o=c.createOscillator();o.type=type;o.frequency.setValueAtTime(fr,t);if(fr2)o.frequency.exponentialRampToValueAtTime(fr2,t+dur);const g=c.createGain();g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+dur);o.connect(g).connect(c.destination);o.start(t);o.stop(t+dur);}
+function sfx(n){if(!S.on)return;try{
+  if(n==='tap')tone(660,.06,.08,'triangle');
+  if(n==='select')tone(880,.08,.08,'triangle');
+  if(n==='launch')noise(.45,3000,300,.25,'bandpass');
+  if(n==='boom'){noise(.9,900,60,.9);tone(90,.5,.35,'sine',0,40);}
+  if(n==='splash')noise(.6,2500,400,.35,'highpass');
+  if(n==='good'){tone(660,.1,.12,'triangle');tone(990,.15,.12,'triangle',.09);}
+  if(n==='bad'){tone(220,.18,.12,'sawtooth');tone(160,.25,.12,'sawtooth',.15);}
+  if(n==='sunk'){noise(1.4,700,40,.9);[523,392,330,262].forEach((f,i)=>tone(f,.22,.12,'square',.35+i*.18));}
+  if(n==='win')[523,659,784,1047,784,1047].forEach((f,i)=>tone(f,.18,.13,'square',i*.13));
+  if(n==='lose')[392,330,262,196].forEach((f,i)=>tone(f,.3,.12,'triangle',i*.22));
+  if(n==='radar')tone(1200,.12,.05,'sine',0,1500);
+}catch(e){}}
+window.tapSnd=()=>sfx('tap');
+function paintSnd(){['snd1','snd2','snd3'].forEach(i=>{const b=$(i);if(b)b.textContent=S.on?'🔊':'🔇';});}
+window.toggleSound=()=>{S.on=!S.on;try{localStorage.setItem('tzirim-sound',S.on?'1':'0');}catch(e){}paintSnd();sfx('tap');};
+paintSnd();
+
+// ================= banner & confetti =================
+let bT;function banner(t,c,ms=1000){const b=$('banner');b.textContent=t;b.className='banner show '+c;clearTimeout(bT);bT=setTimeout(()=>b.className='banner '+c,ms);}
+function confetti(){const cv=$('fx'),cx=cv.getContext('2d'),W=innerWidth,Hh=innerHeight,d=devicePixelRatio||1;cv.width=W*d;cv.height=Hh*d;cx.setTransform(d,0,0,d,0,0);
+  const cols=['#ffc23d','#ff6a4d','#5fd3ff','#12a066','#fff'];const ps=Array.from({length:140},()=>({x:W/2+(Math.random()-.5)*80,y:Hh*.35,vx:(Math.random()-.5)*12,vy:-Math.random()*13-4,r:Math.random()*6+4,c:cols[Math.random()*5|0],a:Math.random()*6,va:(Math.random()-.5)*.4}));
+  const t0=performance.now();const f=t=>{cx.clearRect(0,0,W,Hh);ps.forEach(p=>{p.vy+=.35;p.vx*=.99;p.x+=p.vx;p.y+=p.vy;p.a+=p.va;cx.save();cx.translate(p.x,p.y);cx.rotate(p.a);cx.fillStyle=p.c;cx.fillRect(-p.r/2,-p.r/4,p.r,p.r/2);cx.restore();});if(t-t0<3200)requestAnimationFrame(f);else cx.clearRect(0,0,W,Hh);};requestAnimationFrame(f);}
+
+window.go=id=>{document.querySelectorAll('section').forEach(s=>s.classList.add('hidden'));const s=$(id);s.classList.remove('hidden');s.style.animation='none';void s.offsetWidth;s.style.animation='';window.scrollTo(0,0);if(id==='bsSetup')bsSetup();};
+
+// ================= grid =================
+function drawGrid(svg,r,theme){
+  const sea=theme==='sea',pad=1.1,u=40,S2=(2*r+2*pad)*u;
+  svg.setAttribute('viewBox',`0 0 ${S2} ${S2}`);svg.innerHTML='';
+  const X=x=>(x+r+pad)*u,Y=y=>(r+pad-y)*u;
+  const C=sea?{gl:'rgba(255,255,255,.16)',ax:'rgba(255,255,255,.8)',tx:'#d6ecfc'}:{gl:'#d6e6f3',ax:'#0d3352',tx:'#0d3352'};
+  if(sea){const d=el('defs',{},svg);const g=el('radialGradient',{id:svg.id+'w',cx:'50%',cy:'40%',r:'75%'},d);el('stop',{offset:0,'stop-color':'#1c6aa3'},g);el('stop',{offset:1,'stop-color':'#0a2f4d'},g);
+    el('rect',{width:S2,height:S2,fill:`url(#${svg.id}w)`},svg);
+    const wv=el('g',{opacity:.12},svg);for(let i=0;i<9;i++){const y=30+i*S2/9;el('path',{d:`M${-40+(i%2)*30} ${y} q15 -6 30 0 t30 0 m40 0 q15 -6 30 0 t30 0 m60 0 q15 -6 30 0 t30 0 m50 0 q15 -6 30 0`,fill:'none',stroke:'#fff','stroke-width':2,'stroke-linecap':'round'},wv);}
+  }else el('rect',{width:S2,height:S2,fill:'#fff'},svg);
+  for(let i=-r;i<=r;i++){el('line',{x1:X(i),y1:Y(-r),x2:X(i),y2:Y(r),stroke:C.gl,'stroke-width':1.5},svg);el('line',{x1:X(-r),y1:Y(i),x2:X(r),y2:Y(i),stroke:C.gl,'stroke-width':1.5},svg);}
+  el('line',{x1:X(-r-.5),y1:Y(0),x2:X(r+.75),y2:Y(0),stroke:C.ax,'stroke-width':2.5},svg);
+  el('line',{x1:X(0),y1:Y(-r-.5),x2:X(0),y2:Y(r+.75),stroke:C.ax,'stroke-width':2.5},svg);
+  el('path',{d:`M${X(r+.95)},${Y(0)} l-14,-7 v14z M${X(0)},${Y(r+.95)} l-7,14 h14z`,fill:C.ax},svg);
   const fs=r>6?15:17;
-  for(let i=-r;i<=r;i++){
-    g('line',{x1:X(i),y1:Y(-r),x2:X(i),y2:Y(r),stroke:'#d6e6f3','stroke-width':1.5});
-    g('line',{x1:X(-r),y1:Y(i),x2:X(r),y2:Y(i),stroke:'#d6e6f3','stroke-width':1.5});
-  }
-  g('line',{x1:X(-r-.5),y1:Y(0),x2:X(r+.75),y2:Y(0),stroke:'#0d3352','stroke-width':2.5});
-  g('line',{x1:X(0),y1:Y(-r-.5),x2:X(0),y2:Y(r+.75),stroke:'#0d3352','stroke-width':2.5});
-  g('path',{d:`M${X(r+.95)},${Y(0)} l-14,-7 v14z`,fill:'#0d3352'});
-  g('path',{d:`M${X(0)},${Y(r+.95)} l-7,14 h14z`,fill:'#0d3352'});
-  const tx=(x,y,s,o={})=>{const e=g('text',Object.assign({x,y,'font-size':fs,'text-anchor':'middle',fill:'#0d3352','font-family':'Heebo, Arial',direction:'ltr'},o));e.textContent=s;return e;};
-  tx(X(r+.85),Y(0)+24,'x',{'font-style':'italic','font-size':20,'font-weight':'bold'});
-  tx(X(0)+16,Y(r+.85),'y',{'font-style':'italic','font-size':20,'font-weight':'bold'});
-  for(let i=-r;i<=r;i++){ if(!i)continue;
-    tx(X(i),Y(0)+fs+4,fmt(i));
-    tx(X(0)-6,Y(i)+5,fmt(i),{'text-anchor':'end'});
-  }
+  const tx=(x,y,s,o={})=>{const e=el('text',Object.assign({x,y,'font-size':fs,'text-anchor':'middle',fill:C.tx,'font-family':'Heebo, Arial','font-weight':600,direction:'ltr'},o),svg);e.textContent=s;};
+  tx(X(r+.85),Y(0)+25,'x',{'font-style':'italic','font-size':21,'font-weight':800});
+  tx(X(0)+17,Y(r+.85),'y',{'font-style':'italic','font-size':21,'font-weight':800});
+  for(let i=-r;i<=r;i++){if(!i)continue;tx(X(i),Y(0)+fs+4,fmt(i));tx(X(0)-6,Y(i)+5,fmt(i),{'text-anchor':'end'});}
   tx(X(0)-6,Y(0)+fs+4,'0',{'text-anchor':'end'});
-  const layer=g('g',{});const top=g('g',{});
-  return {X,Y,u,g,layer,top,r,
-    pick(ev){const pt=svg.createSVGPoint();pt.x=ev.clientX;pt.y=ev.clientY;const p=pt.matrixTransform(svg.getScreenCTM().inverse());
-      const x=Math.round(p.x/u-r-pad),y=Math.round(r+pad-p.y/u);
-      if(x<-r||x>r||y<-r||y>r)return null;return {x,y};}};
+  const layer=el('g',{},svg),marks=el('g',{},svg),fx=el('g',{},svg),top=el('g',{},svg);
+  return {X,Y,u,r,S2,svg,layer,marks,fx,top,
+    pick(ev){const pt=svg.createSVGPoint();pt.x=ev.clientX;pt.y=ev.clientY;const p=pt.matrixTransform(svg.getScreenCTM().inverse());const x=Math.round(p.x/u-r-pad),y=Math.round(r+pad-p.y/u);return(x<-r||x>r||y<-r||y>r)?null:{x,y};}};
 }
 
-// ---------- HIDDEN PICTURE ----------
+// ================= ship sprites =================
+// drawn horizontally in local units, bow toward +x; L points from x=0 to x=(L-1)u
+function shipArt(type,L,u,g){
+  const a=-.46*u,b=(L-1)*u+.46*u,h=.34*u,line='#2b3d4f',dark='#4c5e70';
+  if(type==='sub'){
+    el('path',{d:`M${a+4} 0 C${a+4} ${-h} ${a+u*.4} ${-h} ${a+u*.6} ${-h} L${b-u*.5} ${-h} C${b+2} ${-h} ${b+2} ${h} ${b-u*.5} ${h} L${a+u*.6} ${h} C${a+u*.4} ${h} ${a+4} ${h} ${a+4} 0z`,fill:'#3d4f61',stroke:line,'stroke-width':2},g);
+    el('rect',{x:(L-1)*u*.45-12,y:-h*.55,width:24,height:h*1.1,rx:8,fill:'#5c7085',stroke:line,'stroke-width':1.5},g);
+    el('circle',{cx:(L-1)*u*.45,cy:0,r:4,fill:'#5fd3ff'},g);
+    el('path',{d:`M${a+6} ${-h*.5} l-12 -6 v${h+12} l12 -6z`,fill:'#3d4f61',stroke:line,'stroke-width':1.5},g);
+    return;}
+  el('path',{d:`M${a} ${-h} L${b-u*.35} ${-h} Q${b+u*.1} 0 ${b-u*.35} ${h} L${a} ${h} Q${a-6} 0 ${a} ${-h}z`,fill:'#7d8fa1',stroke:line,'stroke-width':2},g);
+  {const q=u*.12;el('path',{d:`M${a+q} ${-h+q} L${b-u*.4} ${-h+q} Q${b-u*.05} 0 ${b-u*.4} ${h-q} L${a+q} ${h-q}z`,fill:'#b3c1ce'},g);}
+  if(type==='carrier'){
+    el('rect',{x:a+u*.2,y:-h*.65,width:(b-a)-u*.6,height:h*1.3,fill:'#6e7f90'},g);
+    el('line',{x1:a+14,y1:0,x2:b-u*.7,y2:0,stroke:'#fff','stroke-width':2,'stroke-dasharray':'10 8'},g);
+    el('rect',{x:(L-1)*u*.55,y:-h-4,width:u*.5,height:12,rx:3,fill:'#dfe7ee',stroke:line,'stroke-width':1.5},g);
+    const plane=(x,y)=>el('path',{d:`M${x} ${y} l14 0 l4 -2 l-4 -2 l-14 0z M${x+6} ${y-2} l-3 -8 h4 l5 8z M${x+6} ${y-2} l-3 8 h4 l5 -8z`,fill:'#e9eef3',stroke:line,'stroke-width':1},g);
+    plane(a+u*.4,-2);plane(a+u*1.5,-2);plane(a+u*2.6,8);
+  }else if(type==='destroyer'){
+    el('rect',{x:(L-1)*u*.35,y:-h*.6,width:u*.9,height:h*1.2,rx:4,fill:'#dfe7ee',stroke:line,'stroke-width':1.5},g);
+    el('rect',{x:(L-1)*u*.35+u*.25,y:-h*.4,width:u*.4,height:h*.8,rx:3,fill:'#a9b8c6'},g);
+    [[(L-1)*u*.85,1],[u*.2,-1]].forEach(([x,d])=>{el('rect',{x:d>0?x:x-u*.5,y:-3,width:u*.5,height:6,rx:3,fill:dark},g);el('circle',{cx:x,cy:0,r:9,fill:dark,stroke:line,'stroke-width':1.5},g);});
+    el('circle',{cx:(L-1)*u*.35+u*.45,cy:0,r:3,fill:'#ff6a4d'},g);
+  }else if(type==='missile'){
+    el('rect',{x:u*.05,y:-h*.55,width:u*.7,height:h*1.1,rx:4,fill:'#dfe7ee',stroke:line,'stroke-width':1.5},g);
+    for(let i=0;i<3;i++)el('rect',{x:u*1.0+i*13,y:-h*.6,width:9,height:h*1.2,rx:3,fill:dark},g);
+    el('path',{d:`M${(L-1)*u-u*.15} -4 h16 l6 4 -6 4 h-16z`,fill:'#ff6a4d'},g);
+  }else{
+    el('rect',{x:-u*.15,y:-h*.55,width:u*.6,height:h*1.1,rx:5,fill:'#dfe7ee',stroke:line,'stroke-width':1.5},g);
+    el('rect',{x:-u*.05,y:-h*.3,width:u*.2,height:h*.6,rx:2,fill:'#5fd3ff'},g);
+    el('circle',{cx:u*.8,cy:0,r:6,fill:dark},g);el('rect',{x:u*.8,y:-2,width:u*.3,height:4,rx:2,fill:dark},g);
+  }
+}
+function drawShip(m,s,sunk){
+  const [x0,y0]=s.pts[0],vert=s.pts.length>1&&s.pts[1][0]===x0;
+  const g=el('g',{transform:`translate(${m.X(x0)} ${m.Y(y0)}) rotate(${vert?-90:0})`},m.layer);
+  const inner=el('g',{},g);shipArt(s.type,s.l,m.u,inner);
+  if(sunk){inner.setAttribute('opacity','.8');inner.style.filter='grayscale(1) brightness(.55)';}
+  return g;
+}
+function shipIcon(type,L){const u=12,w=(L-1)*u+u;const svg=document.createElementNS(NS,'svg');svg.setAttribute('viewBox',`${-u*.65} ${-u*.5} ${w+u*.4} ${u}`);shipArt(type,L,u,svg);svg.querySelectorAll('[stroke-width]').forEach(e=>e.setAttribute('stroke-width',.6));return svg.outerHTML;}
+
+// ================= marks & effects =================
+function markAt(m,x,y,kind){
+  const cx=m.X(x),cy=m.Y(y),g=el('g',{},m.marks);
+  if(kind==='hit'){
+    el('circle',{cx,cy,r:15,fill:'rgba(255,106,77,.3)'},g);
+    const f=el('g',{class:'fire'},g);
+    el('path',{d:`M${cx} ${cy-16} C${cx+12} ${cy-4} ${cx+10} ${cy+10} ${cx} ${cy+10} C${cx-10} ${cy+10} ${cx-12} ${cy-4} ${cx} ${cy-16}z`,fill:'#ff6a4d'},f);
+    el('path',{d:`M${cx} ${cy-6} C${cx+6} ${cy} ${cx+5} ${cy+7} ${cx} ${cy+7} C${cx-5} ${cy+7} ${cx-6} ${cy} ${cx} ${cy-6}z`,fill:'#ffc23d'},f);
+    const sm=el('circle',{cx:cx+3,cy:cy-12,r:5,fill:'rgba(70,80,90,.6)',class:'smoke'},g);sm.style.animationDelay=(Math.random()*1.5)+'s';
+  }else{
+    const near=kind==='near';
+    el('circle',{cx,cy,r:11,fill:'none',stroke:near?'#ffc23d':'rgba(255,255,255,.85)','stroke-width':near?3:2,'stroke-dasharray':near?'5 4':'none'},g);
+    el('circle',{cx,cy,r:4,fill:near?'#ffc23d':'rgba(255,255,255,.85)'},g);
+  }
+}
+async function shoot(m,x,y,hit,from){
+  const tx=m.X(x),ty=m.Y(y),S2=m.S2;
+  const sx=from==='top'?tx+80:S2/2,sy=from==='top'?-40:S2+40;
+  sfx('launch');
+  const shell=el('g',{},m.fx);const trail=el('path',{fill:'none',stroke:'rgba(255,255,255,.7)','stroke-width':4,'stroke-linecap':'round'},shell);const ball=el('circle',{r:7,fill:'#ffc23d',stroke:'#ff6a4d','stroke-width':3},shell);
+  const pts=[];
+  await tween(650,k=>{const e=ease(k);const x2=sx+(tx-sx)*e,y2=sy+(ty-sy)*e-Math.sin(Math.PI*e)*90;ball.setAttribute('cx',x2);ball.setAttribute('cy',y2);ball.setAttribute('r',7+7*Math.sin(Math.PI*e));pts.push([x2,y2]);if(pts.length>10)pts.shift();trail.setAttribute('d','M'+pts.map(p=>p.join(' ')).join('L'));});
+  shell.remove();
+  if(hit){sfx('boom');buzz(120);
+    const ring=el('circle',{cx:tx,cy:ty,fill:'#ffc23d'},m.fx),ring2=el('circle',{cx:tx,cy:ty,fill:'#ff6a4d'},m.fx),wave=el('circle',{cx:tx,cy:ty,fill:'none',stroke:'#fff','stroke-width':4},m.fx);
+    const bits=Array.from({length:12},(_,i)=>({a:i/12*Math.PI*2+Math.random()*.4,e:el('circle',{r:4,fill:i%2?'#ffc23d':'#ff6a4d'},m.fx)}));
+    await tween(600,k=>{const e=ease(k);ring2.setAttribute('r',8+38*e);ring2.setAttribute('opacity',1-k);ring.setAttribute('r',6+24*e);ring.setAttribute('opacity',Math.max(0,1-k*1.2));wave.setAttribute('r',10+56*e);wave.setAttribute('opacity',1-k);
+      bits.forEach(b=>{b.e.setAttribute('cx',tx+Math.cos(b.a)*60*e);b.e.setAttribute('cy',ty+Math.sin(b.a)*60*e+24*k*k);b.e.setAttribute('opacity',1-k);});});
+    [ring,ring2,wave,...bits.map(b=>b.e)].forEach(e=>e.remove());
+  }else{sfx('splash');
+    const rs=[0,1,2].map(()=>el('circle',{cx:tx,cy:ty,fill:'none',stroke:'#fff','stroke-width':3},m.fx));
+    const drops=Array.from({length:8},(_,i)=>({a:-Math.PI/2+(i-3.5)*.3,e:el('circle',{r:3.5,fill:'#cfe8fb'},m.fx)}));
+    await tween(650,k=>{rs.forEach((r,i)=>{const kk=Math.max(0,k-i*.15);r.setAttribute('r',4+32*ease(kk));r.setAttribute('opacity',(1-kk)*.9);});
+      drops.forEach(d=>{d.e.setAttribute('cx',tx+Math.cos(d.a)*30*k);d.e.setAttribute('cy',ty+Math.sin(d.a)*45*k+70*k*k);d.e.setAttribute('opacity',1-k);});});
+    [...rs,...drops.map(d=>d.e)].forEach(e=>e.remove());
+  }
+}
+
+// ================= HIDDEN PICTURE =================
 const PICS={
  A:{name:'סירת מפרש',r:6,lines:[[[-5,-1],[5,-1],[3,-4],[-3,-4],[-5,-1]],[[0,-1],[0,6]],[[0,6],[4,1],[0,1]],[[-1,5],[-4,1],[-1,1],[-1,5]],[[-6,-5],[-4,-6],[-2,-5],[0,-6],[2,-5],[4,-6],[6,-5]]],dots:[],quad:false},
  B:{name:'דג',r:8,lines:[[[-6,0],[-3,3],[1,4],[4,3],[6,0],[4,-3],[1,-4],[-3,-3],[-6,0]],[[-6,0],[-8,3],[-8,-3],[-6,0]],[[1,4],[-1,7],[-3,3]],[[1,-4],[-1,-6],[-3,-3]],[[2,3],[1,0],[2,-3]]],dots:[[4,1],[7,3],[8,5],[7,7]],quad:true}
 };
 let H=null;
-function hpStart(k){
-  const pic=PICS[k];const seq=[];
+window.hpStart=k=>{
+  const pic=PICS[k],seq=[];
   pic.lines.forEach(l=>l.forEach((p,i)=>seq.push({x:p[0],y:p[1],start:i===0,dot:false})));
   pic.dots.forEach(p=>seq.push({x:p[0],y:p[1],start:true,dot:true}));
-  H={k,pic,seq,i:0,sel:null,miss:0,qmiss:0,tries:0,phase:'tap'};
-  go('hp');$('hpTitle').textContent=k==='A'?'ציור ראשון':'ציור שני';
-  $('hpEnd').classList.add('hidden');
-  const svg=$('hpSvg');H.m=drawGrid(svg,pic.r);
-  svg.onclick=ev=>{if(H.phase!=='tap')return;const p=H.m.pick(ev);if(!p)return;H.sel=p;hpDrawSel();$('hpCheck').disabled=false;$('hpMsg').textContent='';};
+  H={k,pic,seq,i:0,sel:null,miss:0,qmiss:0,tries:0,phase:'tap',streak:0};
+  go('hp');$('hpTitle').textContent=k==='A'?'ציור ראשון':'ציור שני';$('hpEnd').classList.add('hidden');
+  H.m=drawGrid($('hpSvg'),pic.r,'paper');
+  $('hpSvg').onclick=ev=>{if(H.phase!=='tap')return;const p=H.m.pick(ev);if(!p)return;H.sel=p;sfx('select');hpSel();$('hpCheck').disabled=false;$('hpMsg').textContent='';};
   const qb=$('hpQbtns');qb.innerHTML='';
-  [1,2,3,4,0].forEach(q=>{const b=document.createElement('button');b.textContent=q?q:'על ציר';b.onclick=()=>hpQuad(q,b);qb.appendChild(b);});
+  [1,2,3,4,0].forEach(q=>{const b=document.createElement('button');b.innerHTML=q?`<small>רביע</small>${q}`:'על ציר';b.onclick=()=>hpQuad(q,b);qb.appendChild(b);});
   hpShow();
-}
-function hpDrawSel(){
-  H.m.top.innerHTML='';
-  if(H.sel){const c=document.createElementNS(NS,'circle');c.setAttribute('cx',H.m.X(H.sel.x));c.setAttribute('cy',H.m.Y(H.sel.y));c.setAttribute('r',11);c.setAttribute('fill','rgba(47,134,196,.22)');c.setAttribute('stroke','#2f86c4');c.setAttribute('stroke-width',3);H.m.top.appendChild(c);}
-}
+};
+function hpSel(){H.m.top.innerHTML='';if(!H.sel)return;el('circle',{cx:H.m.X(H.sel.x),cy:H.m.Y(H.sel.y),r:13,fill:'rgba(47,134,196,.2)',stroke:'#2f86c4','stroke-width':3,'stroke-dasharray':'6 5',class:'reticle'},H.m.top);}
 function hpShow(){
   const s=H.seq[H.i];
-  let note=s.dot?'<br><small style="color:#e04a2f">נקודה בודדת: לא מחברים אותה</small>':(s.start&&H.i>0?'<br><small style="color:#e04a2f">קו חדש: לא מחברים לנקודה הקודמת</small>':'');
-  $('hpPrompt').innerHTML=`נקודה ${H.i+1} מתוך ${H.seq.length}<br><span class="coord">${P(s.x,s.y)}</span>${note}`;
+  const note=s.dot?'<br><small style="color:#e04a2f;font-weight:700">נקודה בודדת: לא מחברים אותה</small>':(s.start&&H.i>0?'<br><small style="color:#e04a2f;font-weight:700">קו חדש: לא מחברים לנקודה הקודמת</small>':'');
+  $('hpPrompt').innerHTML=`נקודה ${H.i+1} מתוך ${H.seq.length}<br><span class="coord" style="display:inline-block;animation:pop .35s both">${P(s.x,s.y)}</span>${note}`;
   $('hpBar').style.width=(H.i/H.seq.length*100)+'%';
-  H.sel=null;H.tries=0;H.phase='tap';hpDrawSel();
+  H.sel=null;H.tries=0;H.phase='tap';hpSel();
   $('hpCheck').disabled=true;$('hpQ').classList.add('hidden');$('hpCheckRow').classList.remove('hidden');
 }
-function hpCheck(){
-  const s=H.seq[H.i],p=H.sel;if(!p)return;
+window.hpCheck=()=>{
+  const s=H.seq[H.i],p=H.sel;if(!p||H.phase!=='tap')return;
   if(p.x===s.x&&p.y===s.y){
-    hpPlace(s);
+    H.streak++;sfx('good');hpPlace(s);
     if(H.pic.quad){H.phase='quad';$('hpMsg').className='msg ok';$('hpMsg').textContent='נכון! ועכשיו:';$('hpCheckRow').classList.add('hidden');$('hpQ').classList.remove('hidden');}
-    else{$('hpMsg').className='msg ok';$('hpMsg').textContent=['נכון!','מצוין!','יפה מאוד!','בדיוק!'][H.i%4];hpNext();}
+    else{$('hpMsg').className='msg ok';$('hpMsg').textContent=H.streak>=5&&H.streak%5===0?`רצף של ${H.streak}!`:['נכון!','מצוין!','יפה מאוד!','בדיוק!'][H.i%4];hpNext();}
   }else{
-    H.miss++;H.tries++;
-    let hint;
-    if(p.x===s.x)hint='ה־x נכון, אבל בדקו את ה־y.';
-    else if(p.y===s.y)hint='ה־y נכון, אבל בדקו את ה־x.';
-    else if(p.x===s.y&&p.y===s.x)hint='התבלבלתם בסדר: קודם x (ימינה/שמאלה), אחר כך y (למעלה/למטה).';
-    else hint='לא נכון. זוכרים? קודם זזים לפי x, אחר כך לפי y.';
-    $('hpMsg').className='msg bad';$('hpMsg').innerHTML=hint;
-    $('hpSvg').classList.remove('shake');void $('hpSvg').offsetWidth;$('hpSvg').classList.add('shake');
-    if(H.tries>=3){$('hpMsg').innerHTML+='<br>הנקודה מסומנת בכתום — לחצו עליה.';const c=document.createElementNS(NS,'circle');c.setAttribute('cx',H.m.X(s.x));c.setAttribute('cy',H.m.Y(s.y));c.setAttribute('r',14);c.setAttribute('fill','none');c.setAttribute('stroke','#e8a317');c.setAttribute('stroke-width',4);H.m.layer.appendChild(c);H.hintEl=c;}
-    H.sel=null;hpDrawSel();$('hpCheck').disabled=true;
+    H.miss++;H.tries++;H.streak=0;sfx('bad');
+    const hint=p.x===s.x?'ה־x נכון, אבל בדקו את ה־y.':p.y===s.y?'ה־y נכון, אבל בדקו את ה־x.':(p.x===s.y&&p.y===s.x)?'התבלבלתם בסדר: קודם x (ימינה/שמאלה), אחר כך y (למעלה/למטה).':'לא נכון. קודם זזים לפי x, אחר כך לפי y.';
+    $('hpMsg').className='msg bad';$('hpMsg').textContent=hint;shake($('hpSvg'));
+    if(H.tries>=3&&!H.hintEl){$('hpMsg').textContent+=' הנקודה מסומנת בכתום.';H.hintEl=el('circle',{cx:H.m.X(s.x),cy:H.m.Y(s.y),r:15,fill:'none',stroke:'#ffc23d','stroke-width':4,class:'reticle','stroke-dasharray':'7 5'},H.m.fx);}
+    H.sel=null;hpSel();$('hpCheck').disabled=true;
   }
-}
+};
 function hpPlace(s){
   const m=H.m;if(H.hintEl){H.hintEl.remove();H.hintEl=null;}
-  if(!s.start){const prev=H.seq[H.i-1];const l=document.createElementNS(NS,'line');
-    l.setAttribute('x1',m.X(prev.x));l.setAttribute('y1',m.Y(prev.y));l.setAttribute('x2',m.X(s.x));l.setAttribute('y2',m.Y(s.y));
-    l.setAttribute('stroke','#e04a2f');l.setAttribute('stroke-width',5);l.setAttribute('stroke-linecap','round');m.layer.appendChild(l);}
-  const c=document.createElementNS(NS,'circle');c.setAttribute('cx',m.X(s.x));c.setAttribute('cy',m.Y(s.y));c.setAttribute('r',s.dot?10:6);c.setAttribute('fill','#e04a2f');m.layer.appendChild(c);
-  H.sel=null;hpDrawSel();
+  if(!s.start){const pv=H.seq[H.i-1];const len=Math.hypot(m.X(s.x)-m.X(pv.x),m.Y(s.y)-m.Y(pv.y));
+    const l=el('line',{x1:m.X(pv.x),y1:m.Y(pv.y),x2:m.X(s.x),y2:m.Y(s.y),stroke:'#e04a2f','stroke-width':5,'stroke-linecap':'round','stroke-dasharray':len,'stroke-dashoffset':len},m.layer);
+    tween(400,k=>l.setAttribute('stroke-dashoffset',len*(1-ease(k))));}
+  const c=el('circle',{cx:m.X(s.x),cy:m.Y(s.y),r:0,fill:'#e04a2f'},m.layer);const R2=s.dot?10:6;
+  tween(300,k=>c.setAttribute('r',R2*(1+.6*Math.sin(Math.PI*k))));
+  H.sel=null;hpSel();
 }
 function hpQuad(q,b){
-  const s=H.seq[H.i];const ans=quad(s.x,s.y);
-  if(q===ans){$('hpMsg').className='msg ok';$('hpMsg').textContent=ans?`נכון, רביע ${QN[ans]}!`:'נכון, הנקודה על ציר!';hpNext();}
-  else{H.qmiss++;$('hpMsg').className='msg bad';
-    $('hpMsg').textContent=ans===0?'שימו לב: אחד השיעורים הוא 0, אז הנקודה על ציר.':'לא נכון. בדקו: האם x חיובי או שלילי? ומה עם y?';
-    b.classList.remove('shake');void b.offsetWidth;b.classList.add('shake');}
+  if(H.phase!=='quad')return;
+  const s=H.seq[H.i],ans=quad(s.x,s.y);
+  if(q===ans){sfx('good');$('hpMsg').className='msg ok';$('hpMsg').textContent=ans?`נכון, רביע ${QN[ans]}!`:'נכון, הנקודה על ציר!';hpNext();}
+  else{H.qmiss++;H.streak=0;sfx('bad');$('hpMsg').className='msg bad';$('hpMsg').textContent=ans===0?'שימו לב: אחד השיעורים הוא 0, אז הנקודה על ציר.':'לא נכון. בדקו: האם x חיובי או שלילי? ומה עם y?';shake(b);}
 }
-function hpNext(){
-  H.i++;
+async function hpNext(){
+  H.i++;H.phase='wait';
   if(H.i>=H.seq.length){
     $('hpBar').style.width='100%';H.phase='done';
-    $('hpPrompt').innerHTML='סיימתם!';$('hpCheckRow').classList.add('hidden');$('hpQ').classList.add('hidden');
+    $('hpPrompt').innerHTML='<span class="coord">סיימתם!</span>';$('hpCheckRow').classList.add('hidden');$('hpQ').classList.add('hidden');
+    await wait(450);
+    H.m.layer.querySelectorAll('line').forEach(l=>l.setAttribute('stroke','#12a066'));
+    H.m.layer.querySelectorAll('circle').forEach(c=>c.setAttribute('fill','#12a066'));
+    sfx('win');confetti();
     $('hpEndTitle').textContent='גיליתם: '+H.pic.name;
-    $('hpEndStat').innerHTML=`סימנתם ${H.seq.length} נקודות<br>טעויות בסימון: ${H.miss}`+(H.pic.quad?`<br>טעויות ברביע: ${H.qmiss}`:'')+(H.miss+H.qmiss===0?'<br>בלי אף טעות!':'');
-    $('hpEnd').classList.remove('hidden');$('hpEnd').scrollIntoView({behavior:'smooth'});
-    return;
+    $('hpEndStat').innerHTML=`סימנתם ${H.seq.length} נקודות<br>טעויות בסימון: ${H.miss}`+(H.pic.quad?`<br>טעויות ברביע: ${H.qmiss}`:'')+(H.miss+H.qmiss===0?'<br><b style="color:#d9770b">בלי אף טעות!</b>':'');
+    $('hpEnd').classList.remove('hidden');setTimeout(()=>$('hpEnd').scrollIntoView({behavior:'smooth'}),600);return;
   }
-  setTimeout(hpShow,H.pic.quad?700:350);
+  await wait(H.pic.quad?700:450);hpShow();
 }
 
-// ---------- BATTLESHIP ----------
+// ================= BATTLESHIP =================
 const R=5;
-const SHIPS=[{n:'נושאת מטוסים',l:5},{n:'משחתת',l:4},{n:'צוללת',l:3},{n:'ספינת טילים',l:3},{n:'סירת סיור',l:2}];
+const SHIPS=[{n:'נושאת מטוסים',l:5,type:'carrier'},{n:'משחתת',l:4,type:'destroyer'},{n:'צוללת',l:3,type:'sub'},{n:'ספינת טילים',l:3,type:'missile'},{n:'סירת סיור',l:2,type:'patrol'}];
 const key=(x,y)=>x+','+y;
 function randFleet(){
   for(;;){const occ=new Set(),fleet=[];let ok=true;
-    for(const s of SHIPS){let placed=false;
-      for(let t=0;t<200&&!placed;t++){const h=Math.random()<.5;const x0=-R+Math.floor(Math.random()*(2*R+2-(h?s.l:1))),y0=-R+Math.floor(Math.random()*(2*R+2-(h?1:s.l)));
+    for(const s of SHIPS){let placed=null;
+      for(let t=0;t<300&&!placed;t++){const h=Math.random()<.5,x0=-R+Math.floor(Math.random()*(2*R+1)),y0=-R+Math.floor(Math.random()*(2*R+1));
         const pts=[];for(let i=0;i<s.l;i++)pts.push(h?[x0+i,y0]:[x0,y0+i]);
-        if(pts.every(([x,y])=>x<=R&&y<=R&&!occ.has(key(x,y)))){pts.forEach(p=>occ.add(key(...p)));fleet.push({n:s.n,l:s.l,pts,hits:new Set()});placed=true;}}
-      if(!placed){ok=false;break;}}
+        if(pts.every(([x,y])=>x<=R&&y<=R&&[-1,0,1].every(dx=>[-1,0,1].every(dy=>!occ.has(key(x+dx,y+dy))))))placed=pts;}
+      if(!placed){ok=false;break;}
+      placed.forEach(p=>occ.add(key(...p)));fleet.push({n:s.n,l:s.l,type:s.type,pts:placed,hits:new Set()});}
     if(ok)return fleet;}
 }
-let B=null,myFleet=null;
-function drawShips(m,fleet,showAll){
-  fleet.forEach(s=>{ if(!showAll&&s.hits.size<s.l)return;
-    const a=s.pts[0],b=s.pts[s.pts.length-1];const r=document.createElementNS(NS,'rect');
-    const x1=Math.min(m.X(a[0]),m.X(b[0]))-13,y1=Math.min(m.Y(a[1]),m.Y(b[1]))-13,w=Math.abs(m.X(b[0])-m.X(a[0]))+26,h=Math.abs(m.Y(b[1])-m.Y(a[1]))+26;
-    r.setAttribute('x',x1);r.setAttribute('y',y1);r.setAttribute('width',w);r.setAttribute('height',h);r.setAttribute('rx',13);
-    const sunk=s.hits.size===s.l;r.setAttribute('fill',sunk?'rgba(214,69,69,.25)':'rgba(47,134,196,.30)');r.setAttribute('stroke',sunk?'#d64545':'#155a8a');r.setAttribute('stroke-width',2.5);m.layer.appendChild(r);});
+let B=null,myFleet=null,C=null;
+const isSunk=s=>s.hits.size===s.l;
+function fleetChips(e,fleet){e.innerHTML=fleet.map(s=>`<div class="${isSunk(s)?'sunk':''}">${shipIcon(s.type,s.l)}${s.n}</div>`).join('');}
+function bsSetup(){
+  myFleet=randFleet();const m=drawGrid($('setupSvg'),R,'sea');
+  myFleet.forEach((s,i)=>{const g=drawShip(m,s,false);g.style.opacity=0;setTimeout(()=>tween(350,k=>{g.style.opacity=k;}),90*i);});
+  fleetChips($('setupFleet'),myFleet);
 }
-function drawShots(m,shots){
-  shots.forEach((v,k)=>{const [x,y]=k.split(',').map(Number);
-    if(v==='hit'){const p=document.createElementNS(NS,'path');const cx=m.X(x),cy=m.Y(y);p.setAttribute('d',`M${cx-9},${cy-9}L${cx+9},${cy+9}M${cx+9},${cy-9}L${cx-9},${cy+9}`);p.setAttribute('stroke','#d64545');p.setAttribute('stroke-width',5);p.setAttribute('stroke-linecap','round');m.layer.appendChild(p);}
-    else{const c=document.createElementNS(NS,'circle');c.setAttribute('cx',m.X(x));c.setAttribute('cy',m.Y(y));c.setAttribute('r',7);const near=v==='near';c.setAttribute('fill',near?'rgba(232,163,23,.35)':'none');c.setAttribute('stroke',near?'#e8a317':'#5d6b7a');c.setAttribute('stroke-width',2.5);m.layer.appendChild(c);}});
-}
-function fleetChips(el,fleet){el.innerHTML=fleet.map(s=>`<span class="${s.hits.size===s.l?'sunk':''}">${s.n} (${s.l})</span>`).join('');}
-function bsSetup(){myFleet=randFleet();const m=drawGrid($('setupSvg'),R);drawShips(m,myFleet,true);fleetChips($('setupFleet'),myFleet);}
-function bsShuffle(){bsSetup();}
-function bsBegin(){
-  B={me:myFleet,cpu:randFleet(),myShots:new Map(),cpuShots:new Map(),x:0,y:0,sel:false,turn:'me',stats:{shots:0,hits:0,qOk:0,qBad:0,markOk:0,markBad:0},cpuQueue:[]};
-  go('bs');myTurn();
-}
-function hitTest(fleet,x,y){for(const s of fleet)for(const p of s.pts)if(p[0]===x&&p[1]===y){s.hits.add(key(x,y));return {s,sunk:s.hits.size===s.l};}return null;}
-function allSunk(f){return f.every(s=>s.hits.size===s.l);}
-function score(){$('bsScore').innerHTML=`טביעות: ${B.cpu.filter(s=>s.hits.size===s.l).length}/5 · המחשב: ${B.me.filter(s=>s.hits.size===s.l).length}/5`;}
-function renderCpuBoard(){
-  const m=drawGrid($('bsSvg'),R);drawShips(m,B.cpu,false);drawShots(m,B.myShots);
-  if(B.sel){const c=document.createElementNS(NS,'circle');c.setAttribute('cx',m.X(B.x));c.setAttribute('cy',m.Y(B.y));c.setAttribute('r',13);c.setAttribute('fill','rgba(232,163,23,.3)');c.setAttribute('stroke','#e8a317');c.setAttribute('stroke-width',3);m.top.appendChild(c);}
+window.bsShuffle=()=>{sfx('radar');bsSetup();};
+window.bsBegin=()=>{
+  ac();sfx('tap');
+  B={me:myFleet,cpu:randFleet(),myShots:new Map(),cpuShots:new Map(),x:0,y:0,sel:false,turn:'me',stats:{shots:0,hits:0,qOk:0,qBad:0,markOk:0,markBad:0},q:[]};
+  go('bs');banner('התור שלכם!','me',800);myTurn();
+};
+function hitTest(fleet,x,y){for(const s of fleet)for(const p of s.pts)if(p[0]===x&&p[1]===y){s.hits.add(key(x,y));return {s,sunk:isSunk(s)};}return null;}
+const allSunk=f=>f.every(isSunk);
+function score(){$('bsScore').textContent=`הטבעתם ${B.cpu.filter(isSunk).length}/5 · המחשב ${B.me.filter(isSunk).length}/5`;}
+function renderCpu(){
+  const m=drawGrid($('bsSvg'),R,'sea');B.cpu.filter(isSunk).forEach(s=>drawShip(m,s,true));
+  B.myShots.forEach((v,k)=>{const [x,y]=k.split(',').map(Number);markAt(m,x,y,v);});
+  if(B.sel){const cx=m.X(B.x),cy=m.Y(B.y);
+    el('circle',{cx,cy,r:16,fill:'rgba(255,194,61,.18)',stroke:'#ffc23d','stroke-width':3,'stroke-dasharray':'8 6',class:'reticle'},m.top);
+    el('path',{d:`M${cx-26} ${cy}h12M${cx+14} ${cy}h12M${cx} ${cy-26}v12M${cx} ${cy+14}v12`,stroke:'#ffc23d','stroke-width':3,'stroke-linecap':'round'},m.top);}
   $('bsSvg').onclick=ev=>{if(B.turn!=='me')return;const p=m.pick(ev);if(!p)return;
-    if(B.myShots.has(key(p.x,p.y))){$('bsMsg').className='msg info';$('bsMsg').textContent='כבר יריתם לנקודה הזאת. בחרו אחרת.';return;}
-    B.x=p.x;B.y=p.y;B.sel=true;upd();};
+    if(B.myShots.has(key(p.x,p.y))){$('bsMsg').className='msg info';$('bsMsg').textContent='כבר יריתם לנקודה הזאת. בחרו אחרת.';sfx('bad');return;}
+    B.x=p.x;B.y=p.y;B.sel=true;sfx('select');
+    $('vptRow').innerHTML=`מטרה: <span class="coord" style="display:inline-block;animation:pop .3s both">${P(B.x,B.y)}</span>`;$('qRow').classList.remove('hidden');$('bsMsg').textContent='';renderCpu();};
   return m;
 }
+function renderMine(){const m=drawGrid($('bsSvg'),R,'sea');B.me.forEach(s=>drawShip(m,s,isSunk(s)));B.cpuShots.forEach((v,k)=>{const [x,y]=k.split(',').map(Number);markAt(m,x,y,v);});return m;}
 function myTurn(){
   B.turn='me';B.sel=false;score();
-  $('bsTurn').className='turn me';$('bsTurn').textContent='התור שלכם: הקישו על נקודה בלוח';
-  $('bsBoardLabel').textContent='הלוח של המחשב';
-  $('bsPanel').innerHTML=`
-   <div class="prompt" id="vptRow">הקישו על נקודה בלוח של המחשב</div>
-   <div id="qRow" class="hidden"><div class="prompt" style="font-size:1rem;margin-top:6px">באיזה רביע הנקודה? (התשובה יורה)</div>
-   <div class="qbtns" id="bsQ"></div></div>
+  $('bsTurn').className='turn me';$('bsTurn').textContent='התור שלכם · הלוח של המחשב';
+  $('bsPanel').innerHTML=`<div class="prompt" id="vptRow">הקישו על נקודה בלוח כדי לכוון</div>
+   <div id="qRow" class="hidden"><div class="qlab">באיזה רביע המטרה? התשובה יורה!</div><div class="qbtns" id="bsQ"></div></div>
    <div class="msg" id="bsMsg"></div>`;
-  const qb=$('bsQ');[1,2,3,4,0].forEach(q=>{const b=document.createElement('button');b.textContent=q?q:'על ציר';b.onclick=()=>fire(q);qb.appendChild(b);});
-  fleetChips($('bsFleet'),B.cpu);renderCpuBoard();
+  const qb=$('bsQ');[1,2,3,4,0].forEach(q=>{const b=document.createElement('button');b.innerHTML=q?`<small>רביע</small>${q}`:'על ציר';b.onclick=()=>fire(q);qb.appendChild(b);});
+  fleetChips($('bsFleet'),B.cpu);renderCpu();
 }
-function upd(){$('vptRow').innerHTML=`בחרתם את הנקודה <span class="coord">${P(B.x,B.y)}</span>`;$('qRow').classList.remove('hidden');$('bsMsg').textContent='';renderCpuBoard();}
-function fire(q){
+async function fire(q){
   if(B.turn!=='me'||!B.sel)return;
-  const k=key(B.x,B.y);
-  if(B.myShots.has(k)){$('bsMsg').className='msg info';$('bsMsg').textContent='כבר יריתם לנקודה הזאת. בחרו אחרת.';return;}
-  const ans=quad(B.x,B.y);
-  B.turn='wait';
+  const x=B.x,y=B.y,ans=quad(x,y);B.turn='wait';
   document.querySelectorAll('#bsQ button').forEach(b=>b.disabled=true);
-  if(q!==ans){B.stats.qBad++;$('bsMsg').className='msg bad';
-    $('bsMsg').innerHTML=`אוי! הנקודה ${P(B.x,B.y)} `+(ans?`ברביע ה${QN[ans]}`:'נמצאת על ציר')+'.<br>התור עובר למחשב.';
-    setTimeout(cpuTurn,2200);return;}
+  if(q!==ans){B.stats.qBad++;sfx('bad');shake($('bsPanel'));$('bsMsg').className='msg bad';
+    $('bsMsg').innerHTML=`הנקודה ${P(x,y)} `+(ans?`ברביע ה${QN[ans]}`:'נמצאת על ציר')+'. התור עובר למחשב.';
+    await wait(2300);return cpuTurn();}
   B.stats.qOk++;B.stats.shots++;
-  const r=hitTest(B.cpu,B.x,B.y);const near=!r&&B.cpu.some(s=>s.hits.size<s.l&&s.pts.some(([a,b])=>Math.abs(a-B.x)<=1&&Math.abs(b-B.y)<=1));B.myShots.set(k,r?'hit':(near?'near':'miss'));B.sel=false;
-  if(r)B.stats.hits++;
-  $('bsMsg').className='msg '+(r?'ok':'info');
-  $('bsMsg').innerHTML=r?(r.sunk?`טבעה! הטבעתם ${r.s.n}!`:'פגיעה!'):(near?'החטאה, אבל חם! יש ספינה ממש ליד הנקודה הזאת':'החטאה');
-  renderCpuBoard();fleetChips($('bsFleet'),B.cpu);score();
-  if(allSunk(B.cpu))return setTimeout(()=>endGame(true),1500);
-  setTimeout(cpuTurn,1600);
+  B.sel=false;$('qRow').classList.add('hidden');$('vptRow').innerHTML=`יורים על ${P(x,y)}...`;
+  const m=renderCpu();
+  const r=hitTest(B.cpu,x,y);const near=!r&&B.cpu.some(s=>!isSunk(s)&&s.pts.some(([a,b])=>Math.abs(a-x)<=1&&Math.abs(b-y)<=1));
+  await shoot(m,x,y,!!r,'bottom');
+  B.myShots.set(key(x,y),r?'hit':(near?'near':'miss'));if(r)B.stats.hits++;
+  renderCpu();fleetChips($('bsFleet'),B.cpu);score();
+  if(r&&r.sunk){sfx('sunk');buzz([80,60,200]);banner('הטבעתם '+r.s.n+'!','sunk',1400);$('bsMsg').className='msg ok';$('bsMsg').textContent='טבעה! הספינה נחשפה בלוח.';}
+  else if(r){banner('פגיעה!','hit',800);$('bsMsg').className='msg ok';$('bsMsg').textContent='פגיעה! נסו את הנקודות שליד.';}
+  else{$('bsMsg').className='msg '+(near?'hot':'info');$('bsMsg').textContent=near?'החטאה, אבל חם! יש ספינה ממש ליד הנקודה.':'החטאה. הפגז נפל למים.';}
+  $('vptRow').innerHTML=`יריתם על ${P(x,y)}`;
+  if(allSunk(B.cpu)){await wait(1500);return endGame(true);}
+  await wait(r&&r.sunk?1900:1500);cpuTurn();
 }
 function cpuPick(){
-  while(B.cpuQueue.length){const [x,y]=B.cpuQueue.shift();if(Math.abs(x)<=R&&Math.abs(y)<=R&&!B.cpuShots.has(key(x,y)))return [x,y];}
-  const free=[];for(let x=-R;x<=R;x++)for(let y=-R;y<=R;y++)if(!B.cpuShots.has(key(x,y))&&(x+y)%2===0)free.push([x,y]);
-  const all=free.length?free:(()=>{const a=[];for(let x=-R;x<=R;x++)for(let y=-R;y<=R;y++)if(!B.cpuShots.has(key(x,y)))a.push([x,y]);return a;})();
-  return all[Math.floor(Math.random()*all.length)];
+  while(B.q.length){const [x,y]=B.q.shift();if(Math.abs(x)<=R&&Math.abs(y)<=R&&!B.cpuShots.has(key(x,y)))return [x,y];}
+  const all=[];for(let x=-R;x<=R;x++)for(let y=-R;y<=R;y++)if(!B.cpuShots.has(key(x,y)))all.push([x,y]);
+  const par=all.filter(([x,y])=>((x+y)%2+2)%2===0);const pool=par.length?par:all;return pool[Math.floor(Math.random()*pool.length)];
 }
-let C=null;
-function renderMyBoard(){const m=drawGrid($('bsSvg'),R);drawShips(m,B.me,true);drawShots(m,B.cpuShots);return m;}
-function cpuTurn(){
-  B.turn='cpu';const [x,y]=cpuPick();C={x,y,tries:0,sel:null};
-  $('bsTurn').className='turn cpu';$('bsTurn').textContent='התור של המחשב';
-  $('bsBoardLabel').textContent='הלוח שלי';
-  $('bsPanel').innerHTML=`<div class="prompt">המחשב יורה על <span class="coord">${P(x,y)}</span><br>סמנו את הנקודה בלוח שלכם</div>
-    <div class="msg" id="bsMsg"></div><div class="row"><button class="btn" id="mkBtn" disabled onclick="markCheck()">בדיקה ✓</button></div>`;
-  fleetChips($('bsFleet'),B.me);
-  C.m=renderMyBoard();
-  $('bsSvg').onclick=ev=>{if(B.turn!=='cpu')return;const p=C.m.pick(ev);if(!p)return;C.sel=p;
-    C.m.top.innerHTML='';const c=document.createElementNS(NS,'circle');c.setAttribute('cx',C.m.X(p.x));c.setAttribute('cy',C.m.Y(p.y));c.setAttribute('r',12);c.setAttribute('fill','rgba(47,134,196,.22)');c.setAttribute('stroke','#2f86c4');c.setAttribute('stroke-width',3);C.m.top.appendChild(c);
+async function cpuTurn(){
+  B.turn='cpu-wait';const [x,y]=cpuPick();C={x,y,tries:0,sel:null};
+  banner('תור המחשב','cpu',900);sfx('radar');
+  $('bsTurn').className='turn cpu';$('bsTurn').textContent='תור המחשב · הלוח שלכם';
+  fleetChips($('bsFleet'),B.me);C.m=renderMine();
+  $('bsPanel').innerHTML=`<div class="prompt">המחשב מכוון אל <span class="coord" style="display:inline-block;animation:pop .35s both">${P(x,y)}</span><br>סמנו את הנקודה בלוח שלכם</div>
+    <div class="msg" id="bsMsg"></div><div class="row"><button class="btn" id="mkBtn" disabled onclick="markCheck()">זאת הנקודה ✓</button></div>`;
+  await wait(500);B.turn='cpu';
+  $('bsSvg').onclick=ev=>{if(B.turn!=='cpu')return;const p=C.m.pick(ev);if(!p)return;C.sel=p;sfx('select');
+    C.m.top.innerHTML='';el('circle',{cx:C.m.X(p.x),cy:C.m.Y(p.y),r:16,fill:'rgba(255,106,77,.2)',stroke:'#ff6a4d','stroke-width':3,'stroke-dasharray':'8 6',class:'reticle'},C.m.top);
     $('mkBtn').disabled=false;};
 }
-function markCheck(){
-  const p=C.sel;if(!p)return;
-  if(p.x===C.x&&p.y===C.y){C.tries===0?B.stats.markOk++:0;resolveCpu(true);}
-  else{C.tries++;if(C.tries===1)B.stats.markBad++;
-    let hint=p.x===C.x?'ה־x נכון, בדקו את ה־y.':p.y===C.y?'ה־y נכון, בדקו את ה־x.':(p.x===C.y&&p.y===C.x)?'התבלבלתם בסדר: קודם x ואחר כך y.':'לא נכון, נסו שוב.';
-    $('bsMsg').className='msg bad';$('bsMsg').textContent=hint;C.sel=null;C.m.top.innerHTML='';$('mkBtn').disabled=true;
-    $('bsSvg').classList.remove('shake');void $('bsSvg').offsetWidth;$('bsSvg').classList.add('shake');
-    if(C.tries>=2){$('bsMsg').textContent+=' הנה הנקודה, בכתום.';setTimeout(()=>resolveCpu(false),1800);}
+window.markCheck=()=>{
+  const p=C.sel;if(!p||B.turn!=='cpu')return;
+  if(p.x===C.x&&p.y===C.y){if(C.tries===0)B.stats.markOk++;sfx('good');resolveCpu(true);}
+  else{C.tries++;if(C.tries===1)B.stats.markBad++;sfx('bad');
+    const hint=p.x===C.x?'ה־x נכון, בדקו את ה־y.':p.y===C.y?'ה־y נכון, בדקו את ה־x.':(p.x===C.y&&p.y===C.x)?'התבלבלתם בסדר: קודם x ואחר כך y.':'לא נכון, נסו שוב.';
+    $('bsMsg').className='msg bad';$('bsMsg').textContent=hint;C.sel=null;C.m.top.innerHTML='';$('mkBtn').disabled=true;shake($('bsSvg'));
+    if(C.tries>=2){$('bsMsg').textContent+=' הנה הנקודה.';B.turn='cpu-wait';el('circle',{cx:C.m.X(C.x),cy:C.m.Y(C.y),r:16,fill:'none',stroke:'#ffc23d','stroke-width':4},C.m.top);setTimeout(()=>resolveCpu(false),1500);}
   }
-}
-function resolveCpu(ok){
-  B.turn='wait';$('bsSvg').onclick=null;
-  const r=hitTest(B.me,C.x,C.y);B.cpuShots.set(key(C.x,C.y),r?'hit':'miss');
-  if(r){const [x,y]=[C.x,C.y];B.cpuQueue.push([x+1,y],[x-1,y],[x,y+1],[x,y-1]);if(r.sunk)B.cpuQueue=[];}
-  const m=renderMyBoard();
-  const c=document.createElementNS(NS,'circle');c.setAttribute('cx',m.X(C.x));c.setAttribute('cy',m.Y(C.y));c.setAttribute('r',15);c.setAttribute('fill','none');c.setAttribute('stroke','#e8a317');c.setAttribute('stroke-width',4);m.top.appendChild(c);
+};
+async function resolveCpu(ok){
+  B.turn='wait';$('bsSvg').onclick=null;$('mkBtn').disabled=true;
+  if(ok){$('bsMsg').className='msg ok';$('bsMsg').textContent='סימנתם נכון! המחשב יורה...';}
+  C.m.top.innerHTML='';
+  const r=hitTest(B.me,C.x,C.y);
+  await shoot(C.m,C.x,C.y,!!r,'top');
+  B.cpuShots.set(key(C.x,C.y),r?'hit':'miss');
+  if(r){B.q.push([C.x+1,C.y],[C.x-1,C.y],[C.x,C.y+1],[C.x,C.y-1]);if(r.sunk)B.q=[];}
+  C.m=renderMine();fleetChips($('bsFleet'),B.me);score();
+  if(r&&r.sunk){sfx('sunk');buzz([80,60,200]);banner('ה'+r.s.n+' שלכם טבעה!','cpu',1400);}
+  else if(r)banner('המחשב פגע!','cpu',800);
   $('bsMsg').className='msg '+(r?'bad':'ok');
-  $('bsMsg').innerHTML=(ok?'סימנתם נכון! ':'')+(r?(r.sunk?`המחשב הטביע את ה${r.s.n} שלכם!`:'המחשב פגע בכם!'):'המחשב החטיא!');
-  $('mkBtn').outerHTML='<button class="btn ok" onclick="myTurn()">לתור שלי ←</button>';
-  fleetChips($('bsFleet'),B.me);score();
-  if(allSunk(B.me))setTimeout(()=>endGame(false),1500);
+  $('bsMsg').textContent=(ok?'סימנתם נכון! ':'')+(r?(r.sunk?`המחשב הטביע את ה${r.s.n} שלכם.`:'המחשב פגע בספינה שלכם.'):'המחשב החטיא!');
+  if(allSunk(B.me)){await wait(1500);return endGame(false);}
+  $('mkBtn').outerHTML='<button class="btn ok" onclick="myTurnGo()">לתור שלי ←</button>';
 }
+window.myTurnGo=()=>{banner('התור שלכם!','me',800);sfx('tap');myTurn();};
 function endGame(win){
-  go('bsEnd');const s=B.stats;$('bsEndArt').innerHTML=win?'<path d="M10 70 q12-8 25 0 t25 0 t25 0 t25 0 V90 H10z" fill="#2f86c4"/><path d="M30 60 h60 l-10 12 h-40z" fill="#ff6a4d"/><rect x="58" y="14" width="3" height="46" fill="#0d3352"/><path d="M62 16 l22 34 h-22z" fill="#ffc23d"/>':'<path d="M10 70 q12-8 25 0 t25 0 t25 0 t25 0 V90 H10z" fill="#2f86c4"/><path d="M38 58 l40 -14 l6 10 l-40 16z" fill="#8aa0b3"/><circle cx="40" cy="40" r="4" fill="#d6e6f3"/><circle cx="50" cy="30" r="3" fill="#d6e6f3"/>';
-  $('bsEndTitle').textContent=win?'ניצחתם! הטבעתם את כל הצי':'המחשב ניצח הפעם';
-  $('bsEndStat').innerHTML=`יריות: ${s.shots} · פגיעות: ${s.hits}<br>רביע נכון: ${s.qOk} · רביע לא נכון: ${s.qBad}<br>סימון נקודות של המחשב: ${s.markOk} נכון בניסיון הראשון`+(s.markBad?` · ${s.markBad} עם טעות`:'');
+  go('bsEnd');const s=B.stats;
+  $('bsEndArt').innerHTML=win?`<path d="M10 85 q15-8 30 0 t30 0 t30 0 t30 0 t30 0 V110 H10z" fill="#2f86c4"/><path d="M28 70 h94 l-14 16 h-66z" fill="#7d8fa1"/><rect x="58" y="52" width="30" height="18" rx="3" fill="#dfe7ee"/><rect x="72" y="20" width="3" height="32" fill="#2b3d4f"/><path d="M75 22 l26 9 -26 9z" fill="#ffc23d"/><g fill="#ffc23d"><path d="M30 20l3 7 7 1-5 5 1 7-6-3-6 3 1-7-5-5 7-1z"/><path d="M120 30l2 5 5 1-4 3 1 5-4-2-4 2 1-5-4-3 5-1z"/></g>`
+    :`<path d="M10 80 q15-8 30 0 t30 0 t30 0 t30 0 t30 0 V110 H10z" fill="#2f86c4"/><g transform="rotate(-22 75 80)"><path d="M35 70 h80 l-12 14 h-56z" fill="#6b7b8b"/><rect x="62" y="56" width="26" height="14" rx="3" fill="#a9b8c6"/></g><circle cx="60" cy="50" r="8" fill="#9aa7b3" opacity=".7"/><circle cx="70" cy="36" r="10" fill="#9aa7b3" opacity=".5"/><circle cx="84" cy="22" r="12" fill="#9aa7b3" opacity=".35"/>`;
+  $('bsEndTitle').textContent=win?'ניצחתם! הצי של המחשב טבע':'המחשב ניצח הפעם';
+  $('bsEndStat').innerHTML=`יריות: ${s.shots} · פגיעות: ${s.hits}<br>רביע נכון: ${s.qOk} · רביע לא נכון: ${s.qBad}<br>סימנתם נכון בניסיון הראשון: ${s.markOk}`+(s.markBad?` · עם טעות: ${s.markBad}`:'');
+  if(win){sfx('win');confetti();}else sfx('lose');
+}
+window.__T={get B(){return B},get C(){return C},get H(){return H},fire,quad,key,cpuTurn};
+
+// home thumbnail: carrier, submarine, a fire
+(function(){const s=$('thumbBs');s.innerHTML='<rect width="92" height="92" fill="#0f4a75"/><path d="M0 18H92M0 37H92M0 55H92M0 74H92M18 0V92M37 0V92M55 0V92M74 0V92" stroke="#fff" stroke-opacity=".14"/>';
+  shipArt('carrier',5,13,el('g',{transform:'translate(14 34)'},s));
+  shipArt('sub',3,13,el('g',{transform:'translate(30 66)'},s));
+  const f=el('g',{class:'fire'},s);el('path',{d:'M72 12 C80 22 78 30 72 31 C66 30 64 22 72 12z',fill:'#ff6a4d'},f);el('circle',{cx:72,cy:26,r:3.5,fill:'#ffc23d'},f);
+})();
 }
 </script>
 </body>
