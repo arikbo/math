@@ -53,6 +53,7 @@
   // ---------- מסך הגדרות ----------
   function setup() {
     round = null;
+    app.classList.remove('fit');
     topinfo.innerHTML = '';
     const prev = game && B.validCode(game.code);
     app.innerHTML =
@@ -100,6 +101,7 @@
 
   function render() {
     const q = round[game.i];
+    app.classList.add('fit');
     topinfo.innerHTML = '<span class="chip">קוד סבב: ' + game.code + '</span>' +
       '<span class="chip">שאלה ' + (game.i + 1) + ' מתוך ' + round.length + '</span>' +
       '<span class="chip">כרטיס ' + B.sizeOf(game.code) + '×' + B.sizeOf(game.code) + '</span>' +

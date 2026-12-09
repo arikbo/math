@@ -1,6 +1,6 @@
 // בינגו שיפועים – service worker
 // קודם מנסים מהרשת (כדי שעדכונים יגיעו מיד), ואם אין אינטרנט – מהעותק השמור.
-const CACHE = 'bingo-v3';
+const CACHE = 'bingo-v4';
 const FILES = [
   './', 'index.html', 'card.html', 'check.html', 'print.html',
   'style.css', 'bingo.js', 'qrcode.js', 'pwa.js', 'lock.js', 'manifest.webmanifest',
