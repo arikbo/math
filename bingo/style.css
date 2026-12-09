@@ -1,0 +1,106 @@
+@import url('https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700;800;900&display=swap');
+:root{
+  --bg:#f5f3ee; --card:#fff; --ink:#1d2033; --muted:#6b6f80; --line:#e2dfd6;
+  --brand:#1f4fd8; --brand-soft:#e6ecff; --hot:#ff5a36; --ok:#0f8a5a; --ok-soft:#e1f4ec;
+  --bad:#c93434; --bad-soft:#fbe7e7; --sun:#ffd23f; --stage:#14182b;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{font-family:'Heebo',Arial,sans-serif;background:var(--bg);color:var(--ink);direction:rtl;min-height:100vh;display:flex;flex-direction:column}
+button,input,select{font:inherit}
+button{cursor:pointer;border:0;border-radius:14px;padding:12px 20px;font-weight:700;background:#ebe8df;color:var(--ink)}
+button.primary{background:var(--brand);color:#fff}
+button.hot{background:var(--hot);color:#fff}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+a{color:var(--brand)}
+.m{unicode-bidi:isolate;direction:ltr;display:inline-block;white-space:nowrap}
+.m i{font-family:Georgia,'Times New Roman',serif;font-style:italic}
+.fr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;line-height:1.05;font-size:.78em;margin:0 .08em}
+.fr>span:first-child{border-bottom:.09em solid currentColor;padding:0 .2em .04em}
+.fr>span:last-child{padding-top:.04em}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:14px 22px;background:var(--card);border-bottom:1px solid var(--line)}
+.logo{font-weight:900;font-size:1.35rem;display:flex;align-items:center;gap:10px}
+.logo b{display:grid;place-items:center;width:38px;height:38px;border-radius:10px;background:var(--ink);color:var(--sun);font-size:1.3rem;transform:rotate(-6deg)}
+.chip{background:var(--brand-soft);color:var(--brand);border-radius:999px;padding:6px 14px;font-weight:700;white-space:nowrap}
+main{flex:1;width:min(100% - 28px,1100px);margin:22px auto}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:22px 26px;margin-bottom:18px}
+h1{margin:0 0 10px;font-size:1.9rem;font-weight:900}
+h2{margin:0 0 12px;font-size:1.3rem}
+.muted{color:var(--muted)}
+.foot{text-align:center;font-size:.78rem;color:#9a9aa5;padding:10px 0 14px}
+.foot span{direction:ltr;unicode-bidi:isolate}
+.opts label{display:flex;align-items:center;gap:10px;padding:8px 0;font-size:1.08rem}
+.opts input{width:20px;height:20px;accent-color:var(--brand)}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+
+/* ---------- מסך המורה (מקרן) ---------- */
+.stage{background:var(--stage);color:#fff;border-radius:28px;padding:clamp(22px,3.5vw,46px);text-align:center;position:relative;overflow:hidden}
+.stage .prompt{font-size:clamp(1.5rem,3vw,2.5rem);font-weight:800;margin:0 0 clamp(14px,3vh,30px)}
+.stage .body{min-height:28vh;display:flex;align-items:center;justify-content:center}
+.big{font-size:clamp(2.6rem,7vw,5.6rem);font-weight:700;color:var(--sun)}
+.pts{display:flex;gap:clamp(20px,6vw,90px);justify-content:center;flex-wrap:wrap;font-size:clamp(2.4rem,6vw,5rem);font-weight:700;color:var(--sun)}
+table.vt{border-collapse:collapse;font-size:clamp(1.8rem,4.4vw,3.6rem);font-weight:700;background:#fff;color:var(--ink);border-radius:12px;overflow:hidden}
+table.vt th,table.vt td{direction:ltr;border:3px solid var(--stage);padding:.25em .7em;min-width:2.6em;text-align:center}
+table.vt th{background:var(--sun);font-family:Georgia,serif;font-style:italic}
+svg.graph{width:min(100%,50vh);height:auto;background:#fff;border-radius:14px;direction:ltr}
+svg.graph text{direction:ltr;unicode-bidi:plaintext}
+.stage:has(.answer.on) svg.graph{width:min(100%,36vh)}
+svg.graph .gl{stroke:#dfe3ee;stroke-width:1}
+svg.graph .ax{stroke:#1d2033;stroke-width:2}
+svg.graph .ax-fill{fill:#1d2033}
+svg.graph .axl{font:italic 700 18px Georgia,serif;fill:#1d2033}
+svg.graph .tk{font:600 14px Arial,sans-serif;fill:#6b6f80}
+svg.graph .ln{stroke:var(--brand);stroke-width:4}
+svg.graph .pt{fill:var(--hot);stroke:#fff;stroke-width:2}
+svg.graph .ptl{font:800 20px Arial,sans-serif;fill:var(--hot)}
+.answer{margin-top:clamp(14px,3vh,26px);display:none;background:#ffffff14;border-radius:18px;padding:14px 20px;font-size:clamp(1.1rem,2vw,1.6rem)}
+.answer.on{display:block}
+.answer .slope{font-size:clamp(2rem,4.5vw,3.6rem);font-weight:900;color:var(--sun);display:block;margin-bottom:6px}
+.controls{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:clamp(16px,3vh,28px)}
+.stage button{background:#ffffff1c;color:#fff;border:1px solid #ffffff40;font-size:1.1rem}
+.stage button.primary{background:var(--sun);color:var(--ink);border-color:transparent}
+.progress{display:flex;gap:4px;justify-content:center;margin-top:18px;flex-wrap:wrap}
+.progress i{width:14px;height:6px;border-radius:3px;background:#ffffff30}
+.progress i.done{background:var(--sun)}
+.progress i.cur{background:#fff}
+
+.overlay{position:fixed;inset:0;background:#14182bee;display:none;align-items:center;justify-content:center;z-index:10;padding:20px}
+.overlay.on{display:flex}
+.join{background:#fff;border-radius:28px;padding:clamp(20px,3vw,40px);display:grid;grid-template-columns:auto 1fr;gap:clamp(20px,4vw,50px);align-items:center;max-width:1000px;width:100%}
+.join .qr{width:min(42vh,360px)}
+.join .qr svg{width:100%;height:auto;display:block}
+.join .code{font-size:clamp(3rem,9vw,6.5rem);font-weight:900;letter-spacing:.08em;direction:ltr;color:var(--brand);line-height:1}
+.join .url{direction:ltr;unicode-bidi:isolate;font-weight:700;font-size:clamp(1rem,1.8vw,1.35rem);word-break:break-all;background:var(--bg);padding:8px 12px;border-radius:10px;display:inline-block}
+.join ol{font-size:clamp(1.05rem,1.8vw,1.35rem);line-height:1.7;padding-inline-start:1.3em}
+@media (max-width:700px){.join{grid-template-columns:1fr;text-align:center}.join .qr{margin:auto;width:min(70vw,300px)}}
+
+/* ---------- כרטיס תלמיד ---------- */
+.ticket{max-width:520px;margin:auto}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;direction:ltr}
+.grid button{aspect-ratio:1;padding:0;border-radius:14px;background:#f2f0ea;border:2px solid var(--line);font-size:clamp(1.5rem,7vw,2.3rem);font-weight:800;color:var(--ink);position:relative;display:grid;place-items:center}
+.grid button[aria-pressed="true"]{background:var(--brand);border-color:var(--brand);color:#fff}
+.grid button[aria-pressed="true"]::after{content:"✓";position:absolute;top:4px;right:7px;font-size:13px}
+.grid button.win{background:var(--sun);border-color:#d9a900;color:var(--ink);animation:pop .5s ease}
+@keyframes pop{50%{transform:scale(1.08)}}
+.status{text-align:center;font-weight:700;margin-top:16px;font-size:1.1rem}
+.status.bingo{font-size:1.6rem;color:var(--hot)}
+.codein{font-size:2rem;text-align:center;letter-spacing:.2em;width:9ch;padding:8px;border:2px solid var(--line);border-radius:12px;direction:ltr}
+
+/* ---------- בדיקה (טלפון של המורה) ---------- */
+.vals{display:grid;grid-template-columns:repeat(5,1fr);gap:7px;direction:ltr}
+.vals button{padding:10px 0;min-height:58px;font-size:1.35rem;font-weight:800;background:#f2f0ea;border:2px solid var(--line)}
+.vals button[aria-pressed="true"]{background:var(--ink);color:#fff;border-color:var(--ink)}
+.step{display:flex;align-items:center;gap:10px;font-size:1.15rem;font-weight:700}
+.step button{width:52px;height:52px;padding:0;font-size:1.6rem}
+.step output{min-width:2.5ch;text-align:center;font-size:1.8rem}
+.res{list-style:none;padding:0;margin:0}
+.res li{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 14px;border-radius:12px;margin-bottom:6px;font-weight:700;font-size:1.1rem}
+.res li.ok{background:var(--ok-soft);color:var(--ok)}
+.res li.bad{background:var(--bad-soft);color:var(--bad)}
+.res .v{font-size:1.4rem}
+.verdict{font-size:1.5rem;font-weight:900;text-align:center;padding:12px;border-radius:14px;margin-bottom:10px}
+.verdict.ok{background:var(--ok);color:#fff}
+.verdict.bad{background:var(--bad);color:#fff}
+.keylist{display:grid;grid-template-columns:repeat(auto-fill,minmax(88px,1fr));gap:6px}
+.keylist div{background:var(--bg);border-radius:10px;padding:6px;text-align:center;font-size:.9rem}
+.keylist b{display:block;font-size:1.25rem}

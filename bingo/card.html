@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>בינגו שיפועים · הכרטיס שלי</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="top">
+  <div class="logo"><b>▦</b> בינגו שיפועים</div>
+  <div class="row" id="topinfo"></div>
+</div>
+<main id="app"></main>
+<div class="foot">נבנה על ידי: אריק - <span>@mathfun.with.arik</span></div>
+
+<script src="bingo.js"></script>
+<script>
+(function () {
+  const B = window.Bingo, app = document.getElementById('app');
+  const code = (new URLSearchParams(location.search).get('r') || '').trim();
+
+  if (!B.validCode(code)) {
+    app.innerHTML = '<section class="panel ticket" style="text-align:center"><h1>הקלידו את קוד הסבב</h1>' +
+      '<p class="muted">הקוד מופיע על הלוח, 4 ספרות.</p>' +
+      '<form id="f"><input class="codein" id="c" inputmode="numeric" maxlength="4" autocomplete="off" required>' +
+      '<p><button class="primary">לכרטיס שלי ◂</button></p><p class="status" id="err" style="color:var(--bad)"></p></form></section>';
+    const c = document.getElementById('c');
+    c.focus();
+    document.getElementById('f').onsubmit = e => {
+      e.preventDefault();
+      const v = c.value.replace(/\D/g, '');
+      if (B.validCode(v)) location.search = '?r=' + v;
+      else document.getElementById('err').textContent = 'הקוד צריך להיות 4 ספרות. בדקו שוב על הלוח.';
+    };
+    return;
+  }
+
+  // הכרטיס נשמר במכשיר: רענון או לשונית חדשה מחזירים את אותו כרטיס
+  const KEY = 'bingo-card-' + code;
+  let card = B.store.get(KEY);
+  if (!card || !Array.isArray(card.vals) || card.vals.length !== 16) {
+    card = { vals: B.randomCard(B.poolOf(code)), marks: [] };
+    B.store.set(KEY, card);
+  }
+  document.getElementById('topinfo').innerHTML = '<span class="chip">סבב ' + code + '</span>';
+
+  app.innerHTML = '<section class="ticket"><h1>הכרטיס שלי</h1>' +
+    '<p class="muted">פותרים את השאלה שעל הלוח. אם השיפוע שיצא לכם מופיע בכרטיס, מסמנים אותו. לחיצה נוספת מבטלת סימון. ' +
+    'ארבעה בשורה, בטור או באלכסון = בינגו!</p>' +
+    '<div class="panel" style="padding:14px"><div class="grid" id="grid"></div><p class="status" id="msg" role="status"></p></div></section>';
+  const grid = document.getElementById('grid'), msg = document.getElementById('msg');
+
+  function paint(focusIdx) {
+    const lines = B.winCells(card.marks), win = lines.flat();
+    grid.innerHTML = card.vals.map((k, i) =>
+      '<button aria-pressed="' + card.marks.includes(i) + '" class="' + (win.includes(i) ? 'win' : '') + '">' + B.M(B.val(B.fromKey(k))) + '</button>').join('');
+    if (lines.length) {
+      msg.className = 'status bingo';
+      msg.textContent = 'בינגו! הראו למורה את המספרים הצהובים.';
+    } else {
+      msg.className = 'status';
+      msg.textContent = 'סימנתם ' + card.marks.length + ' מתוך 16';
+    }
+    if (focusIdx !== undefined) grid.children[focusIdx].focus();
+  }
+  grid.onclick = e => {
+    const btn = e.target.closest('button');
+    if (!btn) return;
+    const i = [...grid.children].indexOf(btn);
+    card.marks = card.marks.includes(i) ? card.marks.filter(k => k !== i) : card.marks.concat(i);
+    B.store.set(KEY, card);
+    paint(i);
+  };
+  paint();
+})();
+</script>
+</body>
+</html>

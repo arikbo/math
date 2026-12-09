@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>בינגו שיפועים · כרטיסים להדפסה</title>
+<link rel="stylesheet" href="style.css">
+<style>
+  .sheet{display:grid;grid-template-columns:1fr 1fr;gap:10mm;background:#fff;padding:10mm;margin-bottom:16px;border:1px solid var(--line)}
+  .pc{border:2px solid #000;border-radius:4mm;padding:4mm 5mm;color:#000;break-inside:avoid}
+  .pc h3{margin:0;font-size:15pt;font-weight:900;display:flex;justify-content:space-between}
+  .pc .name{margin:2mm 0 3mm;font-size:11pt}
+  .pc table{width:100%;border-collapse:collapse;direction:ltr}
+  .pc td{border:1.5px solid #000;height:20mm;text-align:center;font-size:20pt;font-weight:800;width:25%}
+  .pc .note{font-size:8.5pt;margin-top:2mm}
+  .pc .wm{font-size:7pt;color:#666;text-align:center;margin-top:1.5mm}
+  .pc .wm span{direction:ltr;unicode-bidi:isolate}
+  @page{size:A4;margin:8mm}
+  @media print{
+    body{background:#fff;display:block}
+    .top,.foot,.noprint{display:none!important}
+    main{width:auto;margin:0}
+    .sheet{border:0;padding:0;margin:0;gap:8mm;break-after:page;height:279mm;align-content:start}
+    .sheet:last-child{break-after:auto}
+  }
+</style>
+</head>
+<body>
+<div class="top"><div class="logo"><b>▦</b> כרטיסים להדפסה</div></div>
+<main>
+  <section class="panel noprint">
+    <h1>כרטיסי בינגו מודפסים</h1>
+    <p class="muted">למי שאין מחשב או שהמחשב לא טעון. כרטיס מודפס מתאים לכל סבב עם אותו סוג שיפועים. 4 כרטיסים בעמוד, שחור־לבן.</p>
+    <div class="row">
+      <label>כמה כרטיסים? <input id="n" type="number" min="4" max="60" step="4" value="8" style="width:5em;padding:8px;border-radius:10px;border:1px solid var(--line)"></label>
+      <label><input type="radio" name="pool" value="f" checked> עם שברים</label>
+      <label><input type="radio" name="pool" value="i"> רק שלמים</label>
+      <button id="gen">כרטיסים אחרים</button>
+      <button class="primary" onclick="print()">הדפסה 🖨</button>
+    </div>
+  </section>
+  <div id="sheets"></div>
+</main>
+<div class="foot">נבנה על ידי: אריק - <span>@mathfun.with.arik</span></div>
+<script src="bingo.js"></script>
+<script>
+(function () {
+  const B = window.Bingo;
+  function gen() {
+    const n = Math.max(1, Math.min(60, Number(document.getElementById('n').value) || 8));
+    const pool = document.querySelector('input[name=pool]:checked').value;
+    let html = '';
+    for (let s = 0; s < n; s += 4) {
+      html += '<div class="sheet">';
+      for (let c = s; c < Math.min(n, s + 4); c++) {
+        const vals = B.randomCard(pool).map(B.fromKey);
+        let rows = '';
+        for (let r = 0; r < 4; r++) rows += '<tr>' + vals.slice(r * 4, r * 4 + 4).map(v => '<td>' + B.M(B.val(v)) + '</td>').join('') + '</tr>';
+        html += '<div class="pc"><h3><span>בינגו שיפועים</span><span>▦</span></h3>' +
+          '<div class="name">שם: ______________________ &nbsp; כיתה: ______</div>' +
+          '<table>' + rows + '</table>' +
+          '<div class="note">מחשבים את השיפוע, ואם הוא בכרטיס מקיפים אותו. ארבעה בשורה, בטור או באלכסון = בינגו!</div>' +
+          '<div class="wm">נבנה על ידי: אריק - <span>@mathfun.with.arik</span></div></div>';
+      }
+      html += '</div>';
+    }
+    document.getElementById('sheets').innerHTML = html;
+  }
+  document.getElementById('gen').onclick = gen;
+  document.getElementById('n').onchange = gen;
+  document.querySelectorAll('input[name=pool]').forEach(x => x.onchange = gen);
+  gen();
+})();
+</script>
+</body>
+</html>

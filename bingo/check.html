@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>בינגו שיפועים · בדיקה למורה</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="top">
+  <div class="logo"><b>▦</b> בדיקת בינגו</div>
+  <div class="row" id="topinfo"></div>
+</div>
+<main id="app" style="max-width:560px"></main>
+<div class="foot">נבנה על ידי: אריק - <span>@mathfun.with.arik</span></div>
+
+<script src="bingo.js"></script>
+<script>
+(function () {
+  const B = window.Bingo, app = document.getElementById('app');
+  const SKEY = 'bingo-check';
+  let st = B.store.get(SKEY) || {};
+  const qp = new URLSearchParams(location.search).get('r');
+  if (B.validCode(qp)) { if (st.code !== qp) st = { code: qp, cur: 1 }; }
+
+  function askCode() {
+    document.getElementById('topinfo').innerHTML = '';
+    app.innerHTML = '<section class="panel" style="text-align:center"><h1>קוד הסבב</h1>' +
+      '<p class="muted">הקוד מופיע בראש מסך המורה במקרן.</p>' +
+      '<form id="f"><input class="codein" id="c" inputmode="numeric" maxlength="4" autocomplete="off" required>' +
+      '<p><button class="primary">המשך ◂</button></p></form></section>';
+    document.getElementById('f').onsubmit = e => {
+      e.preventDefault();
+      const v = document.getElementById('c').value.replace(/\D/g, '');
+      if (!B.validCode(v)) return;
+      st = { code: v, cur: 1 }; B.store.set(SKEY, st); main();
+    };
+  }
+
+  function main() {
+    if (!B.validCode(st.code)) return askCode();
+    const order = B.order(st.code);               // הסדר בסבב: order[i] = השיפוע בשאלה i+1
+    const pos = {}; order.forEach((v, i) => pos[B.key(v)] = i + 1);
+    const values = B.sortVals(order);
+    let sel = [];
+
+    document.getElementById('topinfo').innerHTML = '<span class="chip">סבב ' + st.code + '</span><button id="chg">החלפת קוד</button>';
+    document.getElementById('chg').onclick = () => { st = {}; B.store.set(SKEY, st); askCode(); };
+
+    app.innerHTML =
+      '<section class="panel"><div class="step">השאלה שבמקרן עכשיו:' +
+      '<button id="minus" aria-label="פחות">−</button><output id="cur"></output><button id="plus" aria-label="יותר">+</button></div></section>' +
+      '<section class="panel"><h2>מה התלמיד סימן?</h2><p class="muted" style="margin-top:-6px">מספיק לגעת בארבעת המספרים של הבינגו.</p>' +
+      '<div class="vals" id="vals"></div>' +
+      '<div class="row" style="margin-top:12px"><button id="clear">ניקוי לתלמיד הבא</button></div></section>' +
+      '<section class="panel" id="out" hidden></section>' +
+      '<section class="panel"><details><summary><b>התשובות עד השאלה הנוכחית</b></summary><div class="keylist" id="key" style="margin-top:12px"></div></details></section>';
+
+    const vals = document.getElementById('vals'), out = document.getElementById('out');
+    vals.innerHTML = values.map(v => '<button aria-pressed="false" data-k="' + B.key(v) + '">' + B.M(B.val(v)) + '</button>').join('');
+
+    function update() {
+      document.getElementById('cur').textContent = st.cur;
+      [...vals.children].forEach(b => b.setAttribute('aria-pressed', sel.includes(b.dataset.k)));
+      document.getElementById('key').innerHTML = order.slice(0, st.cur)
+        .map((v, i) => '<div>שאלה ' + (i + 1) + '<b>' + B.M(B.val(v)) + '</b></div>').join('');
+      if (!sel.length) { out.hidden = true; return; }
+      out.hidden = false;
+      let allOk = true;
+      const items = sel.map(k => {
+        const p = pos[k], ok = p <= st.cur;
+        if (!ok) allOk = false;
+        return '<li class="' + (ok ? 'ok' : 'bad') + '"><span class="v">' + B.M(B.val(B.fromKey(k))) + '</span><span>' +
+          (ok ? '✓ הופיע בשאלה ' + p : '✗ עוד לא נשאל') + '</span></li>';
+      }).join('');
+      const v = sel.length >= 4
+        ? (allOk ? '<div class="verdict ok">בינגו אמיתי! 🎉</div>' : '<div class="verdict bad">יש מספר שעוד לא נשאל</div>')
+        : '';
+      out.innerHTML = v + '<ul class="res">' + items + '</ul>';
+    }
+    vals.onclick = e => {
+      const b = e.target.closest('button'); if (!b) return;
+      const k = b.dataset.k;
+      sel = sel.includes(k) ? sel.filter(x => x !== k) : sel.concat(k);
+      update();
+    };
+    const setCur = n => { st.cur = Math.max(1, Math.min(25, n)); B.store.set(SKEY, st); update(); };
+    document.getElementById('minus').onclick = () => setCur(st.cur - 1);
+    document.getElementById('plus').onclick = () => setCur(st.cur + 1);
+    document.getElementById('clear').onclick = () => { sel = []; update(); };
+    update();
+  }
+
+  B.store.set(SKEY, st);
+  main();
+})();
+</script>
+</body>
+</html>

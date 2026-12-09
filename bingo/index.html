@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>בינגו שיפועים · מסך המורה</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="top">
+  <div class="logo"><b>▦</b> בינגו שיפועים</div>
+  <div class="row" id="topinfo"></div>
+</div>
+
+<main id="app"></main>
+
+<div class="overlay" id="joinOv">
+  <div class="join">
+    <div class="qr" id="qr"></div>
+    <div>
+      <h1>מצטרפים לבינגו!</h1>
+      <ol>
+        <li>סורקים את הקוד, או נכנסים לכתובת:<br><span class="url" id="joinUrl"></span></li>
+        <li>מקלידים את קוד הסבב:</li>
+      </ol>
+      <div class="code" id="joinCode"></div>
+      <p class="muted">כל תלמיד מקבל כרטיס אישי עם 16 שיפועים.</p>
+      <button class="primary" id="closeJoin">מתחילים ▸</button>
+    </div>
+  </div>
+</div>
+
+<div class="foot">נבנה על ידי: אריק - <span>@mathfun.with.arik</span></div>
+
+<script src="qrcode.js"></script>
+<script src="bingo.js"></script>
+<script>
+(function () {
+  const B = window.Bingo;
+  const app = document.getElementById('app'), topinfo = document.getElementById('topinfo');
+  const SKEY = 'bingo-teacher';
+  let game = B.store.get(SKEY), round = null;
+
+  const base = new URL('.', location.href);
+  const cardURL = code => new URL('card.html?r=' + code, base).href;
+  const shortCardURL = () => new URL('card.html', base).href.replace(/^https?:\/\//, '');
+
+  function save() { B.store.set(SKEY, game); }
+
+  // ---------- מסך הגדרות ----------
+  function setup() {
+    round = null;
+    topinfo.innerHTML = '';
+    const prev = game && B.validCode(game.code);
+    app.innerHTML =
+      '<section class="panel"><h1>סבב חדש</h1>' +
+      '<p class="muted">25 שאלות, כל שיפוע במאגר מופיע פעם אחת. התלמידים מחשבים ומסמנים בכרטיס.</p>' +
+      '<h2>אילו שיפועים?</h2><div class="opts">' +
+      '<label><input type="radio" name="pool" value="f" checked> שלמים מ־' + B.M(B.num(-6)) + ' עד ' + B.M('6') + ' וגם שברים (' + B.M(B.val(B.F(1, 2)) + ', ' + B.val(B.F(-2, 3)) + ', ' + B.val(B.F(3, 4))) + ' …)</label>' +
+      '<label><input type="radio" name="pool" value="i"> רק שלמים, מ־' + B.M(B.num(-12)) + ' עד ' + B.M('12') + '</label></div>' +
+      '<h2 style="margin-top:14px">אילו סוגי שאלות?</h2><div class="opts" id="types">' +
+      B.TYPES.map(t => '<label><input type="checkbox" value="' + t.id + '" checked> ' + t.label.replace('y = mx + b', B.M('<i>y</i> = <i>mx</i> + <i>b</i>')).replace('y לא', B.M('<i>y</i>') + ' לא') + '</label>').join('') +
+      '</div><div class="row" style="margin-top:18px"><button class="primary" id="start">התחלת סבב ▸</button>' +
+      (prev ? '<button id="resume">המשך הסבב הקודם (קוד ' + game.code + ', שאלה ' + (game.i + 1) + ')</button>' : '') +
+      '</div></section>' +
+      '<section class="panel"><h2>עוד</h2><div class="row">' +
+      '<a href="check.html" target="_blank">בדיקת בינגו (לפתוח בטלפון שלך)</a> · ' +
+      '<a href="print.html" target="_blank">כרטיסים להדפסה, למי שבלי מחשב</a></div>' +
+      '<p class="muted" style="margin-bottom:0">טיפ: שלט מצגות עובד. חץ קדימה / רווח: חשיפת התשובה ואז השאלה הבאה. חץ אחורה: השאלה הקודמת.</p></section>';
+    document.getElementById('start').onclick = () => {
+      const pool = app.querySelector('input[name=pool]:checked').value;
+      const types = [...app.querySelectorAll('#types input:checked')].map(x => x.value);
+      if (!types.length) { alert('צריך לבחור לפחות סוג שאלה אחד'); return; }
+      game = { code: B.newCode(pool), types, i: 0, shown: false };
+      save(); play(true);
+    };
+    const r = document.getElementById('resume');
+    if (r) r.onclick = () => play(false);
+  }
+
+  // ---------- משחק ----------
+  function play(showJoin) {
+    round = B.makeRound(game.code, game.types);
+    document.getElementById('qr').innerHTML = B.qrSVG(cardURL(game.code));
+    document.getElementById('joinUrl').textContent = shortCardURL();
+    document.getElementById('joinCode').textContent = game.code;
+    render();
+    if (showJoin) openJoin();
+  }
+
+  function render() {
+    const q = round[game.i];
+    topinfo.innerHTML = '<span class="chip">קוד סבב: ' + game.code + '</span>' +
+      '<span class="chip">שאלה ' + (game.i + 1) + ' מתוך 25</span>' +
+      '<button id="joinBtn">הצטרפות ⧉</button><button id="newBtn">סבב חדש</button>';
+    app.innerHTML =
+      '<section class="stage"><p class="prompt">' + q.prompt + '</p>' +
+      '<div class="body">' + q.body + '</div>' +
+      '<div class="answer' + (game.shown ? ' on' : '') + '"><span class="slope">השיפוע: ' + B.M(B.val(q.m)) + '</span>' + q.explain + '</div>' +
+      '<div class="controls"><button id="prev"' + (game.i === 0 ? ' disabled' : '') + '>▸ הקודמת</button>' +
+      '<button id="reveal">' + (game.shown ? 'הסתרת התשובה' : 'חשיפת התשובה') + '</button>' +
+      '<button class="primary" id="next">' + (game.i === 24 ? 'סיום הסבב' : 'השאלה הבאה ◂') + '</button></div>' +
+      '<div class="progress">' + round.map((_, i) => '<i class="' + (i < game.i ? 'done' : i === game.i ? 'cur' : '') + '"></i>').join('') + '</div>' +
+      '</section>';
+    document.getElementById('prev').onclick = prev;
+    document.getElementById('next').onclick = next;
+    document.getElementById('reveal').onclick = () => { game.shown = !game.shown; save(); render(); };
+    document.getElementById('joinBtn').onclick = openJoin;
+    document.getElementById('newBtn').onclick = () => { if (confirm('לסיים את הסבב ולהתחיל חדש? התלמידים יקבלו כרטיסים חדשים.')) { game = null; save(); setup(); } };
+  }
+
+  function next() {
+    if (game.i < 24) { game.i++; game.shown = false; save(); render(); }
+    else if (confirm('זו הייתה השאלה האחרונה. להתחיל סבב חדש?')) { game = null; save(); setup(); }
+  }
+  function prev() { if (game.i > 0) { game.i--; game.shown = false; save(); render(); } }
+
+  const ov = document.getElementById('joinOv');
+  function openJoin() { ov.classList.add('on'); document.getElementById('closeJoin').focus(); }
+  document.getElementById('closeJoin').onclick = () => ov.classList.remove('on');
+
+  document.addEventListener('keydown', e => {
+    if (!round) return;
+    if (ov.classList.contains('on')) { if (e.key === 'Escape' || e.key === 'Enter' || e.key === ' ') { e.preventDefault(); ov.classList.remove('on'); } return; }
+    if (e.target.closest && e.target.closest('button') && (e.key === ' ' || e.key === 'Enter')) return;
+    if (['ArrowLeft', 'PageDown', ' '].includes(e.key)) {
+      e.preventDefault();
+      if (!game.shown) { game.shown = true; save(); render(); } else next();
+    } else if (['ArrowRight', 'PageUp'].includes(e.key)) { e.preventDefault(); prev(); }
+  });
+
+  if (game && B.validCode(game.code)) play(false); else setup();
+})();
+</script>
+</body>
+</html>
