@@ -541,6 +541,16 @@ linear-gradient(var(--hud),var(--hud)) bottom right/16px 2px no-repeat,linear-gr
 .modal{background:rgba(0,6,12,.72)}
 .foot{color:rgba(160,200,190,.45)}
 </style>
+<style>
+/* lock the app to the screen: no rubber-band scrolling, no zoom, no text callouts */
+html{height:100%;overflow:hidden;overscroll-behavior:none}
+body{position:fixed;inset:0;overflow:hidden;overscroll-behavior:none;touch-action:manipulation;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+input{-webkit-user-select:text;user-select:text}
+.wrap{height:100%;overflow:hidden}
+.page{height:100vh;height:100dvh;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+.page::-webkit-scrollbar{display:none}
+svg.board{touch-action:none}
+</style>
 <div class="banner" id="banner"></div>
 <canvas id="fx"></canvas>
 <script src="peerjs.min.js"></script>
@@ -598,7 +608,7 @@ function confetti(){const cv=$('fx'),cx=cv.getContext('2d'),W=innerWidth,Hh=inne
   const cols=['#ffc23d','#ff6a4d','#5fd3ff','#12a066','#fff'];const ps=Array.from({length:140},()=>({x:W/2+(Math.random()-.5)*80,y:Hh*.35,vx:(Math.random()-.5)*12,vy:-Math.random()*13-4,r:Math.random()*6+4,c:cols[Math.random()*5|0],a:Math.random()*6,va:(Math.random()-.5)*.4}));
   const t0=performance.now();const f=t=>{cx.clearRect(0,0,W,Hh);ps.forEach(p=>{p.vy+=.35;p.vx*=.99;p.x+=p.vx;p.y+=p.vy;p.a+=p.va;cx.save();cx.translate(p.x,p.y);cx.rotate(p.a);cx.fillStyle=p.c;cx.fillRect(-p.r/2,-p.r/4,p.r,p.r/2);cx.restore();});if(t-t0<3200)requestAnimationFrame(f);else cx.clearRect(0,0,W,Hh);};requestAnimationFrame(f);}
 
-window.go=id=>{document.querySelectorAll('section').forEach(s=>s.classList.add('hidden'));const s=$(id);s.classList.remove('hidden');s.style.animation='none';void s.offsetWidth;s.style.animation='';window.scrollTo(0,0);if(id==='bsSetup')bsSetup();};
+window.go=id=>{document.querySelectorAll('section').forEach(s=>s.classList.add('hidden'));const s=$(id);s.classList.remove('hidden');s.style.animation='none';void s.offsetWidth;s.style.animation='';s.scrollTop=0;if(id==='bsSetup')bsSetup();};
 
 // ================= grid =================
 function drawGrid(svg,r,theme){
