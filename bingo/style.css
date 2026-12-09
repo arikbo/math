@@ -110,3 +110,6 @@ svg.graph .ptl{font:800 20px Arial,sans-serif;fill:var(--hot)}
 .keylist{display:grid;grid-template-columns:repeat(auto-fill,minmax(88px,1fr));gap:6px}
 .keylist div{background:var(--bg);border-radius:10px;padding:6px;text-align:center;font-size:.9rem}
 .keylist b{display:block;font-size:1.25rem}
+.install{margin-top:18px;padding-top:16px;border-top:1px solid var(--line)}
+.install button{background:var(--brand-soft);color:var(--brand)}
+.install .help{margin:12px 0 0;font-size:.95rem}
