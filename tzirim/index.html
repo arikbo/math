@@ -6,6 +6,12 @@
 <title>משחקים במערכת הצירים</title>
 <meta name="claude:search" content="Two mobile math games for 7th graders on the full coordinate plane, styled like an arcade phone game. In Battleship, students tap a point on an ocean board, see its coordinates, name the quadrant to fire, and watch shells, explosions and illustrated warships sink; then they plot the computer's shot on their own fleet. In Hidden Picture, they plot points in order and animated lines reveal a sailboat or a fish. Hebrew, right-to-left, animated sea theme with sound.">
 <meta name="theme-color" content="#0b2a45">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="קרב בצירים">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700;800;900&display=swap" rel="stylesheet">
 <style>
@@ -18,10 +24,11 @@
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;min-width:0}
 html,body{margin:0;color:var(--ink);font:16px/1.5 "Heebo",Arial,sans-serif}
 body{background:radial-gradient(120% 60% at 50% 0,#1a5d92 0,var(--deep) 60%) fixed;min-height:100vh;overflow-x:hidden}
-.wrap{max-width:520px;margin:0 auto;padding:0 14px 24px;min-height:100vh;display:flex;flex-direction:column}
+.wrap{max-width:520px;margin:0 auto;padding:0 14px}
 .ltr{direction:ltr;unicode-bidi:isolate;display:inline-block}
 .hidden{display:none!important}
 section{animation:screenIn .35s ease-out}
+.page{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column}
 @keyframes screenIn{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
 @keyframes pop{0%{transform:scale(.6);opacity:0}70%{transform:scale(1.08);opacity:1}100%{transform:scale(1)}}
 @keyframes bob{0%,100%{transform:translateY(0) rotate(-2deg)}50%{transform:translateY(5px) rotate(2deg)}}
@@ -35,12 +42,56 @@ section{animation:screenIn .35s ease-out}
 </style>
 </head>
 <body>
+<style>
+#splash{position:fixed;inset:0;z-index:60;background:radial-gradient(120% 70% at 50% 35%,#1d6aa5 0,#0b2a45 65%);display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff;cursor:pointer;transition:opacity .5s,transform .5s}
+#splash.out{opacity:0;transform:scale(1.15);pointer-events:none}
+#splash svg{width:min(86vw,360px);height:auto;overflow:visible}
+.sp-grid{opacity:0;animation:fadein .6s .1s forwards}
+.sp-ax{stroke-dasharray:360;stroke-dashoffset:360;animation:draw .7s .3s ease-out forwards}
+.sp-ax.y{animation-delay:.55s}
+.sp-ping{transform-box:fill-box;transform-origin:center;opacity:0;animation:ping 2s 1s ease-out infinite}
+.sp-ping.b{animation-delay:1.7s}
+.sp-ship{transform:translateX(260px);animation:sail 1.3s .7s cubic-bezier(.2,.9,.3,1.1) forwards}
+.sp-ship>g{animation:bob 2.6s 2s ease-in-out infinite;transform-box:fill-box;transform-origin:50% 100%}
+.sp-dot{opacity:0;transform-box:fill-box;transform-origin:center;animation:pop .4s forwards}
+.sp-title{font-size:clamp(44px,13vw,64px);font-weight:900;line-height:1;margin-top:6px;letter-spacing:-1px;text-shadow:0 5px 0 rgba(0,0,0,.3);opacity:0;animation:stamp .6s 1.6s cubic-bezier(.3,1.7,.6,1) forwards}
+.sp-sub{opacity:0;margin-top:8px;font-size:16px;color:#cfe3f3;animation:fadein .5s 2.1s forwards}
+.sp-go{margin-top:28px;opacity:0;background:var(--sun);color:var(--deep);font:900 20px "Heebo";border:0;border-radius:999px;padding:14px 32px;box-shadow:0 6px 0 #c48d10;animation:fadein .4s 2.4s forwards,pulse 1.4s 2.8s infinite}
+@keyframes fadein{to{opacity:1}}
+@keyframes draw{to{stroke-dashoffset:0}}
+@keyframes ping{0%{transform:scale(.2);opacity:.8}100%{transform:scale(2.4);opacity:0}}
+@keyframes sail{to{transform:translateX(0)}}
+@keyframes stamp{0%{opacity:0;transform:scale(2.2) rotate(-6deg)}100%{opacity:1;transform:scale(1) rotate(-2deg)}}
+</style>
+<div id="splash" onclick="startApp()">
+  <svg viewBox="0 0 300 230" aria-hidden="true">
+    <g class="sp-grid" stroke="#fff" stroke-opacity=".12"><path d="M30 20V210M60 20V210M90 20V210M120 20V210M180 20V210M210 20V210M240 20V210M270 20V210M10 40H290M10 70H290M10 100H290M10 160H290M10 190H290"/></g>
+    <line class="sp-ax" x1="5" y1="130" x2="295" y2="130" stroke="#fff" stroke-width="3" stroke-opacity=".8"/>
+    <line class="sp-ax y" x1="150" y1="225" x2="150" y2="5" stroke="#fff" stroke-width="3" stroke-opacity=".8"/>
+    <circle class="sp-ping" cx="60" cy="70" r="16" fill="none" stroke="#5fd3ff" stroke-width="2"/>
+    <circle class="sp-ping b" cx="240" cy="190" r="16" fill="none" stroke="#ff6a4d" stroke-width="2"/>
+    <circle class="sp-dot" cx="60" cy="70" r="6" fill="#5fd3ff" style="animation-delay:1s"/>
+    <circle class="sp-dot" cx="240" cy="190" r="6" fill="#ff6a4d" style="animation-delay:1.2s"/>
+    <circle class="sp-dot" cx="90" cy="190" r="6" fill="#ffc23d" style="animation-delay:1.4s"/>
+    <g class="sp-ship"><g><g transform="translate(150 132)">
+      <path d="M-66 0 h132 l-20 24 h-92z" fill="#7d8fa1" stroke="#2b3d4f" stroke-width="2"/><path d="M-66 0 h132 l-5 7 h-122z" fill="#a9b8c6"/>
+      <rect x="-28" y="-22" width="40" height="22" rx="3" fill="#c9d5e0" stroke="#2b3d4f" stroke-width="1.5"/><rect x="-20" y="-36" width="22" height="15" rx="3" fill="#dfe7ee" stroke="#2b3d4f" stroke-width="1.5"/>
+      <rect x="-23" y="-16" width="6" height="6" fill="#5fd3ff"/><rect x="-11" y="-16" width="6" height="6" fill="#5fd3ff"/><rect x="1" y="-16" width="6" height="6" fill="#5fd3ff"/>
+      <rect x="-11" y="-58" width="3" height="23" fill="#2b3d4f"/><path d="M-8 -58 l16 5 -16 5z" fill="#ff6a4d"/>
+      <circle cx="34" cy="-6" r="8" fill="#5f7183"/><rect x="34" y="-8" width="24" height="4" rx="2" fill="#5f7183"/>
+      <circle cx="-48" cy="-6" r="7" fill="#5f7183"/><rect x="-70" y="-8" width="22" height="4" rx="2" fill="#5f7183"/>
+    </g></g></g>
+  </svg>
+  <div class="sp-title">קרב בצירים</div>
+  <div class="sp-sub">משחקים במערכת הצירים · כיתה ז'</div>
+  <button class="sp-go">הקישו להתחלה</button>
+</div>
 <div class="wrap">
 
 <style>
 .topbar{display:flex;align-items:center;justify-content:space-between;padding:12px 0 6px}
 .icon{width:42px;height:42px;border-radius:14px;border:0;background:rgba(255,255,255,.12);color:#fff;font:800 18px "Heebo";cursor:pointer;display:grid;place-items:center}
-.hero{position:relative;margin:0 -14px;height:300px;overflow:hidden}
+.hero{position:relative;margin:0 -14px 6px;height:clamp(190px,40dvh,300px);overflow:hidden}
 .hero svg{position:absolute;inset:0;width:100%;height:100%}
 .wave{animation:waves 5s linear infinite}.wave.b{animation-duration:8s;animation-direction:reverse}
 .boat{animation:bob 3s ease-in-out infinite;transform-box:fill-box;transform-origin:50% 100%}
@@ -63,7 +114,7 @@ section{animation:screenIn .35s ease-out}
 </style>
 
 <!-- HOME -->
-<section id="home">
+<section id="home" class="page">
   <div class="topbar"><span></span><button class="icon" id="snd1" onclick="toggleSound()" aria-label="צליל">🔊</button></div>
   <div class="hero">
     <svg viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
@@ -101,6 +152,7 @@ section{animation:screenIn .35s ease-out}
     <div class="tx"><b>ציור נסתר</b><span>מסמנים נקודות לפי הסדר ומגלים מה מסתתר.</span></div>
     <div class="play">שחקו</div>
   </button>
+  <div class="foot">נבנה על ידי: אריק - <span class="ltr">@mathfun.with.arik</span></div>
 </section>
 
 <style>
@@ -152,11 +204,32 @@ svg.board{width:100%;height:auto;display:block;touch-action:manipulation;user-se
 #fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:30}
 .endart{display:block;width:150px;margin:0 auto;animation:pop .6s both}
 .endtitle{font-size:28px;font-weight:900;text-align:center;color:var(--sea);margin:6px 0;animation:pop .6s .15s both}
-.foot{margin-top:auto;padding-top:22px;text-align:center;color:rgba(255,255,255,.45);font-size:12px}
+.foot{margin-top:auto;padding-top:18px;text-align:center;color:rgba(255,255,255,.45);font-size:12px}
+/* app-like screens: exactly one viewport tall, the board takes what's left */
+.screen{height:100vh;height:100dvh;display:flex;flex-direction:column;padding-bottom:max(10px,env(safe-area-inset-bottom));overflow:hidden}
+.screen>*{flex:none}
+.screen .bar2{padding:10px 0 8px}
+.bwrap{flex:1 1 auto!important;min-height:0;display:flex;align-items:center;justify-content:center;container-type:size}
+.bwrap .boardbox{width:min(100cqw,100cqh);height:min(100cqw,100cqh);padding:5px}
+.bwrap svg.board{width:100%;height:100%}
+.screen .turn{padding:6px;margin-bottom:6px;font-size:16px;border-radius:14px}
+.screen .card{margin:8px 0 0;padding:10px 12px}
+.screen .fleet{margin:6px 0 0;gap:5px;flex-wrap:nowrap;justify-content:center}
+#bsFleet div{padding:4px 7px;font-size:0;gap:0}
+#bsFleet svg{height:18px}
+#bsPanel{min-height:168px;display:flex;flex-direction:column;justify-content:center}
+#bsPanel .coord,#hpPrompt .coord{font-size:26px}
+.screen .prompt{font-size:16px;line-height:1.4}
+.screen .msg{margin:4px 0;font-size:16px;min-height:1.4em}
+.screen .qbtns{margin-top:6px}.screen .qbtns button{min-height:48px}
+#setupFleet{flex-wrap:wrap}
+.tip{color:#cfe3f3;font-size:13px;text-align:center;margin:8px 0 0;line-height:1.4}
+.modal{position:fixed;inset:0;z-index:25;background:rgba(5,20,35,.55);display:flex;align-items:center;justify-content:center;padding:20px}
+.modal .card{width:100%;max-width:420px;animation:pop .45s both}
 </style>
 
 <!-- HIDDEN PICTURE MENU -->
-<section id="hpMenu" class="hidden">
+<section id="hpMenu" class="hidden page">
   <div class="bar2"><button class="back" onclick="go('home')">→ חזרה</button><h2>ציור נסתר</h2><span style="width:70px"></span></div>
   <p class="sub">מסמנים כל נקודה לפי הסדר, והקווים נמתחים לבד</p>
   <button class="gcard a" onclick="tapSnd();hpStart('A')">
@@ -169,10 +242,11 @@ svg.board{width:100%;height:auto;display:block;touch-action:manipulation;user-se
     <div class="tx"><b>ציור שני <span class="lvl"><i></i><i></i></span></b><span>26 נקודות · מ־(−8) עד 8 · וגם: באיזה רביע?</span></div>
     <div class="play">שחקו</div>
   </button>
+  <div class="foot">נבנה על ידי: אריק - <span class="ltr">@mathfun.with.arik</span></div>
 </section>
 
 <!-- HIDDEN PICTURE GAME -->
-<section id="hp" class="hidden">
+<section id="hp" class="hidden screen">
   <div class="bar2"><button class="back" onclick="go('hpMenu')">→ חזרה</button><span class="chip" id="hpTitle"></span></div>
   <div class="card">
     <div class="prompt" id="hpPrompt"></div>
@@ -181,40 +255,34 @@ svg.board{width:100%;height:auto;display:block;touch-action:manipulation;user-se
     <div id="hpQ" class="hidden"><div class="qlab">באיזה רביע הנקודה?</div><div class="qbtns" id="hpQbtns"></div></div>
     <div class="row" id="hpCheckRow"><button class="btn" id="hpCheck" disabled onclick="hpCheck()">בדיקה ✓</button></div>
   </div>
-  <div class="boardbox paper"><svg class="board" id="hpSvg"></svg></div>
-  <div class="card hidden" id="hpEnd" style="margin-top:12px">
+  <div class="bwrap"><div class="boardbox paper"><svg class="board" id="hpSvg"></svg></div></div>
+  <div class="modal hidden" id="hpEnd"><div class="card">
     <div class="endtitle" id="hpEndTitle"></div>
     <div class="stat" id="hpEndStat"></div>
     <div class="row" style="margin-top:12px"><button class="btn" onclick="go('hpMenu')">לציור אחר</button><button class="btn sec" onclick="go('home')">לתפריט</button></div>
-  </div>
+  </div></div>
 </section>
 
 <!-- BATTLESHIP SETUP -->
-<section id="bsSetup" class="hidden">
+<section id="bsSetup" class="hidden screen">
   <div class="bar2"><button class="back" onclick="go('home')">→ חזרה</button><h2>הצי שלכם</h2><button class="icon" id="snd2" onclick="toggleSound()" aria-label="צליל">🔊</button></div>
-  <div class="boardbox"><svg class="board" id="setupSvg"></svg></div>
+  <div class="bwrap"><div class="boardbox"><svg class="board" id="setupSvg"></svg></div></div>
   <div class="fleet" id="setupFleet"></div>
-  <div class="card" style="margin-top:12px">
-    <ul class="rules">
-      <li>בתור שלכם מקישים על נקודה בלוח של המחשב, רואים את השיעורים שלה ובוחרים באיזה רביע היא. רביע לא נכון: התור עובר למחשב.</li>
-      <li>"חם!" = פספסתם, אבל יש ספינה צמודה לנקודה.</li>
-      <li>בתור של המחשב: הוא אומר נקודה, ואתם מסמנים אותה בלוח שלכם.</li>
-    </ul>
-  </div>
-  <div class="row"><button class="btn sec" onclick="bsShuffle()">ערבוב הצי</button><button class="btn ok big" onclick="bsBegin()">לקרב!</button></div>
+  <p class="tip">מקישים על נקודה, בוחרים רביע ויורים. "חם!" = יש ספינה ממש ליד.<br>בתור של המחשב מסמנים בלוח שלכם את הנקודה שהוא אומר.</p>
+  <div class="row" style="margin-top:10px"><button class="btn sec" onclick="bsShuffle()">ערבוב הצי</button><button class="btn ok big" onclick="bsBegin()">לקרב!</button></div>
 </section>
 
 <!-- BATTLESHIP GAME -->
-<section id="bs" class="hidden">
+<section id="bs" class="hidden screen">
   <div class="bar2"><button class="back" onclick="go('home')">→ יציאה</button><span class="chip" id="bsScore"></span><button class="icon" id="snd3" onclick="toggleSound()" aria-label="צליל">🔊</button></div>
   <div class="turn" id="bsTurn"></div>
-  <div class="boardbox"><svg class="board" id="bsSvg"></svg></div>
+  <div class="bwrap"><div class="boardbox"><svg class="board" id="bsSvg"></svg></div></div>
   <div class="fleet" id="bsFleet"></div>
-  <div class="card" id="bsPanel" style="margin-top:12px"></div>
+  <div class="card" id="bsPanel"></div>
 </section>
 
 <!-- BATTLESHIP END -->
-<section id="bsEnd" class="hidden">
+<section id="bsEnd" class="hidden page">
   <div style="height:40px"></div>
   <div class="card">
     <svg class="endart" viewBox="0 0 150 110" id="bsEndArt"></svg>
@@ -222,9 +290,9 @@ svg.board{width:100%;height:auto;display:block;touch-action:manipulation;user-se
     <div class="stat" id="bsEndStat"></div>
     <div class="row" style="margin-top:12px"><button class="btn ok" onclick="go('bsSetup')">משחק חדש</button><button class="btn sec" onclick="go('home')">לתפריט</button></div>
   </div>
+  <div class="foot">נבנה על ידי: אריק - <span class="ltr">@mathfun.with.arik</span></div>
 </section>
 
-<div class="foot">נבנה על ידי: אריק - <span class="ltr">@mathfun.with.arik</span></div>
 </div>
 <div class="banner" id="banner"></div>
 <canvas id="fx"></canvas>
@@ -449,7 +517,7 @@ async function hpNext(){
     sfx('win');confetti();
     $('hpEndTitle').textContent='גיליתם: '+H.pic.name;
     $('hpEndStat').innerHTML=`סימנתם ${H.seq.length} נקודות<br>טעויות בסימון: ${H.miss}`+(H.pic.quad?`<br>טעויות ברביע: ${H.qmiss}`:'')+(H.miss+H.qmiss===0?'<br><b style="color:#d9770b">בלי אף טעות!</b>':'');
-    $('hpEnd').classList.remove('hidden');setTimeout(()=>$('hpEnd').scrollIntoView({behavior:'smooth'}),600);return;
+    setTimeout(()=>$('hpEnd').classList.remove('hidden'),900);return;
   }
   await wait(H.pic.quad?700:450);hpShow();
 }
@@ -470,7 +538,7 @@ function randFleet(){
 }
 let B=null,myFleet=null,C=null;
 const isSunk=s=>s.hits.size===s.l;
-function fleetChips(e,fleet){e.innerHTML=fleet.map(s=>`<div class="${isSunk(s)?'sunk':''}">${shipIcon(s.type,s.l)}${s.n}</div>`).join('');}
+function fleetChips(e,fleet){e.innerHTML=fleet.map(s=>`<div class="${isSunk(s)?'sunk':''}" title="${s.n}">${shipIcon(s.type,s.l)}${s.n}</div>`).join('');}
 function bsSetup(){
   myFleet=randFleet();const m=drawGrid($('setupSvg'),R,'sea');
   myFleet.forEach((s,i)=>{const g=drawShip(m,s,false);g.style.opacity=0;setTimeout(()=>tween(350,k=>{g.style.opacity=k;}),90*i);});
@@ -579,6 +647,8 @@ function endGame(win){
   $('bsEndStat').innerHTML=`יריות: ${s.shots} · פגיעות: ${s.hits}<br>רביע נכון: ${s.qOk} · רביע לא נכון: ${s.qBad}<br>סימנתם נכון בניסיון הראשון: ${s.markOk}`+(s.markBad?` · עם טעות: ${s.markBad}`:'');
   if(win){sfx('win');confetti();}else sfx('lose');
 }
+window.startApp=()=>{ac();if(S.on){[392,523,659,784].forEach((f,i)=>tone(f,.16,.12,'square',i*.1));noise(.5,2500,300,.15,'bandpass',.45);}
+  const sp=$('splash');sp.classList.add('out');setTimeout(()=>sp.remove(),550);};
 window.__T={get B(){return B},get C(){return C},get H(){return H},fire,quad,key,cpuTurn};
 
 // home thumbnail: carrier, submarine, a fire
