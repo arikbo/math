@@ -122,13 +122,18 @@ body.app{position:fixed;inset:0;height:100%;min-height:0;overflow:hidden;overscr
 body.app input{-webkit-user-select:text;user-select:text}
 body.app .top{flex:none}
 body.app main{flex:1 1 auto;min-height:0;width:100%;margin:0;padding:18px max(14px,calc((100% - 1100px)/2)) 8px;
-  overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+  overflow-y:auto;overscroll-behavior:none;-webkit-overflow-scrolling:touch;scrollbar-width:none}
 body.app main::-webkit-scrollbar{display:none}
 body.app .foot{flex:none;padding:6px 0 calc(8px + env(safe-area-inset-bottom))}
 body.app input,body.app button{font-size:max(16px,1em)}
 /* הכרטיס נכנס למסך בלי גלילה: הרשת לפי הצד הקצר של השטח הפנוי */
 body.app .ticket h1{font-size:1.5rem;margin-bottom:4px}
 body.app .ticket>.muted{font-size:.92rem;margin:0 0 10px}
-body.app .ticket .grid{width:min(100%,calc(100dvh - 330px));min-width:250px;margin:auto}
+body.app main.fit{overflow:hidden;display:flex;flex-direction:column}
+body.app main.fit .ticket{flex:1;min-height:0;width:100%;display:flex;flex-direction:column}
+body.app .cardpanel{flex:1;min-height:0;display:flex;flex-direction:column;padding:12px;margin:0}
+body.app #gbox{flex:1;min-height:0;display:flex;align-items:center;justify-content:center}
+body.app .cardpanel .status{margin:10px 0 0}
 /* מסך המורה: הבמה ממלאת את הגובה */
 body.app .stage{min-height:calc(100dvh - 150px);display:flex;flex-direction:column;justify-content:center}
+@media (max-height:520px){body.app .ticket h1,body.app .ticket>.muted{display:none}body.app main{padding-top:8px}body.app .top{padding:6px 16px}}

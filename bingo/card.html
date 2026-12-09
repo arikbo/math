@@ -21,6 +21,7 @@
 <main id="app"></main>
 <div class="foot">נבנה על ידי: אריק - <span>@mathfun.with.arik</span></div>
 
+<script src="lock.js"></script>
 <script src="bingo.js"></script>
 <script src="pwa.js"></script>
 <script>
@@ -58,7 +59,8 @@
   app.innerHTML = '<section class="ticket"><h1>הכרטיס שלי</h1>' +
     '<p class="muted">פותרים את השאלה שעל הלוח. אם השיפוע שיצא לכם מופיע בכרטיס, מסמנים אותו. לחיצה נוספת מבטלת סימון. ' +
     (N === 5 ? 'חמישה בשורה, בטור או באלכסון = בינגו! המשבצת החופשית שבאמצע כבר מסומנת.' : 'ארבעה בשורה, בטור או באלכסון = בינגו!') + '</p>' +
-    '<div class="panel" style="padding:14px"><div class="grid g' + N + '" id="grid"></div><p class="status" id="msg" role="status"></p></div></section>';
+    '<div class="panel cardpanel"><div id="gbox"><div class="grid g' + N + '" id="grid"></div></div><p class="status" id="msg" role="status"></p></div></section>';
+  document.querySelector('main').classList.add('fit');
   const grid = document.getElementById('grid'), msg = document.getElementById('msg');
 
   function paint(focusIdx) {
@@ -82,7 +84,13 @@
     B.store.set(KEY, card);
     paint(i);
   };
+  // הכרטיס תמיד נכנס בדיוק למסך: הצד של הרשת = הקצר מבין הרוחב והגובה הפנויים
+  const gbox = document.getElementById('gbox');
+  function fit() { grid.style.width = Math.max(120, Math.min(gbox.clientWidth, gbox.clientHeight)) + 'px'; }
+  addEventListener('resize', fit);
+  addEventListener('orientationchange', () => setTimeout(fit, 250));
   paint();
+  fit();
 })();
 </script>
 </body>
