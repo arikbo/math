@@ -209,7 +209,15 @@
 
   // כל הסבב: 25 שאלות, כל שיפוע במאגר פעם אחת
   function makeRound(code, allowed) {
-    const vals = order(code), types = typeSeq(code, allowed && allowed.length ? allowed : TYPES.map(t => t.id));
+    const ok = allowed && allowed.length ? allowed : TYPES.map(t => t.id);
+    const vals = order(code), types = typeSeq(code, ok);
+    // שיפוע שבר לא מופיע בגרף (קשה לזהות בעין שליש או חצי): מחליפים סוג עם שאלה של שיפוע שלם
+    vals.forEach((m, i) => {
+      if (m.d === 1 || types[i] !== 'graph') return;
+      const j = vals.findIndex((w, k) => w.d === 1 && types[k] !== 'graph');
+      if (j >= 0) [types[i], types[j]] = [types[j], types[i]];
+      else types[i] = ok.find(t => t !== 'graph') || 'points';
+    });
     return vals.map((m, i) => Object.assign({ m: m, type: types[i] }, MAKE[types[i]](m, rngFrom(Number(code) * 1000 + i * 97 + 3))));
   }
 
