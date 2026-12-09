@@ -69,7 +69,7 @@
       '<section class="panel"><h2>עוד</h2><div class="row">' +
       '<a href="check.html" target="_blank">בדיקת בינגו (לפתוח בטלפון שלך)</a> · ' +
       '<a href="print.html" target="_blank">כרטיסים להדפסה, למי שבלי מחשב</a></div>' +
-      '<p class="muted" style="margin-bottom:0">טיפ: שלט מצגות עובד. חץ קדימה / רווח: חשיפת התשובה ואז השאלה הבאה. חץ אחורה: השאלה הקודמת.</p></section>';
+      '<p class="muted" style="margin-bottom:0">טיפ: שלט מצגות עובד. קדימה / אחורה עוברים בין שאלות בלי לחשוף תשובה. חשיפת תשובה היא רק לפי בחירה: בכפתור, במקש R, או בכפתור המסך השחור שבשלט.</p></section>';
     document.getElementById('start').onclick = () => {
       const pool = app.querySelector('input[name=pool]:checked').value;
       const size = Number(app.querySelector('input[name=size]:checked').value);
@@ -106,7 +106,7 @@
       '<div class="body">' + q.body + '</div>' +
       '<div class="answer' + (game.shown ? ' on' : '') + '"><span class="slope">השיפוע: ' + B.M(B.val(q.m)) + '</span>' + q.explain + '</div>' +
       '<div class="controls"><button id="prev"' + (game.i === 0 ? ' disabled' : '') + '>▸ הקודמת</button>' +
-      '<button id="reveal">' + (game.shown ? 'הסתרת התשובה' : 'חשיפת התשובה') + '</button>' +
+      '<button id="reveal">' + (game.shown ? 'הסתרת התשובה' : 'חשיפת התשובה (לא חובה)') + '</button>' +
       '<button class="primary" id="next">' + (game.i === round.length - 1 ? 'סיום הסבב' : 'השאלה הבאה ◂') + '</button></div>' +
       '<div class="progress">' + round.map((_, i) => '<i class="' + (i < game.i ? 'done' : i === game.i ? 'cur' : '') + '"></i>').join('') + '</div>' +
       '</section>';
@@ -131,10 +131,10 @@
     if (!round) return;
     if (ov.classList.contains('on')) { if (e.key === 'Escape' || e.key === 'Enter' || e.key === ' ') { e.preventDefault(); ov.classList.remove('on'); } return; }
     if (e.target.closest && e.target.closest('button') && (e.key === ' ' || e.key === 'Enter')) return;
-    if (['ArrowLeft', 'PageDown', ' '].includes(e.key)) {
-      e.preventDefault();
-      if (!game.shown) { game.shown = true; save(); render(); } else next();
-    } else if (['ArrowRight', 'PageUp'].includes(e.key)) { e.preventDefault(); prev(); }
+    // מעבר בין שאלות לא חושף תשובה. חשיפה רק בכפתור, או במקש R / בכפתור המסך השחור בשלט (. או B)
+    if (['ArrowLeft', 'PageDown', ' '].includes(e.key)) { e.preventDefault(); next(); }
+    else if (['ArrowRight', 'PageUp'].includes(e.key)) { e.preventDefault(); prev(); }
+    else if (['r', 'R', 'ר', '.', 'b', 'B', 'נ'].includes(e.key)) { e.preventDefault(); game.shown = !game.shown; save(); render(); }
   });
 
   if (game && B.validCode(game.code)) play(false); else setup();
