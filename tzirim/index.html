@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>משחקים במערכת הצירים</title>
+<meta name="claude:search" content="Two mobile math games for 7th graders on the full coordinate plane. In Battleship, students fire at points by choosing x and y and naming the quadrant, then mark the computer's shots on their own board. In Hidden Picture, they plot points in order and lines connect into a sailboat or a fish, with hints after mistakes. Hebrew, right-to-left, light blue grid style.">
+<style>
+:root{color-scheme:light;--bg:#f3f7fc;--card:#fff;--ink:#1d2b3a;--muted:#5d6b7a;--pri:#1f6feb;--pri2:#174ea6;--ok:#1a9b5a;--bad:#d64545;--warn:#e8a317;--grid:#c9dcf2;--axis:#1f4e79;--line:#c0392b}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:"Assistant","Rubik","Segoe UI",Arial,sans-serif}
+.wrap{max-width:520px;margin:0 auto;padding:12px 12px 40px;min-height:100vh;display:flex;flex-direction:column}
+h1{font-size:1.5rem;margin:8px 0 4px;text-align:center;color:var(--axis)}
+h2{font-size:1.2rem;margin:4px 0 8px;text-align:center;color:var(--axis)}
+.sub{text-align:center;color:var(--muted);margin:0 0 16px;font-size:.95rem}
+.card{background:var(--card);border-radius:16px;box-shadow:0 2px 10px rgba(20,50,90,.08);padding:14px;margin-bottom:12px}
+.big{display:block;width:100%;border:0;border-radius:16px;padding:18px;font-size:1.25rem;font-weight:700;margin:10px 0;cursor:pointer;color:#fff;background:linear-gradient(135deg,var(--pri),var(--pri2));box-shadow:0 4px 12px rgba(31,111,235,.25)}
+.big small{display:block;font-weight:400;font-size:.9rem;opacity:.9;margin-top:4px}
+.big.alt{background:linear-gradient(135deg,#e67e22,#c0392b);box-shadow:0 4px 12px rgba(192,57,43,.25)}
+.btn{border:0;border-radius:12px;padding:12px 16px;font-size:1.05rem;font-weight:700;cursor:pointer;background:var(--pri);color:#fff;font-family:inherit}
+.btn:disabled{opacity:.4}
+.btn.sec{background:#e4ecf7;color:var(--pri2)}
+.btn.ok{background:var(--ok)}
+.row{display:flex;gap:8px;align-items:center;justify-content:center;flex-wrap:wrap}
+.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
+.back{background:none;border:0;color:var(--pri2);font-size:1rem;font-weight:700;cursor:pointer;padding:6px;font-family:inherit}
+.ltr{direction:ltr;unicode-bidi:isolate;display:inline-block}
+.prompt{font-size:1.15rem;text-align:center;line-height:1.5}
+.coord{font-size:1.6rem;font-weight:800;color:var(--axis)}
+.msg{min-height:1.6em;text-align:center;font-weight:700;margin:6px 0;font-size:1.05rem}
+.msg.ok{color:var(--ok)}.msg.bad{color:var(--bad)}.msg.info{color:var(--pri2)}
+svg.board{width:100%;height:auto;display:block;touch-action:manipulation;user-select:none;background:#fff;border-radius:12px}
+.bar{height:8px;background:#e4ecf7;border-radius:8px;overflow:hidden;margin:6px 0}
+.bar>i{display:block;height:100%;background:var(--ok);width:0;transition:width .3s}
+.qbtns{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin-top:6px}
+.qbtns button{min-width:54px;padding:10px 8px;font-size:1.05rem;border-radius:10px;border:2px solid #c9dcf2;background:#fff;font-weight:700;color:var(--ink);cursor:pointer;font-family:inherit}
+.stepper{display:flex;align-items:center;gap:6px;justify-content:center;direction:ltr}
+.stepper button{width:44px;height:44px;border-radius:12px;border:0;background:#e4ecf7;color:var(--pri2);font-size:1.5rem;font-weight:800;cursor:pointer}
+.stepper .val{min-width:56px;text-align:center;font-size:1.5rem;font-weight:800;direction:ltr}
+.stepper label{font-weight:800;font-style:italic;font-size:1.3rem;color:var(--axis);width:20px;text-align:center}
+.fleet{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;font-size:.85rem;margin-top:6px}
+.fleet span{padding:3px 8px;border-radius:20px;background:#e4ecf7}
+.fleet span.sunk{background:#fde2e2;text-decoration:line-through;color:var(--bad)}
+.turn{font-weight:800;text-align:center;padding:6px;border-radius:10px;margin-bottom:6px}
+.turn.me{background:#e3f3ea;color:var(--ok)}.turn.cpu{background:#fdecea;color:var(--bad)}
+.shake{animation:sh .35s}
+@keyframes sh{0%,100%{transform:translateX(0)}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.foot{margin-top:auto;padding-top:20px;text-align:center;color:#a0aab5;font-size:.78rem}
+.hidden{display:none!important}
+.levels{display:flex;gap:10px}
+.levels .big{margin:6px 0}
+.stat{font-size:1.05rem;text-align:center;line-height:1.8}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<!-- HOME -->
+<section id="home">
+  <h1>משחקים במערכת הצירים</h1>
+  <p class="sub">בחרו משחק</p>
+  <button class="big" onclick="go('bsSetup')">🚢 צוללות<small>נגד המחשב · יורים ומסמנים נקודות בכל הרביעים</small></button>
+  <button class="big alt" onclick="go('hpMenu')">🖼️ ציור נסתר<small>מסמנים נקודות ומגלים מה מסתתר בציור</small></button>
+</section>
+
+<!-- HIDDEN PICTURE MENU -->
+<section id="hpMenu" class="hidden">
+  <div class="top"><button class="back" onclick="go('home')">→ חזרה</button></div>
+  <h2>ציור נסתר</h2>
+  <p class="sub">מסמנים כל נקודה לפי הסדר, והקווים נמתחים לבד</p>
+  <button class="big" onclick="hpStart('A')">⭐ ציור ראשון<small>21 נקודות · מ־(−6) עד 6</small></button>
+  <button class="big alt" onclick="hpStart('B')">⭐⭐ ציור שני<small>26 נקודות · מ־(−8) עד 8 · וגם: באיזה רביע?</small></button>
+</section>
+
+<!-- HIDDEN PICTURE GAME -->
+<section id="hp" class="hidden">
+  <div class="top"><button class="back" onclick="go('hpMenu')">→ חזרה</button><b id="hpTitle"></b></div>
+  <div class="card">
+    <div class="prompt" id="hpPrompt"></div>
+    <div class="bar"><i id="hpBar"></i></div>
+    <div class="msg" id="hpMsg"></div>
+    <div id="hpQ" class="hidden">
+      <div class="prompt" style="font-size:1rem">באיזה רביע הנקודה?</div>
+      <div class="qbtns" id="hpQbtns"></div>
+    </div>
+    <div class="row" id="hpCheckRow"><button class="btn" id="hpCheck" disabled onclick="hpCheck()">בדיקה ✓</button></div>
+  </div>
+  <svg class="board" id="hpSvg"></svg>
+  <div class="card hidden" id="hpEnd" style="margin-top:12px">
+    <h2 id="hpEndTitle"></h2>
+    <div class="stat" id="hpEndStat"></div>
+    <div class="row" style="margin-top:8px"><button class="btn" onclick="go('hpMenu')">לציור אחר</button><button class="btn sec" onclick="go('home')">לתפריט</button></div>
+  </div>
+</section>
+
+<!-- BATTLESHIP SETUP -->
+<section id="bsSetup" class="hidden">
+  <div class="top"><button class="back" onclick="go('home')">→ חזרה</button></div>
+  <h2>🚢 צוללות</h2>
+  <div class="card">
+    <div class="prompt" style="font-size:1rem;text-align:right">
+      • זה הצי שלכם. לא אוהבים את הסידור? לחצו "ערבוב".<br>
+      • בתור שלכם: מקישים על נקודה בלוח, רואים את השיעורים שלה ובוחרים באיזה רביע היא. רביע לא נכון = התור עובר למחשב.<br>• 🔥 "חם" = פספסתם, אבל יש ספינה צמודה לנקודה.<br>
+      • בתור של המחשב: הוא אומר נקודה, ואתם מסמנים אותה בלוח שלכם.
+    </div>
+  </div>
+  <svg class="board" id="setupSvg"></svg>
+  <div class="fleet" id="setupFleet"></div>
+  <div class="row" style="margin-top:12px"><button class="btn sec" onclick="bsShuffle()">🔀 ערבוב</button><button class="btn ok" onclick="bsBegin()">מתחילים!</button></div>
+</section>
+
+<!-- BATTLESHIP GAME -->
+<section id="bs" class="hidden">
+  <div class="top"><button class="back" onclick="go('home')">→ יציאה</button><b id="bsScore"></b></div>
+  <div class="turn" id="bsTurn"></div>
+  <div style="text-align:center;font-weight:700;color:var(--muted);margin-bottom:4px" id="bsBoardLabel"></div>
+  <svg class="board" id="bsSvg"></svg>
+  <div class="fleet" id="bsFleet"></div>
+  <div class="card" id="bsPanel" style="margin-top:10px"></div>
+</section>
+
+<!-- BATTLESHIP END -->
+<section id="bsEnd" class="hidden">
+  <h2 id="bsEndTitle"></h2>
+  <div class="card stat" id="bsEndStat"></div>
+  <div class="row"><button class="btn" onclick="go('bsSetup')">משחק חדש</button><button class="btn sec" onclick="go('home')">לתפריט</button></div>
+</section>
+
+<div class="foot">נבנה על ידי: אריק - <span class="ltr">@mathfun.with.arik</span></div>
+</div>
+
+<script>
+// ---------- helpers ----------
+const $=id=>document.getElementById(id);
+const fmt=n=>n<0?'−'+(-n):String(n);
+const P=(x,y)=>`<span class="ltr">(${fmt(x)}, ${fmt(y)})</span>`;
+const quad=(x,y)=>x>0&&y>0?1:x<0&&y>0?2:x<0&&y<0?3:x>0&&y<0?4:0;
+const QN=['על ציר','ראשון','שני','שלישי','רביעי'];
+const NS='http://www.w3.org/2000/svg';
+function go(id){document.querySelectorAll('section').forEach(s=>s.classList.add('hidden'));$(id).classList.remove('hidden');window.scrollTo(0,0);
+  if(id==='bsSetup')bsSetup();}
+function confirmLeave(){return confirm('לצאת מהמשחק?');}
+
+// draw a coordinate grid into svg; returns mapper
+function drawGrid(svg,r){
+  const pad=1.1,u=40,S=(2*r+2*pad)*u;
+  svg.setAttribute('viewBox',`0 0 ${S} ${S}`);svg.innerHTML='';
+  const X=x=>(x+r+pad)*u, Y=y=>(r+pad-y)*u;
+  const g=(t,a,p=svg)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);p.appendChild(e);return e;};
+  const fs=r>6?15:17;
+  for(let i=-r;i<=r;i++){
+    g('line',{x1:X(i),y1:Y(-r),x2:X(i),y2:Y(r),stroke:'#c9dcf2','stroke-width':1.5});
+    g('line',{x1:X(-r),y1:Y(i),x2:X(r),y2:Y(i),stroke:'#c9dcf2','stroke-width':1.5});
+  }
+  g('line',{x1:X(-r-.5),y1:Y(0),x2:X(r+.75),y2:Y(0),stroke:'#1f4e79','stroke-width':2.5});
+  g('line',{x1:X(0),y1:Y(-r-.5),x2:X(0),y2:Y(r+.75),stroke:'#1f4e79','stroke-width':2.5});
+  g('path',{d:`M${X(r+.95)},${Y(0)} l-14,-7 v14z`,fill:'#1f4e79'});
+  g('path',{d:`M${X(0)},${Y(r+.95)} l-7,14 h14z`,fill:'#1f4e79'});
+  const tx=(x,y,s,o={})=>{const e=g('text',Object.assign({x,y,'font-size':fs,'text-anchor':'middle',fill:'#1f4e79','font-family':'Arial',direction:'ltr'},o));e.textContent=s;return e;};
+  tx(X(r+.85),Y(0)+24,'x',{'font-style':'italic','font-size':20,'font-weight':'bold'});
+  tx(X(0)+16,Y(r+.85),'y',{'font-style':'italic','font-size':20,'font-weight':'bold'});
+  for(let i=-r;i<=r;i++){ if(!i)continue;
+    tx(X(i),Y(0)+fs+4,fmt(i));
+    tx(X(0)-6,Y(i)+5,fmt(i),{'text-anchor':'end'});
+  }
+  tx(X(0)-6,Y(0)+fs+4,'0',{'text-anchor':'end'});
+  const layer=g('g',{});const top=g('g',{});
+  return {X,Y,u,g,layer,top,r,
+    pick(ev){const pt=svg.createSVGPoint();pt.x=ev.clientX;pt.y=ev.clientY;const p=pt.matrixTransform(svg.getScreenCTM().inverse());
+      const x=Math.round(p.x/u-r-pad),y=Math.round(r+pad-p.y/u);
+      if(x<-r||x>r||y<-r||y>r)return null;return {x,y};}};
+}
+
+// ---------- HIDDEN PICTURE ----------
+const PICS={
+ A:{name:'סירת מפרש ⛵',r:6,lines:[[[-5,-1],[5,-1],[3,-4],[-3,-4],[-5,-1]],[[0,-1],[0,6]],[[0,6],[4,1],[0,1]],[[-1,5],[-4,1],[-1,1],[-1,5]],[[-6,-5],[-4,-6],[-2,-5],[0,-6],[2,-5],[4,-6],[6,-5]]],dots:[],quad:false},
+ B:{name:'דג 🐟',r:8,lines:[[[-6,0],[-3,3],[1,4],[4,3],[6,0],[4,-3],[1,-4],[-3,-3],[-6,0]],[[-6,0],[-8,3],[-8,-3],[-6,0]],[[1,4],[-1,7],[-3,3]],[[1,-4],[-1,-6],[-3,-3]],[[2,3],[1,0],[2,-3]]],dots:[[4,1],[7,3],[8,5],[7,7]],quad:true}
+};
+let H=null;
+function hpStart(k){
+  const pic=PICS[k];const seq=[];
+  pic.lines.forEach(l=>l.forEach((p,i)=>seq.push({x:p[0],y:p[1],start:i===0,dot:false})));
+  pic.dots.forEach(p=>seq.push({x:p[0],y:p[1],start:true,dot:true}));
+  H={k,pic,seq,i:0,sel:null,miss:0,qmiss:0,tries:0,phase:'tap'};
+  go('hp');$('hpTitle').textContent=k==='A'?'⭐ ציור ראשון':'⭐⭐ ציור שני';
+  $('hpEnd').classList.add('hidden');
+  const svg=$('hpSvg');H.m=drawGrid(svg,pic.r);
+  svg.onclick=ev=>{if(H.phase!=='tap')return;const p=H.m.pick(ev);if(!p)return;H.sel=p;hpDrawSel();$('hpCheck').disabled=false;$('hpMsg').textContent='';};
+  const qb=$('hpQbtns');qb.innerHTML='';
+  [1,2,3,4,0].forEach(q=>{const b=document.createElement('button');b.textContent=q?q:'על ציר';b.onclick=()=>hpQuad(q,b);qb.appendChild(b);});
+  hpShow();
+}
+function hpDrawSel(){
+  H.m.top.innerHTML='';
+  if(H.sel){const c=document.createElementNS(NS,'circle');c.setAttribute('cx',H.m.X(H.sel.x));c.setAttribute('cy',H.m.Y(H.sel.y));c.setAttribute('r',11);c.setAttribute('fill','rgba(31,111,235,.25)');c.setAttribute('stroke','#1f6feb');c.setAttribute('stroke-width',3);H.m.top.appendChild(c);}
+}
+function hpShow(){
+  const s=H.seq[H.i];
+  let note=s.dot?'<br><small style="color:#c0392b">נקודה בודדת: לא מחברים אותה</small>':(s.start&&H.i>0?'<br><small style="color:#c0392b">✏️ קו חדש: לא מחברים לנקודה הקודמת</small>':'');
+  $('hpPrompt').innerHTML=`נקודה ${H.i+1} מתוך ${H.seq.length}<br><span class="coord">${P(s.x,s.y)}</span>${note}`;
+  $('hpBar').style.width=(H.i/H.seq.length*100)+'%';
+  H.sel=null;H.tries=0;H.phase='tap';hpDrawSel();
+  $('hpCheck').disabled=true;$('hpQ').classList.add('hidden');$('hpCheckRow').classList.remove('hidden');
+}
+function hpCheck(){
+  const s=H.seq[H.i],p=H.sel;if(!p)return;
+  if(p.x===s.x&&p.y===s.y){
+    hpPlace(s);
+    if(H.pic.quad){H.phase='quad';$('hpMsg').className='msg ok';$('hpMsg').textContent='נכון! ועכשיו:';$('hpCheckRow').classList.add('hidden');$('hpQ').classList.remove('hidden');}
+    else{$('hpMsg').className='msg ok';$('hpMsg').textContent=['נכון!','מצוין!','יפה מאוד!','בדיוק!'][H.i%4];hpNext();}
+  }else{
+    H.miss++;H.tries++;
+    let hint;
+    if(p.x===s.x)hint='ה־x נכון, אבל בדקו את ה־y.';
+    else if(p.y===s.y)hint='ה־y נכון, אבל בדקו את ה־x.';
+    else if(p.x===s.y&&p.y===s.x)hint='התבלבלתם בסדר: קודם x (ימינה/שמאלה), אחר כך y (למעלה/למטה).';
+    else hint='לא נכון. זוכרים? קודם זזים לפי x, אחר כך לפי y.';
+    $('hpMsg').className='msg bad';$('hpMsg').innerHTML=hint;
+    $('hpSvg').classList.remove('shake');void $('hpSvg').offsetWidth;$('hpSvg').classList.add('shake');
+    if(H.tries>=3){$('hpMsg').innerHTML+='<br>הנקודה מסומנת בכתום — לחצו עליה.';const c=document.createElementNS(NS,'circle');c.setAttribute('cx',H.m.X(s.x));c.setAttribute('cy',H.m.Y(s.y));c.setAttribute('r',14);c.setAttribute('fill','none');c.setAttribute('stroke','#e8a317');c.setAttribute('stroke-width',4);H.m.layer.appendChild(c);H.hintEl=c;}
+    H.sel=null;hpDrawSel();$('hpCheck').disabled=true;
+  }
+}
+function hpPlace(s){
+  const m=H.m;if(H.hintEl){H.hintEl.remove();H.hintEl=null;}
+  if(!s.start){const prev=H.seq[H.i-1];const l=document.createElementNS(NS,'line');
+    l.setAttribute('x1',m.X(prev.x));l.setAttribute('y1',m.Y(prev.y));l.setAttribute('x2',m.X(s.x));l.setAttribute('y2',m.Y(s.y));
+    l.setAttribute('stroke','#c0392b');l.setAttribute('stroke-width',5);l.setAttribute('stroke-linecap','round');m.layer.appendChild(l);}
+  const c=document.createElementNS(NS,'circle');c.setAttribute('cx',m.X(s.x));c.setAttribute('cy',m.Y(s.y));c.setAttribute('r',s.dot?10:6);c.setAttribute('fill','#c0392b');m.layer.appendChild(c);
+  H.sel=null;hpDrawSel();
+}
+function hpQuad(q,b){
+  const s=H.seq[H.i];const ans=quad(s.x,s.y);
+  if(q===ans){$('hpMsg').className='msg ok';$('hpMsg').textContent=ans?`נכון, רביע ${QN[ans]}!`:'נכון, הנקודה על ציר!';hpNext();}
+  else{H.qmiss++;$('hpMsg').className='msg bad';
+    $('hpMsg').textContent=ans===0?'שימו לב: אחד השיעורים הוא 0, אז הנקודה על ציר.':'לא נכון. בדקו: האם x חיובי או שלילי? ומה עם y?';
+    b.classList.remove('shake');void b.offsetWidth;b.classList.add('shake');}
+}
+function hpNext(){
+  H.i++;
+  if(H.i>=H.seq.length){
+    $('hpBar').style.width='100%';H.phase='done';
+    $('hpPrompt').innerHTML='🎉 סיימתם!';$('hpCheckRow').classList.add('hidden');$('hpQ').classList.add('hidden');
+    $('hpEndTitle').textContent='גיליתם: '+H.pic.name;
+    $('hpEndStat').innerHTML=`סימנתם ${H.seq.length} נקודות<br>טעויות בסימון: ${H.miss}`+(H.pic.quad?`<br>טעויות ברביע: ${H.qmiss}`:'')+(H.miss+H.qmiss===0?'<br>⭐ בלי אף טעות! ⭐':'');
+    $('hpEnd').classList.remove('hidden');$('hpEnd').scrollIntoView({behavior:'smooth'});
+    return;
+  }
+  setTimeout(hpShow,H.pic.quad?700:350);
+}
+
+// ---------- BATTLESHIP ----------
+const R=5;
+const SHIPS=[{n:'נושאת מטוסים',l:5},{n:'משחתת',l:4},{n:'צוללת',l:3},{n:'ספינת טילים',l:3},{n:'סירת סיור',l:2}];
+const key=(x,y)=>x+','+y;
+function randFleet(){
+  for(;;){const occ=new Set(),fleet=[];let ok=true;
+    for(const s of SHIPS){let placed=false;
+      for(let t=0;t<200&&!placed;t++){const h=Math.random()<.5;const x0=-R+Math.floor(Math.random()*(2*R+2-(h?s.l:1))),y0=-R+Math.floor(Math.random()*(2*R+2-(h?1:s.l)));
+        const pts=[];for(let i=0;i<s.l;i++)pts.push(h?[x0+i,y0]:[x0,y0+i]);
+        if(pts.every(([x,y])=>x<=R&&y<=R&&!occ.has(key(x,y)))){pts.forEach(p=>occ.add(key(...p)));fleet.push({n:s.n,l:s.l,pts,hits:new Set()});placed=true;}}
+      if(!placed){ok=false;break;}}
+    if(ok)return fleet;}
+}
+let B=null,myFleet=null;
+function drawShips(m,fleet,showAll){
+  fleet.forEach(s=>{ if(!showAll&&s.hits.size<s.l)return;
+    const a=s.pts[0],b=s.pts[s.pts.length-1];const r=document.createElementNS(NS,'rect');
+    const x1=Math.min(m.X(a[0]),m.X(b[0]))-13,y1=Math.min(m.Y(a[1]),m.Y(b[1]))-13,w=Math.abs(m.X(b[0])-m.X(a[0]))+26,h=Math.abs(m.Y(b[1])-m.Y(a[1]))+26;
+    r.setAttribute('x',x1);r.setAttribute('y',y1);r.setAttribute('width',w);r.setAttribute('height',h);r.setAttribute('rx',13);
+    const sunk=s.hits.size===s.l;r.setAttribute('fill',sunk?'rgba(214,69,69,.25)':'rgba(31,78,121,.28)');r.setAttribute('stroke',sunk?'#d64545':'#1f4e79');r.setAttribute('stroke-width',2.5);m.layer.appendChild(r);});
+}
+function drawShots(m,shots){
+  shots.forEach((v,k)=>{const [x,y]=k.split(',').map(Number);
+    if(v==='hit'){const p=document.createElementNS(NS,'path');const cx=m.X(x),cy=m.Y(y);p.setAttribute('d',`M${cx-9},${cy-9}L${cx+9},${cy+9}M${cx+9},${cy-9}L${cx-9},${cy+9}`);p.setAttribute('stroke','#d64545');p.setAttribute('stroke-width',5);p.setAttribute('stroke-linecap','round');m.layer.appendChild(p);}
+    else{const c=document.createElementNS(NS,'circle');c.setAttribute('cx',m.X(x));c.setAttribute('cy',m.Y(y));c.setAttribute('r',7);const near=v==='near';c.setAttribute('fill',near?'rgba(232,163,23,.35)':'none');c.setAttribute('stroke',near?'#e8a317':'#5d6b7a');c.setAttribute('stroke-width',2.5);m.layer.appendChild(c);}});
+}
+function fleetChips(el,fleet){el.innerHTML=fleet.map(s=>`<span class="${s.hits.size===s.l?'sunk':''}">${s.n} (${s.l})</span>`).join('');}
+function bsSetup(){myFleet=randFleet();const m=drawGrid($('setupSvg'),R);drawShips(m,myFleet,true);fleetChips($('setupFleet'),myFleet);}
+function bsShuffle(){bsSetup();}
+function bsBegin(){
+  B={me:myFleet,cpu:randFleet(),myShots:new Map(),cpuShots:new Map(),x:0,y:0,sel:false,turn:'me',stats:{shots:0,hits:0,qOk:0,qBad:0,markOk:0,markBad:0},cpuQueue:[]};
+  go('bs');myTurn();
+}
+function hitTest(fleet,x,y){for(const s of fleet)for(const p of s.pts)if(p[0]===x&&p[1]===y){s.hits.add(key(x,y));return {s,sunk:s.hits.size===s.l};}return null;}
+function allSunk(f){return f.every(s=>s.hits.size===s.l);}
+function score(){$('bsScore').innerHTML=`טביעות: ${B.cpu.filter(s=>s.hits.size===s.l).length}/5 · המחשב: ${B.me.filter(s=>s.hits.size===s.l).length}/5`;}
+function renderCpuBoard(){
+  const m=drawGrid($('bsSvg'),R);drawShips(m,B.cpu,false);drawShots(m,B.myShots);
+  if(B.sel){const c=document.createElementNS(NS,'circle');c.setAttribute('cx',m.X(B.x));c.setAttribute('cy',m.Y(B.y));c.setAttribute('r',13);c.setAttribute('fill','rgba(232,163,23,.3)');c.setAttribute('stroke','#e8a317');c.setAttribute('stroke-width',3);m.top.appendChild(c);}
+  $('bsSvg').onclick=ev=>{if(B.turn!=='me')return;const p=m.pick(ev);if(!p)return;
+    if(B.myShots.has(key(p.x,p.y))){$('bsMsg').className='msg info';$('bsMsg').textContent='כבר יריתם לנקודה הזאת. בחרו אחרת.';return;}
+    B.x=p.x;B.y=p.y;B.sel=true;upd();};
+  return m;
+}
+function myTurn(){
+  B.turn='me';B.sel=false;score();
+  $('bsTurn').className='turn me';$('bsTurn').textContent='התור שלכם: הקישו על נקודה בלוח';
+  $('bsBoardLabel').textContent='הלוח של המחשב';
+  $('bsPanel').innerHTML=`
+   <div class="prompt" id="vptRow">הקישו על נקודה בלוח של המחשב</div>
+   <div id="qRow" class="hidden"><div class="prompt" style="font-size:1rem;margin-top:6px">באיזה רביע הנקודה? (התשובה יורה)</div>
+   <div class="qbtns" id="bsQ"></div></div>
+   <div class="msg" id="bsMsg"></div>`;
+  const qb=$('bsQ');[1,2,3,4,0].forEach(q=>{const b=document.createElement('button');b.textContent=q?q:'על ציר';b.onclick=()=>fire(q);qb.appendChild(b);});
+  fleetChips($('bsFleet'),B.cpu);renderCpuBoard();
+}
+function upd(){$('vptRow').innerHTML=`בחרתם את הנקודה <span class="coord">${P(B.x,B.y)}</span>`;$('qRow').classList.remove('hidden');$('bsMsg').textContent='';renderCpuBoard();}
+function fire(q){
+  if(B.turn!=='me'||!B.sel)return;
+  const k=key(B.x,B.y);
+  if(B.myShots.has(k)){$('bsMsg').className='msg info';$('bsMsg').textContent='כבר יריתם לנקודה הזאת. בחרו אחרת.';return;}
+  const ans=quad(B.x,B.y);
+  B.turn='wait';
+  document.querySelectorAll('#bsQ button').forEach(b=>b.disabled=true);
+  if(q!==ans){B.stats.qBad++;$('bsMsg').className='msg bad';
+    $('bsMsg').innerHTML=`אוי! הנקודה ${P(B.x,B.y)} `+(ans?`ברביע ה${QN[ans]}`:'נמצאת על ציר')+'.<br>התור עובר למחשב.';
+    setTimeout(cpuTurn,2200);return;}
+  B.stats.qOk++;B.stats.shots++;
+  const r=hitTest(B.cpu,B.x,B.y);const near=!r&&B.cpu.some(s=>s.hits.size<s.l&&s.pts.some(([a,b])=>Math.abs(a-B.x)<=1&&Math.abs(b-B.y)<=1));B.myShots.set(k,r?'hit':(near?'near':'miss'));B.sel=false;
+  if(r)B.stats.hits++;
+  $('bsMsg').className='msg '+(r?'ok':'info');
+  $('bsMsg').innerHTML=r?(r.sunk?`💥 טבעה! הטבעתם ${r.s.n}!`:'💥 פגיעה!'):(near?'🔥 החטאה, אבל חם! יש ספינה ממש ליד הנקודה הזאת':'🌊 החטאה');
+  renderCpuBoard();fleetChips($('bsFleet'),B.cpu);score();
+  if(allSunk(B.cpu))return setTimeout(()=>endGame(true),1500);
+  setTimeout(cpuTurn,1600);
+}
+function cpuPick(){
+  while(B.cpuQueue.length){const [x,y]=B.cpuQueue.shift();if(Math.abs(x)<=R&&Math.abs(y)<=R&&!B.cpuShots.has(key(x,y)))return [x,y];}
+  const free=[];for(let x=-R;x<=R;x++)for(let y=-R;y<=R;y++)if(!B.cpuShots.has(key(x,y))&&(x+y)%2===0)free.push([x,y]);
+  const all=free.length?free:(()=>{const a=[];for(let x=-R;x<=R;x++)for(let y=-R;y<=R;y++)if(!B.cpuShots.has(key(x,y)))a.push([x,y]);return a;})();
+  return all[Math.floor(Math.random()*all.length)];
+}
+let C=null;
+function renderMyBoard(){const m=drawGrid($('bsSvg'),R);drawShips(m,B.me,true);drawShots(m,B.cpuShots);return m;}
+function cpuTurn(){
+  B.turn='cpu';const [x,y]=cpuPick();C={x,y,tries:0,sel:null};
+  $('bsTurn').className='turn cpu';$('bsTurn').textContent='התור של המחשב';
+  $('bsBoardLabel').textContent='הלוח שלי';
+  $('bsPanel').innerHTML=`<div class="prompt">המחשב יורה על <span class="coord">${P(x,y)}</span><br>סמנו את הנקודה בלוח שלכם</div>
+    <div class="msg" id="bsMsg"></div><div class="row"><button class="btn" id="mkBtn" disabled onclick="markCheck()">בדיקה ✓</button></div>`;
+  fleetChips($('bsFleet'),B.me);
+  C.m=renderMyBoard();
+  $('bsSvg').onclick=ev=>{if(B.turn!=='cpu')return;const p=C.m.pick(ev);if(!p)return;C.sel=p;
+    C.m.top.innerHTML='';const c=document.createElementNS(NS,'circle');c.setAttribute('cx',C.m.X(p.x));c.setAttribute('cy',C.m.Y(p.y));c.setAttribute('r',12);c.setAttribute('fill','rgba(31,111,235,.25)');c.setAttribute('stroke','#1f6feb');c.setAttribute('stroke-width',3);C.m.top.appendChild(c);
+    $('mkBtn').disabled=false;};
+}
+function markCheck(){
+  const p=C.sel;if(!p)return;
+  if(p.x===C.x&&p.y===C.y){C.tries===0?B.stats.markOk++:0;resolveCpu(true);}
+  else{C.tries++;if(C.tries===1)B.stats.markBad++;
+    let hint=p.x===C.x?'ה־x נכון, בדקו את ה־y.':p.y===C.y?'ה־y נכון, בדקו את ה־x.':(p.x===C.y&&p.y===C.x)?'התבלבלתם בסדר: קודם x ואחר כך y.':'לא נכון, נסו שוב.';
+    $('bsMsg').className='msg bad';$('bsMsg').textContent=hint;C.sel=null;C.m.top.innerHTML='';$('mkBtn').disabled=true;
+    $('bsSvg').classList.remove('shake');void $('bsSvg').offsetWidth;$('bsSvg').classList.add('shake');
+    if(C.tries>=2){$('bsMsg').textContent+=' הנה הנקודה, בכתום.';setTimeout(()=>resolveCpu(false),1800);}
+  }
+}
+function resolveCpu(ok){
+  B.turn='wait';$('bsSvg').onclick=null;
+  const r=hitTest(B.me,C.x,C.y);B.cpuShots.set(key(C.x,C.y),r?'hit':'miss');
+  if(r){const [x,y]=[C.x,C.y];B.cpuQueue.push([x+1,y],[x-1,y],[x,y+1],[x,y-1]);if(r.sunk)B.cpuQueue=[];}
+  const m=renderMyBoard();
+  const c=document.createElementNS(NS,'circle');c.setAttribute('cx',m.X(C.x));c.setAttribute('cy',m.Y(C.y));c.setAttribute('r',15);c.setAttribute('fill','none');c.setAttribute('stroke','#e8a317');c.setAttribute('stroke-width',4);m.top.appendChild(c);
+  $('bsMsg').className='msg '+(r?'bad':'ok');
+  $('bsMsg').innerHTML=(ok?'סימנתם נכון! ':'')+(r?(r.sunk?`💥 המחשב הטביע את ה${r.s.n} שלכם!`:'💥 המחשב פגע בכם!'):'🌊 המחשב החטיא!');
+  $('mkBtn').outerHTML='<button class="btn ok" onclick="myTurn()">לתור שלי ←</button>';
+  fleetChips($('bsFleet'),B.me);score();
+  if(allSunk(B.me))setTimeout(()=>endGame(false),1500);
+}
+function endGame(win){
+  go('bsEnd');const s=B.stats;
+  $('bsEndTitle').textContent=win?'🏆 ניצחתם! הטבעתם את כל הצי':'😅 המחשב ניצח הפעם';
+  $('bsEndStat').innerHTML=`יריות: ${s.shots} · פגיעות: ${s.hits}<br>רביע נכון: ${s.qOk} · רביע לא נכון: ${s.qBad}<br>סימון נקודות של המחשב: ${s.markOk} נכון בניסיון הראשון`+(s.markBad?` · ${s.markBad} עם טעות`:'');
+}
+</script>
+</body>
+</html>
