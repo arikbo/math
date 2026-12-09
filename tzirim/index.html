@@ -269,8 +269,14 @@ section{animation:screenIn .35s ease-out}
     <div class="tx"><b>ציור נסתר</b><span>מסמנים נקודות לפי הסדר ומגלים מה מסתתר.</span></div>
     <div class="play">שחקו</div>
   </button>
+  <div id="install" class="install" hidden><button type="button" class="btn sec">📲 להתקין כאפליקציה</button>
+    <p class="help" hidden>באייפון: בספארי לוחצים על כפתור השיתוף (ריבוע עם חץ למעלה), ואז על <b>"הוספה למסך הבית"</b>.</p></div>
   <div class="foot">נבנה על ידי: אריק - <span class="ltr">@mathfun.with.arik</span></div>
 </section>
+<style>
+.install{text-align:center;margin:14px 0 4px}
+.install .help{color:#cfe3f3;font-size:14px;line-height:1.5;margin:12px 8px 0}
+</style>
 
 <style>
 .bar2{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:12px 0 10px}
@@ -554,6 +560,7 @@ svg.board{touch-action:none}
 <div class="banner" id="banner"></div>
 <canvas id="fx"></canvas>
 <script src="peerjs.min.js"></script>
+<script src="pwa.js"></script>
 
 <script>
 {
