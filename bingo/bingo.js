@@ -40,8 +40,8 @@
   const POOLS = {
     f: (() => {
       const v = [];
-      for (let i = -6; i <= 6; i++) v.push(F(i));
-      [[1, 2], [1, 3], [2, 3], [1, 4], [3, 4], [3, 2]].forEach(([n, d]) => v.push(F(n, d), F(-n, d)));
+      for (let i = -9; i <= 9; i++) v.push(F(i));
+      [[1, 2], [1, 3], [2, 3]].forEach(([n, d]) => v.push(F(n, d), F(-n, d)));
       return v;
     })(),
     i: (() => { const v = []; for (let i = -12; i <= 12; i++) v.push(F(i)); return v; })()
