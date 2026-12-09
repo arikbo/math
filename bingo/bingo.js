@@ -36,22 +36,24 @@
   const key = v => v.n + '/' + v.d;
   const fromKey = k => { const [n, d] = k.split('/').map(Number); return F(n, d); };
 
-  // ---------- מאגרי שיפועים (25 בכל מאגר) ----------
+  // ---------- מאגרי שיפועים ----------
+  // f = עם שברים, i = שלמים בלבד; 4 = כרטיס 4×4 (25 שיפועים), 5 = כרטיס 5×5 (35 שיפועים)
+  const ints = (a, b) => { const v = []; for (let i = a; i <= b; i++) v.push(F(i)); return v; };
+  const FR = [[1, 2], [1, 3], [2, 3]].reduce((v, [n, d]) => v.concat(F(n, d), F(-n, d)), []);
   const POOLS = {
-    f: (() => {
-      const v = [];
-      for (let i = -9; i <= 9; i++) v.push(F(i));
-      [[1, 2], [1, 3], [2, 3]].forEach(([n, d]) => v.push(F(n, d), F(-n, d)));
-      return v;
-    })(),
-    i: (() => { const v = []; for (let i = -12; i <= 12; i++) v.push(F(i)); return v; })()
+    f4: ints(-9, 9).concat(FR),      // 19 + 6 = 25
+    f5: ints(-14, 14).concat(FR),    // 29 + 6 = 35
+    i4: ints(-12, 12),               // 25
+    i5: ints(-17, 17)                // 35
   };
   const sortVals = arr => arr.slice().sort((a, b) => a.n / a.d - b.n / b.d);
 
-  // קוד סבב: 4 ספרות. 1000–4999 = עם שברים, 5000–9999 = שלמים בלבד
+  // קוד סבב (4 ספרות) מקודד גם את המאגר וגם את גודל הכרטיס
+  const RANGES = { f4: [1000, 2999], f5: [3000, 4999], i4: [5000, 7499], i5: [7500, 9999] };
   const validCode = c => /^[1-9]\d{3}$/.test(String(c).trim());
-  const poolOf = code => (Number(String(code)[0]) <= 4 ? 'f' : 'i');
-  const newCode = pool => (pool === 'f' ? ri(Math.random, 1000, 4999) : ri(Math.random, 5000, 9999));
+  const poolOf = code => { const c = Number(code); return Object.keys(RANGES).find(k => c >= RANGES[k][0] && c <= RANGES[k][1]); };
+  const sizeOf = code => Number(poolOf(code)[1]);
+  const newCode = (pool, size) => { const r = RANGES[pool + size]; return ri(Math.random, r[0], r[1]); };
   const order = code => shuffle(POOLS[poolOf(code)], rngFrom(Number(code) * 7919 + 13));
 
   // ---------- תצוגה מתמטית ----------
@@ -196,25 +198,26 @@
     return s + '</svg>';
   }
 
-  function typeSeq(code, allowed) {
+  function typeSeq(code, allowed, n) {
     const r = rngFrom(Number(code) * 31 + 7);
     let seq = [];
-    while (seq.length < 25) {
+    while (seq.length < n) {
       const block = shuffle(allowed, r);
       if (seq.length && block.length > 1 && block[0] === seq[seq.length - 1]) block.push(block.shift());
       seq = seq.concat(block);
     }
-    return seq.slice(0, 25);
+    return seq.slice(0, n);
   }
 
-  // כל הסבב: 25 שאלות, כל שיפוע במאגר פעם אחת
+  // כל הסבב: שאלה אחת לכל שיפוע במאגר (25 או 35)
   function makeRound(code, allowed) {
     const ok = allowed && allowed.length ? allowed : TYPES.map(t => t.id);
-    const vals = order(code), types = typeSeq(code, ok);
-    // שיפוע שבר לא מופיע בגרף (קשה לזהות בעין שליש או חצי): מחליפים סוג עם שאלה של שיפוע שלם
+    const vals = order(code), types = typeSeq(code, ok, vals.length);
+    // בגרף רק שיפוע שלם וקטן (שבר או ישר תלול מאוד קשה לקרוא בעין): מחליפים סוג עם שאלה מתאימה
+    const graphable = w => w.d === 1 && Math.abs(w.n) <= 6;
     vals.forEach((m, i) => {
-      if (m.d === 1 || types[i] !== 'graph') return;
-      const j = vals.findIndex((w, k) => w.d === 1 && types[k] !== 'graph');
+      if (graphable(m) || types[i] !== 'graph') return;
+      const j = vals.findIndex((w, k) => graphable(w) && types[k] !== 'graph');
       if (j >= 0) [types[i], types[j]] = [types[j], types[i]];
       else types[i] = ok.find(t => t !== 'graph') || 'points';
     });
@@ -222,17 +225,22 @@
   }
 
   // ---------- כרטיס ----------
-  const LINES = (() => {
-    const L = [];
-    for (let i = 0; i < 4; i++) {
-      L.push([0, 1, 2, 3].map(j => 4 * i + j));
-      L.push([0, 1, 2, 3].map(j => 4 * j + i));
-    }
-    L.push([0, 5, 10, 15], [3, 6, 9, 12]);
-    return L;
-  })();
-  const winCells = marks => LINES.filter(l => l.every(i => marks.includes(i)));
-  const randomCard = pool => shuffle(POOLS[pool], Math.random).slice(0, 16).map(key);
+  const FREE = 'FREE';
+  const LINES = {};
+  [4, 5].forEach(n => {
+    const L = [], idx = [...Array(n).keys()];
+    idx.forEach(i => { L.push(idx.map(j => n * i + j)); L.push(idx.map(j => n * j + i)); });
+    L.push(idx.map(i => n * i + i), idx.map(i => n * i + (n - 1 - i)));
+    LINES[n] = L;
+  });
+  const winCells = (marks, n) => LINES[n || 4].filter(l => l.every(i => marks.includes(i)));
+  // כרטיס: 16 שיפועים (4×4) או 24 שיפועים ומשבצת חופשית באמצע (5×5)
+  function randomCard(pool) {
+    const n = Number(pool[1]), vals = shuffle(POOLS[pool], Math.random).slice(0, n * n - (n === 5 ? 1 : 0)).map(key);
+    if (n === 5) vals.splice(12, 0, FREE);
+    return vals;
+  }
+  const cellHTML = k => (k === FREE ? '<span class="free">חופשי<br>★</span>' : M(val(fromKey(k))));
 
   // ---------- שמירה ----------
   const store = {
@@ -247,6 +255,6 @@
     return q.createSvgTag({ cellSize: 6, margin: 2, scalable: true });
   }
 
-  window.Bingo = { MINUS, F, key, fromKey, POOLS, sortVals, validCode, poolOf, newCode, order, val, num, M, stack,
+  window.Bingo = { MINUS, F, key, fromKey, POOLS, sortVals, validCode, poolOf, sizeOf, newCode, order, FREE, cellHTML, val, num, M, stack,
     TYPES, makeRound, LINES, winCells, randomCard, store, qrSVG };
 })();

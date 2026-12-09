@@ -77,6 +77,12 @@ svg.graph .ptl{font:800 20px Arial,sans-serif;fill:var(--hot)}
 /* ---------- כרטיס תלמיד ---------- */
 .ticket{max-width:520px;margin:auto}
 .grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;direction:ltr}
+.grid.g5{grid-template-columns:repeat(5,1fr);gap:6px}
+.grid.g5 button{font-size:clamp(1.15rem,5.4vw,1.9rem);border-radius:11px}
+.free{font-size:.55em;line-height:1.15;font-weight:800}
+.grid button.freec[aria-pressed]{background:#fff4c2;border-color:#e8c94a;color:#8a6a00;cursor:default}
+.grid button.freec[aria-pressed]::after{content:none}
+.grid button.freec.win[aria-pressed]{background:var(--sun)}
 .grid button{aspect-ratio:1;padding:0;border-radius:14px;background:#f2f0ea;border:2px solid var(--line);font-size:clamp(1.5rem,7vw,2.3rem);font-weight:800;color:var(--ink);position:relative;display:grid;place-items:center}
 .grid button[aria-pressed="true"]{background:var(--brand);border-color:var(--brand);color:#fff}
 .grid button[aria-pressed="true"]::after{content:"✓";position:absolute;top:4px;right:7px;font-size:13px}

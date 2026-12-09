@@ -12,6 +12,8 @@
   .pc .name{margin:2mm 0 3mm;font-size:11pt}
   .pc table{width:100%;border-collapse:collapse;direction:ltr}
   .pc td{border:1.5px solid #000;height:20mm;text-align:center;font-size:20pt;font-weight:800;width:25%}
+  .pc.s5 td{height:15.5mm;font-size:15pt;width:20%}
+  .pc td.fr5{font-size:10pt;font-weight:800}
   .pc .note{font-size:8.5pt;margin-top:2mm}
   .pc .wm{font-size:7pt;color:#666;text-align:center;margin-top:1.5mm}
   .pc .wm span{direction:ltr;unicode-bidi:isolate}
@@ -30,9 +32,11 @@
 <main>
   <section class="panel noprint">
     <h1>כרטיסי בינגו מודפסים</h1>
-    <p class="muted">למי שאין מחשב או שהמחשב לא טעון. כרטיס מודפס מתאים לכל סבב עם אותו סוג שיפועים. 4 כרטיסים בעמוד, שחור־לבן.</p>
+    <p class="muted">למי שאין מחשב או שהמחשב לא טעון. כרטיס מודפס מתאים לכל סבב עם אותו גודל כרטיס ואותו סוג שיפועים. 4 כרטיסים בעמוד, שחור־לבן.</p>
     <div class="row">
       <label>כמה כרטיסים? <input id="n" type="number" min="4" max="60" step="4" value="8" style="width:5em;padding:8px;border-radius:10px;border:1px solid var(--line)"></label>
+      <label><input type="radio" name="size" value="4" checked> 4×4</label>
+      <label><input type="radio" name="size" value="5"> 5×5</label>
       <label><input type="radio" name="pool" value="f" checked> עם שברים</label>
       <label><input type="radio" name="pool" value="i"> רק שלמים</label>
       <button id="gen">כרטיסים אחרים</button>
@@ -48,18 +52,19 @@
   const B = window.Bingo;
   function gen() {
     const n = Math.max(1, Math.min(60, Number(document.getElementById('n').value) || 8));
-    const pool = document.querySelector('input[name=pool]:checked').value;
+    const size = Number(document.querySelector('input[name=size]:checked').value);
+    const pool = document.querySelector('input[name=pool]:checked').value + size;
     let html = '';
     for (let s = 0; s < n; s += 4) {
       html += '<div class="sheet">';
       for (let c = s; c < Math.min(n, s + 4); c++) {
-        const vals = B.randomCard(pool).map(B.fromKey);
+        const vals = B.randomCard(pool);
         let rows = '';
-        for (let r = 0; r < 4; r++) rows += '<tr>' + vals.slice(r * 4, r * 4 + 4).map(v => '<td>' + B.M(B.val(v)) + '</td>').join('') + '</tr>';
-        html += '<div class="pc"><h3><span>בינגו שיפועים</span><span>▦</span></h3>' +
+        for (let r = 0; r < size; r++) rows += '<tr>' + vals.slice(r * size, r * size + size).map(k => k === B.FREE ? '<td class="fr5">חופשי ★</td>' : '<td>' + B.M(B.val(B.fromKey(k))) + '</td>').join('') + '</tr>';
+        html += '<div class="pc s' + size + '"><h3><span>בינגו שיפועים</span><span>▦</span></h3>' +
           '<div class="name">שם: ______________________ &nbsp; כיתה: ______</div>' +
           '<table>' + rows + '</table>' +
-          '<div class="note">מחשבים את השיפוע, ואם הוא בכרטיס מקיפים אותו. ארבעה בשורה, בטור או באלכסון = בינגו!</div>' +
+          '<div class="note">מחשבים את השיפוע, ואם הוא בכרטיס מקיפים אותו. ' + (size === 5 ? 'חמישה' : 'ארבעה') + ' בשורה, בטור או באלכסון = בינגו!</div>' +
           '<div class="wm">נבנה על ידי: אריק - <span>@mathfun.with.arik</span></div></div>';
       }
       html += '</div>';
@@ -68,7 +73,7 @@
   }
   document.getElementById('gen').onclick = gen;
   document.getElementById('n').onchange = gen;
-  document.querySelectorAll('input[name=pool]').forEach(x => x.onchange = gen);
+  document.querySelectorAll('input[name=pool],input[name=size]').forEach(x => x.onchange = gen);
   gen();
 })();
 </script>

@@ -24,7 +24,7 @@
         <li>מקלידים את קוד הסבב:</li>
       </ol>
       <div class="code" id="joinCode"></div>
-      <p class="muted">כל תלמיד מקבל כרטיס אישי עם 16 שיפועים.</p>
+      <p class="muted" id="joinNote"></p>
       <button class="primary" id="closeJoin">מתחילים ▸</button>
     </div>
   </div>
@@ -54,10 +54,13 @@
     const prev = game && B.validCode(game.code);
     app.innerHTML =
       '<section class="panel"><h1>סבב חדש</h1>' +
-      '<p class="muted">25 שאלות, כל שיפוע במאגר מופיע פעם אחת. התלמידים מחשבים ומסמנים בכרטיס.</p>' +
-      '<h2>אילו שיפועים?</h2><div class="opts">' +
-      '<label><input type="radio" name="pool" value="f" checked> שלמים מ־' + B.M(B.num(-9)) + ' עד ' + B.M('9') + ' וגם 6 שברים (' + B.M(B.val(B.F(1, 2)) + ', ' + B.val(B.F(1, 3)) + ', ' + B.val(B.F(2, 3))) + ', חיוביים ושליליים)</label>' +
-      '<label><input type="radio" name="pool" value="i"> רק שלמים, מ־' + B.M(B.num(-12)) + ' עד ' + B.M('12') + '</label></div>' +
+      '<p class="muted">כל שיפוע במאגר מופיע פעם אחת. התלמידים מחשבים ומסמנים בכרטיס.</p>' +
+      '<h2>גודל הכרטיס</h2><div class="opts">' +
+      '<label><input type="radio" name="size" value="4" checked> 4×4: סבב קצר, 25 שאלות</label>' +
+      '<label><input type="radio" name="size" value="5"> 5×5 עם משבצת חופשית באמצע: סבב ארוך, עד 35 שאלות (יותר שיפועים במאגר)</label></div>' +
+      '<h2 style="margin-top:14px">אילו שיפועים?</h2><div class="opts">' +
+      '<label><input type="radio" name="pool" value="f" checked> שלמים מ־' + B.M(B.num(-9)) + ' עד ' + B.M('9') + ' וגם 6 שברים (' + B.M(B.val(B.F(1, 2)) + ', ' + B.val(B.F(1, 3)) + ', ' + B.val(B.F(2, 3))) + ', חיוביים ושליליים)<span class="muted" data-big> · בכרטיס 5×5 השלמים עד ' + B.M('14') + '</span></label>' +
+      '<label><input type="radio" name="pool" value="i"> רק שלמים, מ־' + B.M(B.num(-12)) + ' עד ' + B.M('12') + '<span class="muted" data-big> · בכרטיס 5×5 עד ' + B.M('17') + '</span></label></div>' +
       '<h2 style="margin-top:14px">אילו סוגי שאלות?</h2><div class="opts" id="types">' +
       B.TYPES.map(t => '<label><input type="checkbox" value="' + t.id + '" checked> ' + t.label.replace('y = mx + b', B.M('<i>y</i> = <i>mx</i> + <i>b</i>')).replace('y לא', B.M('<i>y</i>') + ' לא') + '</label>').join('') +
       '</div><div class="row" style="margin-top:18px"><button class="primary" id="start">התחלת סבב ▸</button>' +
@@ -69,9 +72,10 @@
       '<p class="muted" style="margin-bottom:0">טיפ: שלט מצגות עובד. חץ קדימה / רווח: חשיפת התשובה ואז השאלה הבאה. חץ אחורה: השאלה הקודמת.</p></section>';
     document.getElementById('start').onclick = () => {
       const pool = app.querySelector('input[name=pool]:checked').value;
+      const size = Number(app.querySelector('input[name=size]:checked').value);
       const types = [...app.querySelectorAll('#types input:checked')].map(x => x.value);
       if (!types.length) { alert('צריך לבחור לפחות סוג שאלה אחד'); return; }
-      game = { code: B.newCode(pool), types, i: 0, shown: false };
+      game = { code: B.newCode(pool, size), types, i: 0, shown: false };
       save(); play(true);
     };
     const r = document.getElementById('resume');
@@ -84,6 +88,9 @@
     document.getElementById('qr').innerHTML = B.qrSVG(cardURL(game.code));
     document.getElementById('joinUrl').textContent = shortCardURL();
     document.getElementById('joinCode').textContent = game.code;
+    document.getElementById('joinNote').textContent = B.sizeOf(game.code) === 5
+      ? 'כל תלמיד מקבל כרטיס אישי 5×5: 24 שיפועים ומשבצת חופשית באמצע.'
+      : 'כל תלמיד מקבל כרטיס אישי 4×4 עם 16 שיפועים.';
     render();
     if (showJoin) openJoin();
   }
@@ -91,7 +98,8 @@
   function render() {
     const q = round[game.i];
     topinfo.innerHTML = '<span class="chip">קוד סבב: ' + game.code + '</span>' +
-      '<span class="chip">שאלה ' + (game.i + 1) + ' מתוך 25</span>' +
+      '<span class="chip">שאלה ' + (game.i + 1) + ' מתוך ' + round.length + '</span>' +
+      '<span class="chip">כרטיס ' + B.sizeOf(game.code) + '×' + B.sizeOf(game.code) + '</span>' +
       '<button id="joinBtn">הצטרפות ⧉</button><button id="newBtn">סבב חדש</button>';
     app.innerHTML =
       '<section class="stage"><p class="prompt">' + q.prompt + '</p>' +
@@ -99,7 +107,7 @@
       '<div class="answer' + (game.shown ? ' on' : '') + '"><span class="slope">השיפוע: ' + B.M(B.val(q.m)) + '</span>' + q.explain + '</div>' +
       '<div class="controls"><button id="prev"' + (game.i === 0 ? ' disabled' : '') + '>▸ הקודמת</button>' +
       '<button id="reveal">' + (game.shown ? 'הסתרת התשובה' : 'חשיפת התשובה') + '</button>' +
-      '<button class="primary" id="next">' + (game.i === 24 ? 'סיום הסבב' : 'השאלה הבאה ◂') + '</button></div>' +
+      '<button class="primary" id="next">' + (game.i === round.length - 1 ? 'סיום הסבב' : 'השאלה הבאה ◂') + '</button></div>' +
       '<div class="progress">' + round.map((_, i) => '<i class="' + (i < game.i ? 'done' : i === game.i ? 'cur' : '') + '"></i>').join('') + '</div>' +
       '</section>';
     document.getElementById('prev').onclick = prev;
@@ -110,7 +118,7 @@
   }
 
   function next() {
-    if (game.i < 24) { game.i++; game.shown = false; save(); render(); }
+    if (game.i < round.length - 1) { game.i++; game.shown = false; save(); render(); }
     else if (confirm('זו הייתה השאלה האחרונה. להתחיל סבב חדש?')) { game = null; save(); setup(); }
   }
   function prev() { if (game.i > 0) { game.i--; game.shown = false; save(); render(); } }

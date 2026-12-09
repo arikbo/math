@@ -44,13 +44,13 @@
     const values = B.sortVals(order);
     let sel = [];
 
-    document.getElementById('topinfo').innerHTML = '<span class="chip">סבב ' + st.code + '</span><button id="chg">החלפת קוד</button>';
+    document.getElementById('topinfo').innerHTML = '<span class="chip">סבב ' + st.code + ' · ' + B.sizeOf(st.code) + '×' + B.sizeOf(st.code) + '</span><button id="chg">החלפת קוד</button>';
     document.getElementById('chg').onclick = () => { st = {}; B.store.set(SKEY, st); askCode(); };
 
     app.innerHTML =
       '<section class="panel"><div class="step">השאלה שבמקרן עכשיו:' +
       '<button id="minus" aria-label="פחות">−</button><output id="cur"></output><button id="plus" aria-label="יותר">+</button></div></section>' +
-      '<section class="panel"><h2>מה התלמיד סימן?</h2><p class="muted" style="margin-top:-6px">מספיק לגעת בארבעת המספרים של הבינגו.</p>' +
+      '<section class="panel"><h2>מה התלמיד סימן?</h2><p class="muted" style="margin-top:-6px">מספיק לגעת במספרים של שורת הבינגו' + (B.sizeOf(st.code) === 5 ? ' (בלי המשבצת החופשית)' : '') + '.</p>' +
       '<div class="vals" id="vals"></div>' +
       '<div class="row" style="margin-top:12px"><button id="clear">ניקוי לתלמיד הבא</button></div></section>' +
       '<section class="panel" id="out" hidden></section>' +
@@ -84,7 +84,7 @@
       sel = sel.includes(k) ? sel.filter(x => x !== k) : sel.concat(k);
       update();
     };
-    const setCur = n => { st.cur = Math.max(1, Math.min(25, n)); B.store.set(SKEY, st); update(); };
+    const setCur = n => { st.cur = Math.max(1, Math.min(order.length, n)); B.store.set(SKEY, st); update(); };
     document.getElementById('minus').onclick = () => setCur(st.cur - 1);
     document.getElementById('plus').onclick = () => setCur(st.cur + 1);
     document.getElementById('clear').onclick = () => { sel = []; update(); };
