@@ -567,22 +567,21 @@ try{S.on=localStorage.getItem('tzirim-sound')!=='0';}catch(e){}
 function ac(){if(!S.ctx){try{S.ctx=new (window.AudioContext||window.webkitAudioContext)();}catch(e){return null;}}if(S.ctx.state==='suspended')S.ctx.resume();return S.ctx;}
 function noise(dur,f0,f1,vol,type='lowpass',delay=0){const c=ac();if(!c)return;const t=c.currentTime+delay;const n=c.createBufferSource();const b=c.createBuffer(1,Math.floor(c.sampleRate*dur),c.sampleRate);const d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;n.buffer=b;const f=c.createBiquadFilter();f.type=type;f.frequency.setValueAtTime(f0,t);f.frequency.exponentialRampToValueAtTime(f1,t+dur);const g=c.createGain();g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+dur);n.connect(f).connect(g).connect(c.destination);n.start(t);}
 function tone(fr,dur,vol=.15,type='square',delay=0,fr2){const c=ac();if(!c)return;const t=c.currentTime+delay;const o=c.createOscillator();o.type=type;o.frequency.setValueAtTime(fr,t);if(fr2)o.frequency.exponentialRampToValueAtTime(fr2,t+dur);const g=c.createGain();g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+dur);o.connect(g).connect(c.destination);o.start(t);o.stop(t+dur);}
-function sfx(n){if(!S.on)return;try{
-  if(n==='tap')tone(660,.06,.08,'triangle');
-  if(n==='select')tone(880,.08,.08,'triangle');
-  if(n==='launch')noise(.45,3000,300,.25,'bandpass');
-  if(n==='boom'){noise(.9,900,60,.9);tone(90,.5,.35,'sine',0,40);}
-  if(n==='splash')noise(.6,2500,400,.35,'highpass');
-  if(n==='good'){tone(660,.1,.12,'triangle');tone(990,.15,.12,'triangle',.09);}
-  if(n==='bad'){tone(220,.18,.12,'sawtooth');tone(160,.25,.12,'sawtooth',.15);}
-  if(n==='sunk'){noise(1.4,700,40,.9);[523,392,330,262].forEach((f,i)=>tone(f,.22,.12,'square',.35+i*.18));}
-  if(n==='win')[523,659,784,1047,784,1047].forEach((f,i)=>tone(f,.18,.13,'square',i*.13));
-  if(n==='lose')[392,330,262,196].forEach((f,i)=>tone(f,.3,.12,'triangle',i*.22));
-  if(n==='radar')tone(1200,.12,.05,'sine',0,1500);
-}catch(e){}}
+const SFILES=['tap','select','launch','boom','splash','good','bad','sunk','win','lose','ping','alarm'];
+const POOL={};
+function pool(n){if(!POOL[n]){POOL[n]=[0,1,2].map(()=>{const a=new Audio('snd/'+n+'.mp3');a.preload='auto';return a;});POOL[n].i=0;}return POOL[n];}
+const AMB=new Audio('snd/ambient.mp3');AMB.loop=true;AMB.preload='auto';AMB.volume=.5;let ambOn=false;
+function unlockAudio(){
+  try{if(navigator.audioSession)navigator.audioSession.type='playback';}catch(e){}
+  SFILES.forEach(n=>pool(n).forEach(a=>{a.muted=true;const p=a.play();if(p&&p.then)p.then(()=>{a.pause();a.currentTime=0;a.muted=false;}).catch(()=>{a.muted=false;});else a.muted=false;}));
+}
+function ambient(on){ambOn=on;try{if(on&&S.on){const p=AMB.play();p&&p.catch&&p.catch(()=>{});}else AMB.pause();}catch(e){}}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')AMB.pause();else if(ambOn&&S.on)ambient(true);});
+function sfx(n){if(!S.on)return;n=({radar:'ping'})[n]||n;if(!SFILES.includes(n))return;
+  const p=pool(n),a=p[p.i++%p.length];try{a.muted=false;a.currentTime=0;const r=a.play();r&&r.catch&&r.catch(()=>{});}catch(e){}}
 window.tapSnd=()=>sfx('tap');
 function paintSnd(){['snd1','snd2','snd3'].forEach(i=>{const b=$(i);if(b)b.textContent=S.on?'🔊':'🔇';});}
-window.toggleSound=()=>{S.on=!S.on;try{localStorage.setItem('tzirim-sound',S.on?'1':'0');}catch(e){}paintSnd();sfx('tap');};
+window.toggleSound=()=>{S.on=!S.on;try{localStorage.setItem('tzirim-sound',S.on?'1':'0');}catch(e){}paintSnd();if(S.on){unlockAudio();ambient(true);sfx('tap');}else AMB.pause();};
 paintSnd();
 
 // ================= banner & confetti =================
@@ -795,7 +794,7 @@ function bsSetup(){
 }
 window.bsShuffle=()=>{sfx('radar');bsSetup();};
 window.bsBegin=()=>{
-  ac();sfx('tap');if(MODE==='net')return netReady();
+  sfx('tap');if(MODE==='net')return netReady();
   B={me:myFleet,cpu:randFleet(),myShots:new Map(),cpuShots:new Map(),x:0,y:0,sel:false,turn:'me',stats:{shots:0,hits:0,qOk:0,qBad:0,markOk:0,markBad:0},q:[]};
   go('bs');banner('התור שלכם!','me',800);myTurn();
 };
@@ -857,7 +856,7 @@ function cpuPick(){
 }
 async function cpuTurn(){
   B.turn='cpu-wait';const [x,y]=cpuPick();C={x,y,tries:0,sel:null};
-  banner('תור המחשב','cpu',900);sfx('radar');
+  banner('תור המחשב','cpu',900);sfx('alarm');
   $('bsTurn').className='turn cpu';$('bsTurn').textContent='תור המחשב · הלוח שלכם';
   fleetChips($('bsFleet'),B.me);C.m=renderMine();
   $('bsPanel').innerHTML=`<div class="prompt">המחשב מכוון אל <span class="coord" style="display:inline-block;animation:pop .35s both">${P(x,y)}</span><br>סמנו את הנקודה בלוח שלכם</div>
@@ -1001,7 +1000,7 @@ async function onResult(d){
 }
 function netTheirTurn(first){
   B.turn='their';score();
-  if(!first)banner('תור החבר','cpu',900);else banner('החבר מתחיל','cpu',900);
+  if(!first)banner('תור החבר','cpu',900);else banner('החבר מתחיל','cpu',900);sfx('alarm');
   $('bsTurn').className='turn cpu';$('bsTurn').textContent='תור החבר · הלוח שלכם';
   fleetChips($('bsFleet'),B.me);C={m:renderMine()};$('bsSvg').onclick=null;
   $('bsPanel').innerHTML=`<div class="prompt">החבר בוחר מטרה <span class="dots"><i></i><i></i><i></i></span></div><div class="msg" id="bsMsg"></div>`;
@@ -1026,7 +1025,7 @@ window.playAgain=()=>{
   else go('bsSetup');
 };
 (function(){const g=$('spSnow');if(!g)return;for(let i=0;i<46;i++){const c=el('circle',{cx:Math.random()*420,cy:Math.random()*640-80,r:(Math.random()*1.4+.4).toFixed(2),class:'sp-snow'},g);c.style.animationDuration=(6+Math.random()*8)+'s';c.style.animationDelay=(-Math.random()*10)+'s';c.setAttribute('opacity',(.3+Math.random()*.7).toFixed(2));}})();
-window.startApp=()=>{ac();if(S.on){tone(1250,.5,.12,'sine',0,1150);noise(.9,900,60,.6,'lowpass',.15);[392,523,659,784].forEach((f,i)=>tone(f,.16,.1,'square',.35+i*.1));}
+window.startApp=()=>{unlockAudio();setTimeout(()=>{sfx('ping');ambient(true);},120);
   const sp=$('splash');sp.classList.add('out');setTimeout(()=>sp.remove(),550);};
 window.__T={get B(){return B},get C(){return C},get H(){return H},fire,quad,key,cpuTurn};
 
