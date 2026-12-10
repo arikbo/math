@@ -442,6 +442,14 @@ svg.board{width:100%;height:auto;display:block;touch-action:manipulation;user-se
 .lg-end b{font-size:24px;color:var(--sun)}
 .lg-end a{color:var(--sun)}
 .lg-end.off{background:rgba(255,255,255,.05);border-color:rgba(255,255,255,.2);color:var(--muted)}
+.lg-live{background:rgba(255,194,61,.16)!important;color:var(--sun)!important;border:1px solid rgba(255,194,61,.5);font-weight:900}
+.lg-live[hidden]{display:none}
+#bs .bar2{gap:6px}#bs .bar2 .chip{font-size:12px;padding:6px 9px}#bs .bar2 .back{white-space:nowrap}
+.lg-pop{position:fixed;left:50%;top:38%;z-index:40;pointer-events:none;transform:translate(-50%,0);padding:8px 22px 10px;border-radius:18px;background:rgba(4,20,32,.88);border:1.5px solid rgba(255,194,61,.7);font:900 44px/1.05 "Heebo",sans-serif;color:var(--sun);text-shadow:0 3px 0 rgba(0,0,0,.6),0 0 18px rgba(255,194,61,.6);white-space:nowrap;text-align:center;animation:lgpop 1.3s ease-out forwards}
+.lg-pop.neg{color:var(--hudred);border-color:rgba(255,90,74,.7);text-shadow:0 3px 0 rgba(0,0,0,.6),0 0 18px rgba(255,90,74,.5)}
+.lg-pop small{display:block;font:800 15px "Heebo";color:#f3e2b8}
+.lg-pop.neg small{color:#ffc9c3}
+@keyframes lgpop{0%{opacity:0;transform:translate(-50%,20px) scale(.7)}15%{opacity:1;transform:translate(-50%,0) scale(1.1)}30%{transform:translate(-50%,0) scale(1)}75%{opacity:1}100%{opacity:0;transform:translate(-50%,-50px)}}
 .lg-cta{display:block;width:100%;margin-top:12px;padding:10px;border-radius:14px;border:1.5px dashed var(--sun);background:transparent;color:var(--sun);font:800 15px "Heebo";cursor:pointer}
 </style>
 
@@ -504,7 +512,7 @@ svg.board{width:100%;height:auto;display:block;touch-action:manipulation;user-se
 
 <!-- BATTLESHIP GAME -->
 <section id="bs" class="hidden screen">
-  <div class="bar2"><button class="back" onclick="netLeave();go('home')">→ יציאה</button><span class="chip" id="bsScore"></span><button class="icon" id="snd3" onclick="toggleSound()" aria-label="צליל">🔊</button></div>
+  <div class="bar2"><button class="back" onclick="netLeave();go('home')">→ יציאה</button><span class="chip" id="bsScore"></span><span class="chip lg-live" id="lgLive" hidden></span><button class="icon" id="snd3" onclick="toggleSound()" aria-label="צליל">🔊</button></div>
   <div class="turn" id="bsTurn"></div>
   <div class="bwrap"><div class="boardbox"><svg class="board" id="bsSvg"></svg></div></div>
   <div class="fleet" id="bsFleet"></div>
@@ -867,7 +875,7 @@ window.bsBegin=()=>{
   sfx('tap');if(MODE==='net')return netReady();
   B={me:myFleet,cpu:randFleet(),myShots:new Map(),cpuShots:new Map(),x:0,y:0,sel:false,turn:'me',stats:{shots:0,hits:0,qOk:0,qBad:0,markOk:0,markBad:0},q:[]};
   if(window.Liga)Liga.start();
-  go('bs');banner('התור שלכם!','me',800);myTurn();
+  go('bs');if(window.Liga)Liga.live(0);banner('התור שלכם!','me',800);myTurn();
 };
 function hitTest(fleet,x,y){for(const s of fleet)for(const p of s.pts)if(p[0]===x&&p[1]===y){s.hits.add(key(x,y));return {s,sunk:isSunk(s)};}return null;}
 const allSunk=f=>f.every(isSunk);
@@ -903,16 +911,17 @@ async function fire(q){
   if(B.turn!=='me'||!B.sel)return;
   const x=B.x,y=B.y,ans=quad(x,y);B.turn='wait';
   document.querySelectorAll('#bsQ button').forEach(b=>b.disabled=true);
-  if(q!==ans){B.stats.qBad++;sfx('bad');shake($('bsPanel'));$('bsMsg').className='msg bad';
+  if(q!==ans){B.stats.qBad++;if(window.Liga)Liga.live(-1,'רביע לא נכון');sfx('bad');shake($('bsPanel'));$('bsMsg').className='msg bad';
     $('bsMsg').innerHTML=`הנקודה ${P(x,y)} `+(ans?`ברביע ה${QN[ans]}`:'נמצאת על ציר')+'. התור עובר למחשב.';
     await wait(2300);return cpuTurn();}
-  B.stats.qOk++;B.stats.shots++;
+  B.stats.qOk++;B.stats.shots++;if(window.Liga)Liga.live(1,'רביע נכון');
   B.sel=false;$('qRow').classList.add('hidden');$('vptRow').innerHTML=`יורים על ${P(x,y)}...`;
   const m=renderCpu();
   const r=hitTest(B.cpu,x,y);const near=!r&&B.cpu.some(s=>!isSunk(s)&&s.pts.some(([a,b])=>Math.abs(a-x)<=1&&Math.abs(b-y)<=1));
   await shoot(m,x,y,!!r,'bottom');
   B.myShots.set(key(x,y),r?'hit':(near?'near':'miss'));if(r)B.stats.hits++;
   renderCpu();fleetChips($('bsFleet'),B.cpu);score();
+  if(r&&window.Liga)Liga.live(r.sunk?7:2,r.sunk?'פגיעה והטבעה':'פגיעה');
   if(r&&r.sunk){sfx('sunk');buzz([80,60,200]);banner('הטבעתם '+r.s.n+'!','sunk',1400);$('bsMsg').className='msg ok';$('bsMsg').textContent='טבעה! הספינה נחשפה בלוח.';}
   else if(r){banner('פגיעה!','hit',800);$('bsMsg').className='msg ok';$('bsMsg').textContent='פגיעה! נסו את הנקודות שליד.';}
   else{$('bsMsg').className='msg '+(near?'hot':'info');$('bsMsg').textContent=near?'החטאה, אבל חם! יש ספינה ממש ליד הנקודה.':'החטאה. הפגז נפל למים.';}
@@ -939,7 +948,7 @@ async function cpuTurn(){
 }
 window.markCheck=()=>{
   const p=C.sel;if(!p||B.turn!=='cpu')return;
-  if(p.x===C.x&&p.y===C.y){if(C.tries===0)B.stats.markOk++;sfx('good');resolveCpu(true);}
+  if(p.x===C.x&&p.y===C.y){if(C.tries===0){B.stats.markOk++;if(MODE==='cpu'&&window.Liga)Liga.live(1,'סימון נכון');}sfx('good');resolveCpu(true);}
   else{C.tries++;if(C.tries===1)B.stats.markBad++;sfx('bad');
     const hint=p.x===C.x?'ה־x נכון, בדקו את ה־y.':p.y===C.y?'ה־y נכון, בדקו את ה־x.':(p.x===C.y&&p.y===C.x)?'התבלבלתם בסדר: קודם x ואחר כך y.':'לא נכון, נסו שוב.';
     $('bsMsg').className='msg bad';$('bsMsg').textContent=hint;C.sel=null;C.m.top.innerHTML='';$('mkBtn').disabled=true;shake($('bsSvg'));

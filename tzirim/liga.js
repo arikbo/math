@@ -136,8 +136,28 @@
     try { await send(p); save(PEND, null); } catch (e) { if (!e.net) save(PEND, null); }
   }
 
+  // ---------- נקודות בזמן המשחק ----------
+  let live = 0;
+  function liveShow() {
+    const c = $('lgLive');
+    if (!c) return;
+    c.hidden = !me;
+    c.innerHTML = '🏆 <span class="ltr">' + Math.max(0, live) + '</span>';
+  }
+  function liveAdd(d, label) {
+    if (d === 0) { live = 0; liveShow(); return; }
+    if (!me) return;
+    live += d;
+    liveShow();
+    const p = document.createElement('div');
+    p.className = 'lg-pop' + (d < 0 ? ' neg' : '');
+    p.innerHTML = '<span class="ltr">' + (d > 0 ? '+' : '−') + Math.abs(d) + '</span>' + (label ? '<small>' + esc(label) + '</small>' : '');
+    document.body.appendChild(p);
+    setTimeout(() => p.remove(), 1400);
+  }
+
   window.Liga = {
-    start, finish,
+    start, finish, live: liveAdd,
     open() { if (me) boardView(false); else { joinView('join'); go('liga'); } }
   };
 
