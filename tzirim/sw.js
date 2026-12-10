@@ -1,11 +1,12 @@
 // קרב בצירים – service worker
 // קודם מנסים מהרשת (כדי שעדכונים יגיעו מיד), ואם אין אינטרנט – מהעותק השמור.
-const CACHE = 'tzirim-v1';
+const CACHE = 'tzirim-v2';
 const FILES = [
   './',
   'index.html',
   'peerjs.min.js',
   'pwa.js',
+  'liga.js',
   'manifest.webmanifest',
   'icon-192.png',
   'icon-512.png',

@@ -259,6 +259,7 @@ section{animation:screenIn .35s ease-out}
     <div class="logo"><small>כיתה ז' · כל ארבעת הרביעים</small><h1>קרב בצירים</h1></div>
   </div>
 
+  <button class="ligabar" id="ligaBar" onclick="tapSnd();Liga.open()"></button>
   <button class="gcard a" onclick="tapSnd();go('bsMode')">
     <div class="th"><svg viewBox="0 0 92 92" id="thumbBs"></svg></div>
     <div class="tx"><b>צוללות</b><span>מטביעים את הצי של המחשב. כל ירייה: נקודה + רביע.</span></div>
@@ -402,13 +403,55 @@ svg.board{width:100%;height:auto;display:block;touch-action:manipulation;user-se
 .netchip{display:inline-flex;align-items:center;gap:6px}.netchip i{width:8px;height:8px;border-radius:50%;background:#3ddc84;box-shadow:0 0 8px #3ddc84}
 </style>
 
+<!-- CLASS LEAGUE -->
+<section id="liga" class="hidden page"></section>
+<style>
+.ligabar{display:flex;align-items:center;gap:12px;width:100%;margin:0 0 12px;padding:12px 14px;border-radius:20px;cursor:pointer;text-align:right;font-family:"Heebo",sans-serif;color:#eef7fb;background:linear-gradient(135deg,rgba(74,52,8,.92),rgba(30,20,4,.94));border:1px solid rgba(255,194,61,.55);box-shadow:0 12px 26px -12px rgba(0,0,0,.85),0 0 16px rgba(255,194,61,.15)}
+.ligabar:empty{display:none}
+.ligabar .lg-ic{font-size:30px;line-height:1}
+.ligabar .lg-tx{flex:1;display:flex;flex-direction:column;gap:2px}
+.ligabar .lg-tx b{font-size:17px;font-weight:900}
+.ligabar .lg-tx small{font-size:13px;color:#e8d3a2}
+.ligabar .lg-go{border:1.5px solid var(--sun);color:var(--sun);border-radius:999px;padding:6px 14px;font-weight:900;font-size:14px}
+.ligabar .lg-pts{display:flex;flex-direction:column;align-items:center;line-height:1}
+.ligabar .lg-pts b{font-size:26px;font-weight:900;color:var(--sun)}
+.ligabar .lg-pts small{font-size:11px;color:#e8d3a2}
+.lg-lab{font-weight:800;margin:14px 0 6px;color:#cfe8f0}
+.lg-in{width:240px;max-width:100%;text-align:center;font:800 22px "Heebo";padding:10px 12px;border-radius:16px;border:2px solid rgba(124,255,178,.4);background:#041624;color:#eef7fb;outline:none}
+.lg-in.ltr{direction:ltr;letter-spacing:6px;text-transform:uppercase;font-weight:900;color:var(--hud)}
+.lg-in:focus{border-color:var(--hud)}
+#liga .tip a{color:var(--sun);font-weight:800}
+.lg-me{text-align:center}
+.lg-mename{font:400 30px "Secular One","Heebo";color:#fff}
+.lg-mecls{color:var(--muted);font-weight:700}
+.lg-mepts{margin-top:8px;font-weight:800;font-size:18px}.lg-mepts b{font:400 46px "Secular One","Heebo";color:var(--sun);vertical-align:middle}
+.lg-merank{color:var(--hud);font-weight:800}
+.lg-rec{margin-top:12px;padding:10px;border-radius:14px;border:1.5px dashed var(--sun);color:#f3e2b8;font-size:14px;line-height:1.5}
+.lg-rec b{font-size:20px;letter-spacing:3px;color:var(--sun)}
+.lg-h{margin:0 0 8px;font:400 20px "Secular One","Heebo";color:var(--hud)}
+.lg-list{list-style:none;margin:0;padding:0}
+.lg-list li{display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:12px;margin-bottom:5px;background:rgba(255,255,255,.04);font-weight:800}
+.lg-list li.top{background:rgba(255,194,61,.1)}
+.lg-list li.me{outline:2px solid var(--hud);background:rgba(124,255,178,.12)}
+.lg-list .lg-n{width:30px;text-align:center;font-size:18px}
+.lg-list .lg-nm{flex:1}
+.lg-list .lg-pt{font-size:20px;color:var(--sun);font-weight:900}
+.lg-list .lg-wait{justify-content:center;color:var(--muted)}
+.lg-rules ul{margin:0;padding:0 18px 0 0;line-height:1.8}
+.lg-end{margin:12px 0 0;padding:10px;border-radius:14px;background:rgba(255,194,61,.12);border:1px solid rgba(255,194,61,.45);text-align:center;font-weight:800;line-height:1.7}
+.lg-end b{font-size:24px;color:var(--sun)}
+.lg-end a{color:var(--sun)}
+.lg-end.off{background:rgba(255,255,255,.05);border-color:rgba(255,255,255,.2);color:var(--muted)}
+.lg-cta{display:block;width:100%;margin-top:12px;padding:10px;border-radius:14px;border:1.5px dashed var(--sun);background:transparent;color:var(--sun);font:800 15px "Heebo";cursor:pointer}
+</style>
+
 <!-- BATTLESHIP MODE -->
 <section id="bsMode" class="hidden page">
   <div class="bar2"><button class="back" onclick="go('home')">→ חזרה</button><h2>צוללות</h2><span style="width:70px"></span></div>
   <p class="sub">נגד מי משחקים?</p>
   <button class="gcard a" onclick="tapSnd();MODEset('cpu');go('bsSetup')">
     <div class="th"><svg viewBox="0 0 92 92"><rect x="22" y="26" width="48" height="36" rx="8" fill="#fff"/><rect x="30" y="34" width="32" height="20" rx="4" fill="#0f4a75"/><circle cx="40" cy="44" r="3.5" fill="#5fd3ff"/><circle cx="52" cy="44" r="3.5" fill="#5fd3ff"/><rect x="44" y="14" width="4" height="12" fill="#fff"/><circle cx="46" cy="12" r="4" fill="#ffc23d"/><rect x="34" y="62" width="24" height="8" rx="3" fill="#fff"/></svg></div>
-    <div class="tx"><b>נגד המחשב</b><span>משחק לבד, בקצב שלכם.</span></div>
+    <div class="tx"><b>נגד המחשב</b><span>משחק לבד, בקצב שלכם. צובר נקודות לליגת הכיתה 🏆</span></div>
     <div class="play">שחקו</div>
   </button>
   <button class="gcard b" onclick="tapSnd();roomOpen()">
@@ -475,6 +518,7 @@ svg.board{width:100%;height:auto;display:block;touch-action:manipulation;user-se
     <svg class="endart" viewBox="0 0 150 110" id="bsEndArt"></svg>
     <div class="endtitle" id="bsEndTitle"></div>
     <div class="stat" id="bsEndStat"></div>
+    <div id="ligaEnd"></div>
     <div class="row" style="margin-top:12px"><button class="btn ok" id="againBtn" onclick="playAgain()">משחק חדש</button><button class="btn sec" onclick="go('home')">לתפריט</button></div>
   </div>
   <div class="foot">נבנה על ידי: אריק - <span class="ltr">@mathfun.with.arik</span></div>
@@ -561,6 +605,7 @@ svg.board{touch-action:none}
 <canvas id="fx"></canvas>
 <script src="peerjs.min.js"></script>
 <script src="pwa.js"></script>
+<script src="liga.js"></script>
 
 <script>
 {
@@ -821,6 +866,7 @@ window.bsShuffle=()=>{sfx('radar');bsSetup();};
 window.bsBegin=()=>{
   sfx('tap');if(MODE==='net')return netReady();
   B={me:myFleet,cpu:randFleet(),myShots:new Map(),cpuShots:new Map(),x:0,y:0,sel:false,turn:'me',stats:{shots:0,hits:0,qOk:0,qBad:0,markOk:0,markBad:0},q:[]};
+  if(window.Liga)Liga.start();
   go('bs');banner('התור שלכם!','me',800);myTurn();
 };
 function hitTest(fleet,x,y){for(const s of fleet)for(const p of s.pts)if(p[0]===x&&p[1]===y){s.hits.add(key(x,y));return {s,sunk:isSunk(s)};}return null;}
@@ -927,6 +973,8 @@ function endGame(win){
   $('againBtn').textContent=MODE==='net'?'משחק חוזר':'משחק חדש';$('againBtn').disabled=false;
   $('bsEndStat').innerHTML=`יריות: ${s.shots} · פגיעות: ${s.hits}<br>רביע נכון: ${s.qOk} · רביע לא נכון: ${s.qBad}<br>סימנתם נכון בניסיון הראשון: ${s.markOk}`+(s.markBad?` · עם טעות: ${s.markBad}`:'');
   if(win){sfx('win');confetti();}else sfx('lose');
+  const le=$('ligaEnd');if(le)le.innerHTML='';
+  if(MODE==='cpu'&&window.Liga)Liga.finish({...s,sunk:B.cpu.filter(isSunk).length,win:!!win});
 }
 
 // ================= NETWORK (rooms with a code) =================

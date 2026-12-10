@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>ליגת קרב בצירים · מסך מורה</title>
+<link rel="icon" href="icon-192.png" type="image/png">
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700;800;900&family=Secular+One&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#04182a;--panel:rgba(5,24,38,.92);--line:rgba(124,255,178,.3);--hud:#7cffb2;--sun:#ffc23d;--ink:#e6f1f6;--muted:#8fb0bf;--bad:#ff6a5a}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{font-family:"Heebo",Arial,sans-serif;background:radial-gradient(130% 70% at 50% -10%,#0e3e5e 0,#04182a 55%,#010810 100%) fixed;color:var(--ink);min-height:100vh;display:flex;flex-direction:column}
+button,input{font:inherit}
+button{cursor:pointer;border:1.5px solid rgba(124,255,178,.45);border-radius:14px;padding:10px 18px;font-weight:800;background:#0b3346;color:#eef7fb}
+button.ok{background:var(--hud);color:#03231a;border-color:var(--hud)}
+button.sec{background:transparent;color:#cfe8f0;border-color:rgba(207,232,240,.35)}
+button.danger{background:transparent;color:var(--bad);border-color:rgba(255,106,90,.5)}
+button.sm{padding:6px 12px;font-size:14px;border-radius:10px}
+button:disabled{opacity:.4;cursor:default}
+input{background:#041624;color:var(--ink);border:2px solid var(--line);border-radius:12px;padding:9px 12px;outline:none}
+input:focus{border-color:var(--hud)}
+.ltr{direction:ltr;unicode-bidi:isolate;display:inline-block}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:14px 22px;border-bottom:1px solid var(--line);background:rgba(2,14,24,.6)}
+header h1{margin:0;font:400 26px "Secular One","Heebo";color:#fff}
+header h1 span{color:var(--sun)}
+main{flex:1;width:min(100% - 28px,1100px);margin:22px auto}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:22px;padding:20px 24px;margin-bottom:18px}
+h2{margin:0 0 12px;font:400 24px "Secular One","Heebo";color:var(--hud)}
+.muted{color:var(--muted)}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.status{min-height:1.4em;font-weight:800;margin-top:10px}
+.status.bad{color:var(--bad)}.status.ok{color:var(--hud)}
+.classes{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px;margin-bottom:14px}
+.cls{display:flex;flex-direction:column;align-items:flex-start;gap:4px;text-align:right;padding:16px;border-radius:18px;background:rgba(255,255,255,.04)}
+.cls b{font:400 24px "Secular One","Heebo"}
+.cls .code{font-size:15px;color:var(--sun)}
+.tabs{display:flex;gap:8px;margin-bottom:16px;flex-wrap:wrap}
+.tabs button.on{background:var(--sun);color:#2a1d00;border-color:var(--sun)}
+/* טבלה למקרן */
+.board{font-size:clamp(18px,2.2vw,28px)}
+.podium{display:grid;grid-template-columns:1fr 1.15fr 1fr;align-items:end;gap:14px;margin:6px 0 22px}
+.pod{text-align:center;border-radius:20px 20px 8px 8px;padding:14px 8px;background:rgba(255,194,61,.08);border:1px solid rgba(255,194,61,.4)}
+.pod .m{font-size:2.2em;line-height:1}
+.pod .n{font:400 1.25em "Secular One","Heebo";margin:6px 0 2px;word-break:break-word}
+.pod .p{font-size:1.6em;font-weight:900;color:var(--sun)}
+.pod.p1{min-height:210px;background:rgba(255,194,61,.16)}.pod.p2{min-height:170px}.pod.p3{min-height:140px}
+.list{list-style:none;padding:0;margin:0;columns:2;column-gap:18px}
+.list li{break-inside:avoid;display:flex;gap:12px;align-items:center;padding:8px 14px;border-radius:12px;background:rgba(255,255,255,.04);margin-bottom:6px;font-weight:800}
+.list .r{width:2em;text-align:center;color:var(--muted)}
+.list .nm{flex:1}
+.list .p{color:var(--sun);font-weight:900}
+.joinbox{display:flex;gap:18px;align-items:center;justify-content:center;flex-wrap:wrap;padding:12px;border:1.5px dashed var(--sun);border-radius:18px;margin-bottom:18px;font-weight:800}
+.joinbox .big{font:400 2.2em "Secular One","Heebo";color:var(--sun);letter-spacing:.2em;direction:ltr}
+/* ניהול */
+table{width:100%;border-collapse:collapse}
+th,td{padding:8px 6px;border-bottom:1px solid rgba(255,255,255,.08);text-align:right;vertical-align:middle}
+th{color:var(--muted);font-weight:700;font-size:14px}
+td input{width:100%;min-width:110px;padding:6px 8px}
+.rec{font-weight:900;letter-spacing:2px;color:var(--sun)}
+.foot{text-align:center;font-size:.8rem;color:#6f8a99;padding:10px 0 14px}
+@media (max-width:700px){.list{columns:1}.podium{gap:6px}}
+</style>
+</head>
+<body>
+<header>
+  <h1>🏆 ליגת <span>קרב בצירים</span> · מסך מורה</h1>
+  <div class="row" id="hdr"></div>
+</header>
+<main id="app"></main>
+<div class="foot">נבנה על ידי: אריק - <span class="ltr">@mathfun.with.arik</span></div>
+<script>
+(function () {
+  const API = (location.hostname === 'localhost' && new URLSearchParams(location.search).get('ligaapi')) || 'https://krav-btzirim-liga.netlify.app/api/';
+  const GAME = new URL('./', location.href).href;
+  const app = document.getElementById('app'), hdr = document.getElementById('hdr');
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  let pin = sessionStorage.getItem('liga-pin') || '';
+  let cur = null, tab = 'board', timer = null;
+
+  async function api(action, body) {
+    let r;
+    try { r = await fetch(API + action, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(Object.assign({ pin }, body || {})) }); }
+    catch (e) { throw new Error('אין חיבור לשרת. בדקו את האינטרנט.'); }
+    const d = await r.json().catch(() => ({}));
+    if (!r.ok) { const e = new Error(d.error || 'שגיאה'); e.status = r.status; throw e; }
+    return d;
+  }
+  function stop() { clearInterval(timer); timer = null; }
+
+  // ---------- כניסה ----------
+  function login(msg) {
+    stop(); hdr.innerHTML = '';
+    app.innerHTML = '<section class="panel" style="max-width:460px;margin:40px auto;text-align:center"><h2>כניסת מורה</h2>' +
+      '<form id="f"><input id="p" type="password" inputmode="numeric" autocomplete="current-password" placeholder="סיסמת מורה" style="width:220px;text-align:center;font-size:22px"><p class="muted" style="font-size:14px">בכניסה הראשונה: מקלידים כל מספר ולוחצים "כניסה", ואז בוחרים סיסמה.</p>' +
+      '<p><button class="ok">כניסה</button></p><div class="status bad" id="st">' + esc(msg || '') + '</div></form></section>';
+    const p = document.getElementById('p'); p.focus();
+    document.getElementById('f').onsubmit = async e => {
+      e.preventDefault(); pin = p.value.trim();
+      try { await api('t-login'); sessionStorage.setItem('liga-pin', pin); classes(); }
+      catch (err) { if (err.message === 'עוד לא הוגדרה סיסמה') return setup(); document.getElementById('st').textContent = err.message; }
+    };
+  }
+
+  // ---------- הגדרת סיסמה בפעם הראשונה ----------
+  function setup() {
+    app.innerHTML = '<section class="panel" style="max-width:460px;margin:40px auto;text-align:center"><h2>בחירת סיסמת מורה</h2>' +
+      '<p class="muted">זו הפעם הראשונה. בחרו סיסמה של 6 עד 10 ספרות. רק מי שיודע אותה ייכנס למסך הזה.</p>' +
+      '<form id="f"><input id="p1" type="password" inputmode="numeric" autocomplete="new-password" placeholder="סיסמה" style="width:220px;text-align:center;font-size:22px"><br><br>' +
+      '<input id="p2" type="password" inputmode="numeric" autocomplete="new-password" placeholder="שוב, לאימות" style="width:220px;text-align:center;font-size:22px">' +
+      '<p><button class="ok">שמירה</button></p><div class="status bad" id="st"></div></form></section>';
+    document.getElementById('f').onsubmit = async e => {
+      e.preventDefault();
+      const a = document.getElementById('p1').value.trim(), b = document.getElementById('p2').value.trim(), st = document.getElementById('st');
+      if (!/^\d{6,10}$/.test(a)) { st.textContent = 'הסיסמה צריכה להיות 6 עד 10 ספרות.'; return; }
+      if (a !== b) { st.textContent = 'שתי הסיסמאות לא זהות.'; return; }
+      try { await api('t-setup', { newPin: a }); pin = a; sessionStorage.setItem('liga-pin', pin); classes(); }
+      catch (err) { st.textContent = err.message; }
+    };
+  }
+
+  // ---------- כיתות ----------
+  async function classes() {
+    stop(); cur = null;
+    hdr.innerHTML = '<button class="sec sm" id="chPin">שינוי סיסמה</button><button class="sec sm" id="out">יציאה</button>';
+    document.getElementById('out').onclick = () => { sessionStorage.removeItem('liga-pin'); pin = ''; login(); };
+    document.getElementById('chPin').onclick = changePin;
+    app.innerHTML = '<section class="panel"><h2>הכיתות שלי</h2><div class="classes" id="cl"><span class="muted">טוען...</span></div>' +
+      '<form id="nf" class="row"><input id="nn" maxlength="20" placeholder="שם כיתה חדשה, למשל ז\'5"><button class="ok">יצירת כיתה</button></form><div class="status" id="st"></div></section>' +
+      '<section class="panel muted">כל כיתה מקבלת קוד של 4 ספרות. התלמידים נכנסים למשחק, לוחצים על "ליגת הכיתה" ומקלידים את הקוד ושם.<br>' +
+      'קישור למשחק לתלמידים: <span class="ltr">' + esc(GAME) + '</span></section>';
+    document.getElementById('nf').onsubmit = async e => {
+      e.preventDefault();
+      const st = document.getElementById('st');
+      try { const d = await api('t-class-new', { name: document.getElementById('nn').value }); st.className = 'status ok'; st.textContent = 'נוצרה כיתה ' + d.name + ' עם הקוד ' + d.code; document.getElementById('nn').value = ''; loadClasses(); }
+      catch (err) { st.className = 'status bad'; st.textContent = err.message; }
+    };
+    loadClasses();
+  }
+  async function loadClasses() {
+    const cl = document.getElementById('cl');
+    try {
+      const d = await api('t-classes');
+      cl.innerHTML = d.classes.length ? '' : '<span class="muted">עוד אין כיתות. צרו כיתה למטה.</span>';
+      d.classes.forEach(c => {
+        const b = document.createElement('button'); b.className = 'cls';
+        b.innerHTML = '<b>' + esc(c.name) + '</b><span class="code">קוד: <span class="ltr">' + c.code + '</span></span><span class="muted">' + c.students + ' תלמידים</span>';
+        b.onclick = () => { cur = c; tab = 'board'; klass(); };
+        cl.appendChild(b);
+      });
+    } catch (err) { if (err.status === 403) return login(err.message); cl.textContent = err.message; }
+  }
+  async function changePin() {
+    const np = prompt('סיסמה חדשה (6–10 ספרות):');
+    if (!np) return;
+    try { await api('t-pin', { newPin: np.trim() }); pin = np.trim(); sessionStorage.setItem('liga-pin', pin); alert('הסיסמה הוחלפה.'); }
+    catch (err) { alert(err.message); }
+  }
+
+  // ---------- כיתה ----------
+  function klass() {
+    stop();
+    hdr.innerHTML = '<button class="sec sm" id="back">→ כל הכיתות</button>';
+    document.getElementById('back').onclick = classes;
+    app.innerHTML = '<div class="tabs"><button data-t="board">טבלה למקרן</button><button data-t="manage">ניהול תלמידים</button></div><div id="body"></div>';
+    app.querySelectorAll('.tabs button').forEach(b => { b.classList.toggle('on', b.dataset.t === tab); b.onclick = () => { tab = b.dataset.t; klass(); }; });
+    tab === 'board' ? board() : manage();
+  }
+
+  async function board() {
+    const body = document.getElementById('body');
+    body.innerHTML = '<section class="panel board"><div class="joinbox"><span>מצטרפים: קרב בצירים ← ליגת הכיתה ← קוד</span><span class="big">' + cur.code + '</span></div><div id="bd"><span class="muted">טוען...</span></div></section>';
+    async function paint() {
+      try {
+        const d = await api('board', { c: cur.code });
+        const r = d.rows, bd = document.getElementById('bd');
+        if (!bd) return stop();
+        if (!r.length) { bd.innerHTML = '<p class="muted" style="text-align:center">עוד אין תלמידים בליגה של ' + esc(d.cls) + '.</p>'; return; }
+        const pod = (x, i) => x ? '<div class="pod p' + (i + 1) + '"><div class="m">' + ['🥇', '🥈', '🥉'][i] + '</div><div class="n">' + esc(x.name) + '</div><div class="p">' + x.total + '</div></div>' : '<div></div>';
+        bd.innerHTML = '<h2 style="text-align:center">' + esc(d.cls) + '</h2><div class="podium">' + pod(r[1], 1) + pod(r[0], 0) + pod(r[2], 2) + '</div>' +
+          (r.length > 3 ? '<ol class="list">' + r.slice(3).map((x, i) => '<li><span class="r">' + (i + 4) + '</span><span class="nm">' + esc(x.name) + '</span><span class="p">' + x.total + '</span></li>').join('') + '</ol>' : '');
+      } catch (err) { if (err.status === 403) return login(err.message); }
+    }
+    await paint();
+    timer = setInterval(paint, 10000);
+  }
+
+  async function manage() {
+    const body = document.getElementById('body');
+    body.innerHTML = '<section class="panel"><h2>' + esc(cur.name) + ' · קוד <span class="ltr">' + cur.code + '</span></h2>' +
+      '<p class="muted">בעמודה "הערה שלי" אפשר לרשום מי זה באמת. רק אתם רואים אותה. תלמיד שהחליף טלפון מקבל ממכם את קוד השחזור שלו.</p>' +
+      '<div style="overflow-x:auto"><table><thead><tr><th>#</th><th>שם בטבלה</th><th>הערה שלי</th><th>נקודות</th><th>משחקים</th><th>ניצחונות</th><th>קוד שחזור</th><th></th></tr></thead><tbody id="tb"><tr><td colspan="8" class="muted">טוען...</td></tr></tbody></table></div>' +
+      '<div class="status" id="st"></div></section>' +
+      '<section class="panel"><h2>פעולות לכיתה</h2><div class="row"><button class="danger" id="reset">איפוס הנקודות של כל הכיתה</button><button class="danger" id="del">מחיקת הכיתה</button></div></section>';
+    const st = document.getElementById('st');
+    const say = (t, ok) => { st.className = 'status ' + (ok ? 'ok' : 'bad'); st.textContent = t; };
+    document.getElementById('reset').onclick = async () => {
+      if (!confirm('לאפס את הנקודות של כל התלמידים ב' + cur.name + '? התלמידים יישארו בליגה, אבל הנקודות יחזרו ל־0. אי אפשר לבטל.')) return;
+      try { const d = await api('t-reset', { c: cur.code }); say('אופסו הנקודות של ' + d.n + ' תלמידים.', true); load(); } catch (err) { say(err.message); }
+    };
+    document.getElementById('del').onclick = async () => {
+      if (!confirm('למחוק את הכיתה ' + cur.name + ' ואת כל התלמידים והנקודות שלה? אי אפשר לבטל.')) return;
+      try { await api('t-class-delete', { c: cur.code }); classes(); } catch (err) { say(err.message); }
+    };
+    async function load() {
+      const tb = document.getElementById('tb');
+      try {
+        const d = await api('t-students', { c: cur.code });
+        if (!d.rows.length) { tb.innerHTML = '<tr><td colspan="8" class="muted">עוד אין תלמידים.</td></tr>'; return; }
+        tb.innerHTML = d.rows.map((r, i) => '<tr data-id="' + r.id + '"><td>' + (i + 1) + '</td><td><input class="nm" value="' + esc(r.name) + '" maxlength="20"></td>' +
+          '<td><input class="note" value="' + esc(r.note) + '" maxlength="40" placeholder="שם מלא..."></td><td><b>' + r.total + '</b></td><td>' + r.games + '</td><td>' + r.wins + '</td>' +
+          '<td><span class="rec ltr">' + esc(r.recovery) + '</span></td><td><button class="danger sm rm">הסרה</button></td></tr>').join('');
+        tb.querySelectorAll('tr[data-id]').forEach(tr => {
+          const id = tr.dataset.id;
+          tr.querySelector('.note').onchange = async e => { try { await api('t-note', { c: cur.code, s: id, note: e.target.value }); say('ההערה נשמרה.', true); } catch (err) { say(err.message); } };
+          tr.querySelector('.nm').onchange = async e => { try { await api('t-rename', { c: cur.code, s: id, name: e.target.value }); say('השם עודכן.', true); } catch (err) { say(err.message); load(); } };
+          tr.querySelector('.rm').onclick = async () => {
+            if (!confirm('להסיר את ' + tr.querySelector('.nm').value + ' מהליגה? הנקודות שלו יימחקו.')) return;
+            try { await api('t-remove', { c: cur.code, s: id }); load(); } catch (err) { say(err.message); }
+          };
+        });
+      } catch (err) { if (err.status === 403) return login(err.message); tb.innerHTML = '<tr><td colspan="8">' + esc(err.message) + '</td></tr>'; }
+    }
+    load();
+  }
+
+  pin ? api('t-login').then(classes, e => login(e.status === 403 ? '' : e.message)) : login();
+})();
+</script>
+</body>
+</html>
