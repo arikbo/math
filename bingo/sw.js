@@ -1,6 +1,6 @@
 // בינגו שיפועים – service worker
 // קודם מנסים מהרשת (כדי שעדכונים יגיעו מיד), ואם אין אינטרנט – מהעותק השמור.
-const CACHE = 'bingo-v5';
+const CACHE = 'bingo-v6';
 const FILES = [
   './', 'index.html', 'card.html', 'check.html', 'print.html',
   'style.css', 'bingo.js', 'qrcode.js', 'pwa.js', 'lock.js', 'manifest.webmanifest',
@@ -28,7 +28,7 @@ self.addEventListener('fetch', e => {
   if (!sameOrigin && !isFont) return;
 
   e.respondWith(
-    fetch(sameOrigin ? new Request(req, { cache: 'no-cache' }) : req)
+    fetch(sameOrigin ? new Request(req.url, { cache: 'no-cache', credentials: 'same-origin' }) : req)
       .then(res => {
         if (res.ok || res.type === 'opaque') {
           const copy = res.clone();
