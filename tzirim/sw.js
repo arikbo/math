@@ -1,6 +1,6 @@
 // קרב בצירים – service worker
 // קודם מנסים מהרשת (כדי שעדכונים יגיעו מיד), ואם אין אינטרנט – מהעותק השמור.
-const CACHE = 'tzirim-v3';
+const CACHE = 'tzirim-v4';
 const FILES = [
   './',
   'index.html',
@@ -47,7 +47,7 @@ self.addEventListener('fetch', e => {
   if (!sameOrigin && !isFont) return;
 
   e.respondWith(
-    fetch(req)
+    fetch(sameOrigin ? new Request(req, { cache: 'no-cache' }) : req)
       .then(res => {
         if (res.ok || res.type === 'opaque') {
           const copy = res.clone();
