@@ -60,7 +60,16 @@ th{color:var(--muted);font-weight:700;font-size:14px}
 td input{width:100%;min-width:110px;padding:6px 8px}
 .rec{font-weight:900;letter-spacing:2px;color:var(--sun)}
 .foot{text-align:center;font-size:.8rem;color:#6f8a99;padding:10px 0 14px}
-@media (max-width:700px){.list{columns:1}.podium{gap:6px}}
+@media (max-width:700px){.list{columns:1}.podium{gap:6px}
+  main{width:calc(100% - 16px);margin:12px auto}.panel{padding:14px}
+  table,tbody,tr,td{display:block;width:100%}thead{display:none}
+  tr{position:relative;border:1px solid var(--line);border-radius:16px;padding:10px 12px;margin-bottom:12px;background:rgba(255,255,255,.03)}
+  td{border:0;padding:4px 0;display:flex;align-items:center;gap:10px}
+  td[data-l]::before{content:attr(data-l);flex:0 0 92px;color:var(--muted);font-size:14px}
+  td.c-n{display:none}
+  td input{min-width:0;flex:1}
+  td.c-rm{padding-top:8px}td.c-rm button{width:100%}
+}
 </style>
 </head>
 <body>
@@ -189,10 +198,10 @@ td input{width:100%;min-width:110px;padding:6px 8px}
   async function manage() {
     const body = document.getElementById('body');
     body.innerHTML = '<section class="panel"><h2>' + esc(cur.name) + ' · קוד <span class="ltr">' + cur.code + '</span></h2>' +
+      '<div class="row" style="margin-bottom:14px"><button class="danger sm" id="reset">איפוס הנקודות של הכיתה</button><button class="danger sm" id="del">🗑 מחיקת הכיתה</button></div>' +
       '<p class="muted">בעמודה "הערה שלי" אפשר לרשום מי זה באמת. רק אתם רואים אותה. תלמיד שהחליף טלפון מקבל ממכם את קוד השחזור שלו.</p>' +
       '<div style="overflow-x:auto"><table><thead><tr><th>#</th><th>שם בטבלה</th><th>הערה שלי</th><th>נקודות</th><th>משחקים</th><th>ניצחונות</th><th>קוד שחזור</th><th></th></tr></thead><tbody id="tb"><tr><td colspan="8" class="muted">טוען...</td></tr></tbody></table></div>' +
-      '<div class="status" id="st"></div></section>' +
-      '<section class="panel"><h2>פעולות לכיתה</h2><div class="row"><button class="danger" id="reset">איפוס הנקודות של כל הכיתה</button><button class="danger" id="del">מחיקת הכיתה</button></div></section>';
+      '<div class="status" id="st"></div></section>';
     const st = document.getElementById('st');
     const say = (t, ok) => { st.className = 'status ' + (ok ? 'ok' : 'bad'); st.textContent = t; };
     document.getElementById('reset').onclick = async () => {
@@ -208,9 +217,9 @@ td input{width:100%;min-width:110px;padding:6px 8px}
       try {
         const d = await api('t-students', { c: cur.code });
         if (!d.rows.length) { tb.innerHTML = '<tr><td colspan="8" class="muted">עוד אין תלמידים.</td></tr>'; return; }
-        tb.innerHTML = d.rows.map((r, i) => '<tr data-id="' + r.id + '"><td>' + (i + 1) + '</td><td><input class="nm" value="' + esc(r.name) + '" maxlength="20"></td>' +
-          '<td><input class="note" value="' + esc(r.note) + '" maxlength="40" placeholder="שם מלא..."></td><td><b>' + r.total + '</b></td><td>' + r.games + '</td><td>' + r.wins + '</td>' +
-          '<td><span class="rec ltr">' + esc(r.recovery) + '</span></td><td><button class="danger sm rm">הסרה</button></td></tr>').join('');
+        tb.innerHTML = d.rows.map((r, i) => '<tr data-id="' + r.id + '"><td class="c-n">' + (i + 1) + '</td><td class="c-nm" data-l="שם בטבלה"><input class="nm" value="' + esc(r.name) + '" maxlength="20"></td>' +
+          '<td class="c-note" data-l="הערה שלי"><input class="note" value="' + esc(r.note) + '" maxlength="40" placeholder="שם מלא..."></td><td data-l="נקודות"><b>' + r.total + '</b></td><td data-l="משחקים">' + r.games + '</td><td data-l="ניצחונות">' + r.wins + '</td>' +
+          '<td data-l="קוד שחזור"><span class="rec ltr">' + esc(r.recovery) + '</span></td><td class="c-rm"><button class="danger sm rm">🗑 הסרת התלמיד</button></td></tr>').join('');
         tb.querySelectorAll('tr[data-id]').forEach(tr => {
           const id = tr.dataset.id;
           tr.querySelector('.note').onchange = async e => { try { await api('t-note', { c: cur.code, s: id, note: e.target.value }); say('ההערה נשמרה.', true); } catch (err) { say(err.message); } };
