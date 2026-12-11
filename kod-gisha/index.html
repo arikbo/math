@@ -82,6 +82,9 @@ input.field:focus{border-color:var(--brass);box-shadow:0 0 0 3px rgba(176,125,42
 .case .ico{font-size:22px;display:block;margin-bottom:2px}
 .case.sel{background:linear-gradient(#f0d9a6,#e6c88c);outline:2.5px solid var(--red);outline-offset:2px}
 .case.sel::before{background:#f0d9a6}
+.assign-cases{margin:18px 0 6px}
+.assign-cases .case{cursor:default;transition:opacity .3s,transform .15s}
+.assign-cases .case.sel{transform:scale(1.05)}
 .credit{font-size:11px;color:var(--muted);text-align:center;margin-top:18px}
 /* ---------- story ---------- */
 .chat-head{display:flex;align-items:center;gap:10px;padding-bottom:10px;border-bottom:1.5px dashed var(--line);margin-bottom:12px}
@@ -256,14 +259,20 @@ setInterval(tick,10000); tick();
 function go(step){ S.step=step; render(); app.scrollTop=0; }
 function render(){
   document.getElementById('screen').classList.toggle('dark', S.step==='lock');
-  ({login:renderLogin, story:renderStory, task:renderTask, lock:renderLock, success:renderSuccess})[S.step]();
+  ({login:renderLogin, assign:renderAssign, story:renderStory, task:renderTask, lock:renderLock, success:renderSuccess})[S.step]();
 }
 
 /* ===================== מסך כניסה ===================== */
+// הגרלת תיק חקירה: אחיד (25% לכל תיק) בעזרת מחולל אקראי של הדפדפן.
+// תלמיד שמתחבר שוב מאותו מכשיר עם אותו שם מקבל את אותו תיק.
+// מורה יכול לקבוע תיק בקישור: ?v=1 עד ?v=4
+function drawCase(){
+  const keys=Object.keys(CASES);
+  const r=new Uint32Array(1); crypto.getRandomValues(r);
+  return keys[r[0]%keys.length];
+}
 function renderLogin(){
   const saved = (()=>{ try{return JSON.parse(localStorage.getItem('kg_user')||'{}')}catch(e){return {}} })();
-  const pre = new URLSearchParams(location.search).get('v');
-  const ver = S.user.ver || (CASES[pre] ? pre : '');
   app.innerHTML = `<div class="fade">
     <div class="head-wrap"><span class="stamp">סודי ביותר</span><div class="badge">🕵️‍♂️</div></div>
     <h1>זיהוי חוקר</h1>
@@ -272,26 +281,46 @@ function renderLogin(){
     <input class="field" id="name" autocomplete="name" value="${esc(S.user.name||saved.name||'')}" placeholder="שם פרטי ושם משפחה">
     <label class="lbl" for="school">בית ספר</label>
     <input class="field" id="school" value="${esc(S.user.school||saved.school||'')}" placeholder="שם בית הספר">
-    <label class="lbl">בחרו תיק חקירה</label>
-    <div class="cases">${Object.keys(CASES).map(k=>`
-      <button class="case ${ver===k?'sel':''}" data-v="${k}"><span class="ico">${CASES[k].icon}</span>תיק חקירה ${k}</button>`).join('')}
-    </div>
+    <div class="note" style="margin-top:16px">🗂️ אחרי ההתחברות המערכת תקצה לכם <b>תיק חקירה</b> באופן אקראי.</div>
     <div class="err" id="err"></div>
     <button class="btn" id="go">התחברות למערכת</button>
     <div class="credit">נבנה על ידי: אריק - @mathfun.with.arik</div>
   </div>`;
-  let sel = ver;
-  app.querySelectorAll('.case').forEach(b=>b.onclick=()=>{
-    sel=b.dataset.v; app.querySelectorAll('.case').forEach(x=>x.classList.toggle('sel',x===b));
-  });
   $('#go').onclick=()=>{
     const name=$('#name').value.trim(), school=$('#school').value.trim();
     if(!name||!school){ $('#err').textContent='חסרים פרטים: שם מלא ובית ספר'; return }
-    if(!sel){ $('#err').textContent='בחרו תיק חקירה (1, 2, 3 או 4)'; return }
-    try{ localStorage.setItem('kg_user',JSON.stringify({name,school})) }catch(e){}
-    if(S.user.ver!==sel){ S.ans=['','','','']; S.scratch=['','','','']; S.cur=0; S.attempts=0; }
-    S.user={name,school,ver:sel}; go('story');
+    const pre=new URLSearchParams(location.search).get('v');
+    let ver;
+    if(CASES[pre]) ver=pre;
+    else if(S.user.ver && S.user.name===name) ver=S.user.ver;
+    else if(saved.ver && CASES[saved.ver] && saved.name===name) ver=saved.ver;
+    else ver=drawCase();
+    try{ localStorage.setItem('kg_user',JSON.stringify({name,school,ver})) }catch(e){}
+    if(S.user.ver!==ver){ S.ans=['','','','']; S.scratch=['','','','']; S.cur=0; S.attempts=0; }
+    S.user={name,school,ver}; go('assign');
   };
+}
+
+/* ===================== הקצאת תיק ===================== */
+function renderAssign(){
+  const v=S.user.ver;
+  app.innerHTML=`<div class="fade center" style="padding-top:30px">
+    <p class="muted">המערכת מאתרת תיק פתוח...</p>
+    <div class="cases assign-cases">${Object.keys(CASES).map(k=>`
+      <div class="case" data-v="${k}"><span class="ico">${CASES[k].icon}</span>תיק חקירה ${k}</div>`).join('')}</div>
+    <div id="reveal" style="min-height:120px"></div>
+  </div>`;
+  const cards=[...app.querySelectorAll('.case')], order=[0,1,3,2];
+  let i=0; const steps=10+order.indexOf(+v-1);
+  (function spin(){
+    cards.forEach(c=>c.classList.remove('sel'));
+    cards[order[i%4]].classList.add('sel');
+    if(i<steps){ i++; setTimeout(spin,90+i*22); vibrate(5); }
+    else { cards.forEach(c=>{ c.classList.toggle('sel',c.dataset.v===v); if(c.dataset.v!==v) c.style.opacity='.35' });
+      $('#reveal').innerHTML=`<div class="fade"><div class="solved" style="color:var(--red);border-color:var(--red)">הוקצה לך: תיק חקירה ${v}</div>
+        <button class="btn" id="go">פתיחת התיק 📂</button></div>`;
+      $('#go').onclick=()=>go('story'); }
+  })();
 }
 
 /* ===================== סיפור ===================== */
