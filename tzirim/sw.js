@@ -1,6 +1,6 @@
 // קרב בצירים – service worker
 // קודם מנסים מהרשת (כדי שעדכונים יגיעו מיד), ואם אין אינטרנט – מהעותק השמור.
-const CACHE = 'tzirim-v5';
+const CACHE = 'tzirim-v6';
 const FILES = [
   './',
   'index.html',

@@ -1,6 +1,6 @@
-// ליגת הכיתה – צבירת נקודות במשחק נגד המחשב, שמורה בשרת
+// ליגת הכיתה – צבירת נקודות במשחק נגד המחשב, שמורה בשרת (Supabase, פרויקט arik-math)
 (function () {
-  const API = (location.hostname === 'localhost' && new URLSearchParams(location.search).get('ligaapi')) || 'https://krav-btzirim-liga.netlify.app/api/';
+  const API = (location.hostname === 'localhost' && new URLSearchParams(location.search).get('ligaapi')) || 'https://haiasssdvqyzxrxmiupy.supabase.co/functions/v1/liga/';
   const KEY = 'tzirim-liga', PEND = 'tzirim-liga-pending';
   const $ = id => document.getElementById(id);
   const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));

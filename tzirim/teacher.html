@@ -81,7 +81,7 @@ td input{width:100%;min-width:110px;padding:6px 8px}
 <div class="foot">נבנה על ידי: אריק - <span class="ltr">@mathfun.with.arik</span></div>
 <script>
 (function () {
-  const API = (location.hostname === 'localhost' && new URLSearchParams(location.search).get('ligaapi')) || 'https://krav-btzirim-liga.netlify.app/api/';
+  const API = (location.hostname === 'localhost' && new URLSearchParams(location.search).get('ligaapi')) || 'https://haiasssdvqyzxrxmiupy.supabase.co/functions/v1/liga/';
   const GAME = new URL('./', location.href).href;
   const app = document.getElementById('app'), hdr = document.getElementById('hdr');
   const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
