@@ -195,6 +195,9 @@ canvas#confetti{position:absolute;inset:0;pointer-events:none;z-index:10}
 <script>
 /* ===================== הגדרות ===================== */
 // אותה כתובת Google Apps Script כמו באתר הקודם — הנתונים ממשיכים להגיע לאותו גיליון
+const RESULTS_URL = "https://haiasssdvqyzxrxmiupy.supabase.co/rest/v1/quiz_results";
+const RESULTS_KEY = "sb_publishable_R2bZWjjyth9qA02BhAE7eQ_magG9org";
+// הכתובת הישנה של Google Apps Script נשארת כאן לתיעוד בלבד, ולא נשלחים אליה נתונים
 const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbziSsYU6t8wagugze-oF--HSjXJUEzLBPNv2BixvFdTq0NvQr4R8e7Y8OeqI7nutooB/exec";
 
 // הקודים לא נשמרים בגלוי — רק "טביעת אצבע" (SHA-256) של כל ספרה ושל הקוד המלא
@@ -513,15 +516,16 @@ function askRestart(){
 
 /* ===================== הצלחה ===================== */
 function sendData(){
+  // התוצאות נשמרות בסופרבייס (פרויקט arik-math, טבלה quiz_results). המפתח הציבורי יכול רק להוסיף שורה, לא לקרוא.
   const secs=Math.round((S.t1-S.t0)/1000);
-  const data={ name:S.user.name, school:S.user.school, version:S.user.ver,
-    code:S.ans.join(''), attempts:S.attempts, seconds:secs };
-  const p={ toString:()=>Object.entries(data).map(([k,v])=>k+'='+encodeURIComponent(v)).join('&') };
-  return new Promise(res=>{
-    const img=new Image(); let done=false; const fin=()=>{ if(!done){done=true;res()} };
-    img.onload=fin; img.onerror=fin; setTimeout(fin,2500);
-    img.src=GOOGLE_SCRIPT_URL+'?'+p.toString();
-  });
+  const data={ 'שם התלמיד':S.user.name, 'בית ספר':S.user.school, 'גרסה':S.user.ver,
+    'קוד שהוקלד':S.ans.join(''), 'ניסיונות':S.attempts, 'זמן (שניות)':secs };
+  const ctl=('AbortController' in window)?new AbortController():null;
+  const t=setTimeout(()=>{ if(ctl) ctl.abort(); },10000);
+  return fetch(RESULTS_URL,{ method:'POST', signal:ctl?ctl.signal:undefined,
+    headers:{ 'apikey':RESULTS_KEY, 'Content-Type':'application/json', 'Prefer':'return=minimal' },
+    body:JSON.stringify({ site:'kod-gisha', data }) })
+    .then(r=>r.ok, ()=>false).finally(()=>clearTimeout(t));
 }
 function renderSuccess(){
   const secs=Math.round((S.t1-S.t0)/1000), mm=Math.floor(secs/60), ss=String(secs%60).padStart(2,'0');
@@ -538,7 +542,7 @@ function renderSuccess(){
     <div class="save-state" id="save">⏳ שומרים את הנתונים במערכת...</div>
   </div>`;
   confetti();
-  sendData().then(()=>{ const el=$('#save'); if(el) el.innerHTML='✅ הנתונים נשמרו במערכת'; });
+  sendData().then(ok=>{ const el=$('#save'); if(el) el.innerHTML= ok ? '✅ הנתונים נשמרו במערכת' : '⚠️ הנתונים לא נשמרו. ספרו למורה.'; });
 }
 function confetti(){
   const c=document.createElement('canvas'); c.id='confetti'; $('#screen').appendChild(c);
