@@ -233,7 +233,7 @@ $('#go').onclick=async()=>{
  const m=$('#msg'),ep=(window.CONFIG||{}).ENDPOINT;let sent=false;
  try{const b=new URLSearchParams({'form-name':'results',...rec});const r=await fetch('/',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:b});if(r.ok)sent=true}catch(e){}
  if(ep){try{await fetch(ep,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain'},body:JSON.stringify(rec)});sent=true}catch(e){}}
- m.textContent=sent?'התוצאה נשלחה למורה '+teacher+' ✓':'התוצאה נשמרה במכשיר זה (השליחה למורה לא זמינה כרגע).';
+ m.textContent=sent?'התוצאה נשמרה במכשיר זה '+teacher+' ✓':'התוצאה נשמרה במכשיר זה (השליחה למורה לא זמינה כרגע).';
 };
 $('#reset').onclick=()=>{document.querySelectorAll('[data-i]').forEach(e=>{e.type=='checkbox'?e.checked=false:e.value=''});
  document.querySelectorAll('.p').forEach(e=>e.classList.remove('ok','bad'));$('#res').style.display='none';window.scrollTo({top:0,behavior:'smooth'})};

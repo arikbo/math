@@ -598,7 +598,7 @@ footer { text-align: center; color: var(--muted); font-size: 13px; margin-top: 3
     try {
       const r = await fetch("/", { method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded" }, body: new URLSearchParams(fields).toString() });
       if (!r.ok) throw new Error(r.status);
-      msg.className = "ok"; msg.textContent = `ההגשה נשלחה! ציון: ${g} מתוך ${tot} (${pct}%). אפשר לסגור את הדף.`;
+      msg.className = "ok"; msg.textContent = `הבדיקה הסתיימה! ציון: ${g} מתוך ${tot} (${pct}%). אפשר לסגור את הדף.`;
       S.submittedAt = fields.submitted_at; save();
       btn.textContent = "הגשה נוספת";
     } catch (err) {

@@ -377,7 +377,7 @@ function send(){
     .then(r=>{if(!r.ok)throw new Error('form '+r.status);st.sentForm=true;save();});
   const p2=st.sentSheet?Promise.resolve():fetch(ENDPOINT,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(payload)}).then(()=>{st.sentSheet=true;save();});
   Promise.all([p1,p2])
-    .then(()=>{st.sent=true;save();$('#sendState').innerHTML='<p class="ok">התוצאות נשלחו למורה.</p>';})
+    .then(()=>{st.sent=true;save();$('#sendState').innerHTML='<p class="ok">המבחן הוגש. האתר לתרגול בלבד, ולכן התוצאות לא נשלחות למורה.</p>';})
     .catch(()=>{$('#sendState').innerHTML='<p class="err">השליחה למורה לא הצליחה (אולי אין אינטרנט). התשובות שמורות. <button class="ghost" id="retry">לנסות שוב</button></p>';$('#retry').onclick=send;});
 }
 
@@ -389,7 +389,7 @@ function showResult(){
   let h='<tr><th>סעיף</th><th>תוצאה</th><th>ניקוד</th></tr>';
   g.rows.forEach(([lab,got,max,mk])=>{h+='<tr><td>'+lab.replace(/^(\d)/,'$1 ')+'</td><td class="'+cls[mk]+'">'+mk+'</td><td>'+(Math.round(got*2)/2)+' / '+max+'</td></tr>';});
   $('#resTable').innerHTML=h;
-  if(st.sent)$('#sendState').innerHTML='<p class="ok">התוצאות נשלחו למורה.</p>';
+  if(st.sent)$('#sendState').innerHTML='<p class="ok">המבחן הוגש. האתר לתרגול בלבד, ולכן התוצאות לא נשלחות למורה.</p>';
 }
 
 // sanity: total points = 100

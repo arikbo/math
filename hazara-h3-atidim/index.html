@@ -335,7 +335,7 @@ document.getElementById('send').addEventListener('click',async()=>{
   try{
     const r=await fetch('/',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body});
     if(!r.ok)throw new Error(r.status);
-    say(`נשלח למורה ✓ (${s.pct}%)${s.filled<ALL.length?' – שימו לב: נשארו משבצות ריקות.':''}`,true);
+    say(`הוגש ✓ (${s.pct}%)${s.filled<ALL.length?' – שימו לב: נשארו משבצות ריקות.':''}`,true);
   }catch(e){say('השליחה לא הצליחה. לחצו "העתקת התוצאות" ושלחו למורה בהודעה.',false)}
 });
 document.getElementById('copy').addEventListener('click',async()=>{

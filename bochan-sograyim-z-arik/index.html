@@ -270,7 +270,7 @@ function finish(){
   const data={'form-name':'removing-parentheses-z','שם_פרטי':student.fn,'שם_משפחה':student.ln,'כיתה':student.cl,
     'ציון':score,'בונוס':bonus,'ניסיון':attempt,'ש_בונוס':rawB||'(ריק)','פירוט':det.join('\n'),...ans};
   fetch('/',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:new URLSearchParams(data).toString()})
-    .then(r=>{document.getElementById('sendMsg').innerHTML = r.ok?'<span class="res-ok">התוצאה נשלחה למורה ✔</span>':'<span class="res-bad">השליחה נכשלה – קראו למורה</span>';})
+    .then(r=>{document.getElementById('sendMsg').innerHTML = r.ok?'<span class="res-ok">הבוחן הוגש ✔ (אתר לתרגול, התוצאה לא נשלחת למורה)</span>':'<span class="res-bad">השליחה נכשלה – קראו למורה</span>';})
     .catch(()=>{document.getElementById('sendMsg').innerHTML='<span class="res-bad">השליחה נכשלה – בדקו חיבור לאינטרנט וקראו למורה</span>';});
 }
 </script>

@@ -110,7 +110,7 @@ footer .h{direction:ltr;unicode-bidi:isolate}
   <section class="cards" id="cards"></section>
   <section class="send" id="send">
     <h2>סיימתי – שליחת התוצאות למורה</h2>
-    <p class="note">התוצאות נשלחות למורה שבחרתם למעלה. אפשר לשלוח כמה פעמים, והמורה רואה את כל השליחות.</p>
+    <p class="note">האתר לתרגול בלבד: התוצאות לא נשלחות למורה.</p>
     <ul class="sum" id="sum"></ul>
     <div class="actions"><button class="btn" id="sendBtn" type="button">שליחת התוצאות</button><button class="btn ghost" id="resetBtn" type="button">ניסיון חדש</button></div>
     <p class="fb" id="sendMsg" aria-live="polite"></p>
@@ -317,7 +317,7 @@ function check(ti,qi){ const el=$(`c${ti}_${qi}`), st=state[ti][qi], q=st.q; let
   const fb=el.querySelector('.fb');
   if(empty&&!ok){fb.className='fb bad';fb.textContent='חסרה תשובה – מלאו את כל התיבות ובדקו שוב.';return;}
   let msg, good=ok;
-  if(SUBMITTED){ good=ok; msg=ok?'נכון! (התוצאות כבר נשלחו – זה תרגול.)':'לא נכון. נסו שוב או לחצו "שאלה דומה".'; }
+  if(SUBMITTED){ good=ok; msg=ok?'נכון! (התוצאות כבר הוגשו – זה תרגול.)':'לא נכון. נסו שוב או לחצו "שאלה דומה".'; }
   else if(st.earned){ msg=ok?'נכון! (הנקודה על השאלה הזו כבר נשמרה – זה תרגול נוסף.)':'לא נכון. הנקודה שכבר קיבלתם על השאלה נשמרת.'; }
   else if(st.locked){ good=false; msg='בשאלה אמריקאית יש ניסיון אחד לנקודה. לחצו "שאלה דומה" ונסו שוב.'; }
   else if(ok&&st.sawSol){ good=false; msg='נכון, אבל פתחתם את הפתרון. לחצו "שאלה דומה" ופתרו בעצמכם כדי לקבל את הנקודה.'; }
@@ -346,7 +346,7 @@ $('sendBtn').onclick=async()=>{ const msg=$('sendMsg'); const name=$('sname').va
   const b=$('sendBtn'); b.disabled=true; msg.className='fb'; msg.textContent='שולח...';
   try{ await fetch(ENDPOINT,{method:'POST',mode:'no-cors',body:JSON.stringify(payload)});
     SUBMITTED=true; SENT=n; try{localStorage.setItem('rev9sent',n)}catch(_){} save(); b.textContent='שליחה נוספת';
-    msg.className='fb ok'; msg.textContent=`נשלח למורה ${t.value==='arik'?'אריק בוריסי':'ורד ג׳הנפרד'}: ${s.ok} מתוך ${s.total} (${s.pct}%).`+(n>1?` (שליחה מספר ${n})`:''); }
+    msg.className='fb ok'; msg.textContent=`הוגש ${t.value==='arik'?'אריק בוריסי':'ורד ג׳הנפרד'}: ${s.ok} מתוך ${s.total} (${s.pct}%).`+(n>1?` (שליחה מספר ${n})`:''); }
   catch(e){ msg.className='fb bad'; msg.textContent='השליחה לא הצליחה. בדקו שיש אינטרנט ונסו שוב.'; if(!SUBMITTED){b.dataset.confirm=''; b.textContent='שליחת התוצאות';} }
   finally{ b.disabled=false; } };
 if(SUBMITTED) $('sendBtn').textContent='שליחה נוספת';
