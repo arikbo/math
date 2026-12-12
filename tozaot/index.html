@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>תוצאות הבחנים ודפי החזרה</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:"Segoe UI",Arial,sans-serif;background:#f3f6fb;color:#1d2433;direction:rtl}
+.wrap{max-width:1100px;margin:0 auto;padding:18px}
+h1{font-size:24px;margin:6px 0 14px}
+.card{background:#fff;border:1px solid #dde3ee;border-radius:12px;padding:16px;margin-bottom:14px}
+input,button{font:inherit}
+input[type=password]{padding:8px 10px;border:1px solid #c7d0e0;border-radius:8px;width:180px;direction:ltr;text-align:center}
+button{background:#2b4fd8;color:#fff;border:0;border-radius:8px;padding:8px 14px;cursor:pointer}
+button.alt{background:#e8ecf6;color:#1d2433}
+button:disabled{opacity:.5;cursor:default}
+.err{color:#b3261e;margin-top:8px}
+.sites{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px}
+.site{border:1px solid #dde3ee;border-radius:10px;padding:12px;background:#fafbfe}
+.site b{display:block;margin-bottom:4px}
+.muted{color:#5d6780;font-size:14px}
+.tablewrap{overflow:auto;max-height:70vh;border:1px solid #dde3ee;border-radius:8px}
+table{border-collapse:collapse;font-size:14px;min-width:100%}
+th,td{border-bottom:1px solid #e6eaf2;padding:6px 8px;text-align:right;vertical-align:top;white-space:pre-wrap;max-width:360px}
+th{background:#eef2fb;position:sticky;top:0}
+.bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px}
+footer{color:#7a839a;font-size:13px;text-align:center;margin:20px 0}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>תוצאות הבחנים ודפי החזרה</h1>
+
+  <div class="card" id="login">
+    <label for="pin">סיסמת מורה (אותה סיסמה של מסך המורה בליגת קרב בצירים):</label><br><br>
+    <input type="password" id="pin" inputmode="numeric" autocomplete="current-password">
+    <button id="go">כניסה</button>
+    <div class="err" id="loginErr"></div>
+  </div>
+
+  <div id="main" hidden>
+    <div class="card">
+      <div class="bar"><b>בחרו אתר:</b> <button class="alt" id="refresh">רענון</button></div>
+      <div class="sites" id="sites"></div>
+    </div>
+    <div class="card" id="detail" hidden>
+      <div class="bar">
+        <b id="dTitle"></b> <span class="muted" id="dCount"></span>
+        <button id="xlsx">הורדה לאקסל</button>
+      </div>
+      <div class="tablewrap"><table id="tbl"></table></div>
+    </div>
+  </div>
+  <footer>נבנה על ידי: אריק - <span dir="ltr">@mathfun.with.arik</span></footer>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+<script>
+const API='https://haiasssdvqyzxrxmiupy.supabase.co/functions/v1/tozaot/';
+const $=id=>document.getElementById(id);
+let PIN='', cur=null;
+async function call(action,body){
+  const r=await fetch(API+action,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({pin:PIN,...body})});
+  const j=await r.json().catch(()=>({error:'שגיאה'}));
+  if(!r.ok) throw new Error(j.error||'שגיאה');
+  return j;
+}
+const fmt=iso=>new Date(iso).toLocaleString('he-IL',{timeZone:'Asia/Jerusalem',day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'});
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+async function loadSites(){
+  const j=await call('sites',{});
+  $('sites').innerHTML=j.sites.map(s=>`<div class="site"><b>${esc(s.title)}</b><div class="muted">${s.n} הגשות${s.last?' · אחרונה '+fmt(s.last):''}</div><br><button data-s="${esc(s.site)}" ${s.n?'':'disabled'}>הצגה</button></div>`).join('');
+  document.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>open(b.dataset.s));
+}
+function table(rows){
+  const cols=[];
+  rows.forEach(r=>Object.keys(r.data||{}).forEach(k=>{if(k!=='form-name'&&!cols.includes(k))cols.push(k)}));
+  const head=['תאריך ושעה',...cols];
+  const body=rows.map(r=>[fmt(r.created_at),...cols.map(c=>{const v=(r.data||{})[c];return v==null?'':(typeof v==='object'?JSON.stringify(v):String(v))})]);
+  return {head,body};
+}
+async function open(site){
+  const j=await call('rows',{site});
+  cur={site,...j,...table(j.rows)};
+  $('dTitle').textContent=j.title; $('dCount').textContent=`${j.rows.length} הגשות`;
+  $('tbl').innerHTML='<tr>'+cur.head.map(h=>`<th>${esc(h)}</th>`).join('')+'</tr>'+cur.body.map(r=>'<tr>'+r.map(v=>`<td>${esc(v)}</td>`).join('')+'</tr>').join('');
+  $('detail').hidden=false; $('detail').scrollIntoView({behavior:'smooth'});
+}
+$('xlsx').onclick=()=>{
+  if(!cur) return;
+  const ws=XLSX.utils.aoa_to_sheet([cur.head,...cur.body]);
+  ws['!cols']=cur.head.map(h=>({wch:Math.min(50,Math.max(12,h.length+4))}));
+  const wb=XLSX.utils.book_new(); wb.Workbook={Views:[{RTL:true}]};
+  XLSX.utils.book_append_sheet(wb,ws,'תוצאות');
+  const d=new Date().toLocaleDateString('he-IL',{timeZone:'Asia/Jerusalem'}).replace(/\./g,'-');
+  XLSX.writeFile(wb,`${cur.title} ${d}.xlsx`);
+};
+$('go').onclick=async()=>{
+  PIN=$('pin').value.trim(); $('loginErr').textContent=''; $('go').disabled=true;
+  try{await loadSites(); $('login').hidden=true; $('main').hidden=false;}
+  catch(e){$('loginErr').textContent=e.message;}
+  $('go').disabled=false;
+};
+$('pin').addEventListener('keydown',e=>{if(e.key==='Enter')$('go').click()});
+$('refresh').onclick=()=>loadSites().catch(e=>alert(e.message));
+</script>
+</body>
+</html>

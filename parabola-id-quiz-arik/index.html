@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="he" dir="rtl">
 <head>
-<script>/* GitHub Pages: האיסוף הסתיים, התשובות לא נשלחות */(function(){var f=window.fetch;window.fetch=function(u,o){try{var m=((o&&o.method)||'GET').toUpperCase();var s=String((u&&u.url)||u);if(m==='POST'&&(s==='/'||s.indexOf('script.google.com')>-1)){return Promise.resolve(new Response('',{status:200}));}}catch(e){}return f.apply(this,arguments);};})();</script>
+<script>/* התשובות נשמרות ב-Supabase (במקום Netlify Forms). המפתח הציבורי יכול רק להוסיף תשובות, לא לקרוא אותן. */(function(){var SITE='parabola-id-quiz-arik',MIRROR=false,U='https://haiasssdvqyzxrxmiupy.supabase.co/rest/v1/quiz_results',K='sb_publishable_R2bZWjjyth9qA02BhAE7eQ_magG9org',f=window.fetch;function save(d){return f.call(window,U,{method:'POST',headers:{'apikey':K,'Content-Type':'application/json','Prefer':'return=minimal'},body:JSON.stringify({site:SITE,data:d})}).then(function(r){return new Response('',{status:r.ok?200:500});});}window.fetch=function(u,o){try{var m=((o&&o.method)||'GET').toUpperCase(),s=String((u&&u.url)||u);if(m==='POST'&&s==='/'){var p=new URLSearchParams(String(o.body||'')),d={};if(p.get('bot-field'))return Promise.resolve(new Response('',{status:200}));p.forEach(function(v,k){if(k!=='bot-field')d[k]=v;});return save(d);}if(m==='POST'&&MIRROR&&s.indexOf('script.google.com')>-1){try{save(JSON.parse(String(o.body)));}catch(e){}}}catch(e){}return f.apply(this,arguments);};})();</script>
 
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -84,7 +84,7 @@ footer{text-align:center;color:#8a93a5;font-size:.82rem;margin-top:22px}
 </style>
 </head>
 <body>
-<div dir="rtl" style="background:#fff4c2;color:#5a4500;text-align:center;font:600 15px/1.5 Arial,sans-serif;padding:8px 12px;border-bottom:1px solid #e6d27a">האתר פתוח לתרגול בלבד: התשובות לא נשלחות למורה.</div>
+
 
 <div class="wrap">
 <form hidden method='post' name='quiz-results'><input type='hidden' name='form-name' value='quiz-results' /><input name="last_name"><input name="first_name"><input name="class"><input name="teacher"><input name="version"><input name="score"><input name="submitted_at"><input name="dec"><input name="yint"><input name="kind"><input name="neg"><input name="axis"><input name="inc"><input name="vtx"><input name="pos"><input name="xint"><input name="answers"><input name="bot-field"></form>
