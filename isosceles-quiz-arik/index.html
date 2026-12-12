@@ -199,7 +199,7 @@ function done(){
   const body=new URLSearchParams({'form-name':'quiz-results',name,'class':cls,score:`${sc}/${Q.length}`,attempt:String(attempt),details,'bot-field':''});
   const st=document.getElementById('sent');
   fetch('/',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:body.toString()})
-    .then(r=>{if(!r.ok)throw 0;st.textContent='✓ הבוחן הוגש (התוצאה לא נשלחת למורה)';st.className='sent ok'})
+    .then(r=>{if(!r.ok)throw 0;st.textContent='✓ התוצאה נשלחה למורה';st.className='sent ok'})
     .catch(()=>{st.textContent='השליחה נכשלה. בדקו חיבור לאינטרנט ולחצו "לנסות שוב", או הראו את המסך למורה.';st.className='sent no'});
 }
 start();

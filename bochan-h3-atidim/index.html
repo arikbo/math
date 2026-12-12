@@ -193,14 +193,14 @@ kitaEl.addEventListener('input',()=>{state.kita=kitaEl.value;persist()});
 function update(){const main=ALL.filter(a=>!a.bonus);const n=main.filter(a=>filled(a.f)).length;
   document.getElementById('barfill').style.width=(100*n/main.length)+'%';
   document.getElementById('ptext').textContent=`ענית על ${n} מתוך ${main.length} סעיפים`;
-  document.getElementById('sendinfo').textContent=state.sent?'הבוחן כבר הוגש.':(n<main.length?`נשארו ${main.length-n} סעיפים ריקים.`:'ענית על כל הסעיפים.')}
+  document.getElementById('sendinfo').textContent=state.sent?'הבוחן כבר נשלח.':(n<main.length?`נשארו ${main.length-n} סעיפים ריקים.`:'ענית על כל הסעיפים.')}
 update();
 
 function grade(){let total=0;const per=QS.map(q=>{const fs=ALL.filter(a=>a.q===q.n&&!a.bonus);const g=fs.filter(a=>right(a.f)).length;const p=Math.round(q.pts*g/fs.length*10)/10;total+=p;return `ש${q.n}: ${p}/${q.pts}`});
   const bon=ALL.filter(a=>a.bonus).every(a=>right(a.f));return{total:Math.round(total),per,bon}}
 function answersText(mk){return QS.map(q=>`ש${q.n}: `+ALL.filter(a=>a.q===q.n).map(a=>{const v=norm(a.f,state.vals[a.f.id]);return `${a.label.trim()||(a.bonus?'בונוס':'')} ${v||'—'} ${mk?(right(a.f)?'✓':'✗'):''}`.trim()}).join(', ')).join('\n')}
 function lock(){document.getElementById('wrap').classList.add('locked');document.getElementById('send').classList.add('hide');nameEl.readOnly=true;kitaEl.readOnly=true}
-if(state.sent){lock();say('הבוחן הוגש. האתר לתרגול בלבד, ולכן הוא לא נשלח למורה.',true)}
+if(state.sent){lock();say('הבוחן נשלח למורה. תודה!',true)}
 
 const msg=document.getElementById('msg');
 function say(t,ok){msg.textContent=t;msg.className='msg '+(ok?'ok':'bad')}
@@ -217,7 +217,7 @@ document.getElementById('yes').addEventListener('click',async()=>{
   say('שולח…',true);
   try{const r=await fetch('/',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:new URLSearchParams(data).toString()});
     if(!r.ok)throw new Error(r.status);
-    state.sent=true;persist();lock();say('הבוחן הוגש. האתר לתרגול בלבד, ולכן הוא לא נשלח למורה.',true)}
+    state.sent=true;persist();lock();say('הבוחן נשלח למורה. תודה!',true)}
   catch(e){say('השליחה לא הצליחה. נסו שוב בעוד רגע, ואם זה לא עובד – לחצו "העתקת התשובות" ושלחו למורה.',false);document.getElementById('copyrow').classList.remove('hide')}
 });
 document.getElementById('copy').addEventListener('click',async()=>{const t=`בוחן ח'3 – ${state.name.trim()} (${state.kita.trim()})\n${answersText(false)}`;

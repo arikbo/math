@@ -126,7 +126,7 @@ document.getElementById('quiz').addEventListener('submit',function(ev){
   document.getElementById('doneName').textContent=name+', הבוחן הוגש';
   document.getElementById('score').textContent=score+' / 8';
   document.getElementById('pct').textContent='ציון: '+pct;
-  document.getElementById('status').textContent=ok?'האתר לתרגול בלבד: התשובות לא נשלחות למורה.':'השליחה למורה נכשלה. יש לצלם את המסך ולהראות למורה.';
+  document.getElementById('status').textContent=ok?'התשובות נשלחו למורה.':'השליחה למורה נכשלה. יש לצלם את המסך ולהראות למורה.';
   window.scrollTo(0,0);
  }
  fetch('/',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:new URLSearchParams(data).toString()})
