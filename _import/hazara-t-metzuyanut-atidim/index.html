@@ -1,0 +1,362 @@
+<title>חזרה למבחן ט' מצוינות</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Assistant:wght@400;600;700;800&family=Secular+One&display=swap">
+<style>
+/* Layout: a squared math-notebook page; one column of question cards under a sticky topic bar. */
+:root{
+  --paper:#f6f8fc; --grid:#dfe6f3; --card:#ffffff; --ink:#1b2440; --muted:#5b6687;
+  --pen:#1f4fd1; --pen-soft:#e5ecff; --line:#cfd8ea;
+  --ok:#17803d; --ok-soft:#e3f5e9; --bad:#c62828; --bad-soft:#fdeaea; --hint:#8a5a00; --hint-soft:#fff4dc;
+  --display:"Secular One","Assistant",Arial,sans-serif; --body:"Assistant",Arial,sans-serif;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --paper:#111827; --grid:#1c2638; --card:#172033; --ink:#e7ecf7; --muted:#9aa6c2;
+  --pen:#8fb0ff; --pen-soft:#1e2b4d; --line:#2b3852;
+  --ok:#5fd28a; --ok-soft:#14301f; --bad:#ff7b7b; --bad-soft:#3a1a1d; --hint:#f0c060; --hint-soft:#33290f; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --paper:#111827; --grid:#1c2638; --card:#172033; --ink:#e7ecf7; --muted:#9aa6c2;
+  --pen:#8fb0ff; --pen-soft:#1e2b4d; --line:#2b3852;
+  --ok:#5fd28a; --ok-soft:#14301f; --bad:#ff7b7b; --bad-soft:#3a1a1d; --hint:#f0c060; --hint-soft:#33290f; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--paper);color:var(--ink);font-family:var(--body);font-size:17px;line-height:1.55;
+  background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:24px 24px}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--card)}
+.wrap{max-width:820px;margin:0 auto;padding-block:20px 48px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+header.top{display:grid;gap:10px;margin-bottom:14px}
+h1{font-family:var(--display);font-weight:400;font-size:clamp(1.6rem,4.5vw,2.3rem);margin:0;line-height:1.15;text-wrap:balance}
+.sub{color:var(--muted);margin:0}
+.who{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.who label{font-weight:700}
+.who input{font:inherit;padding:6px 10px;border:1.5px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);min-width:0;width:220px;max-width:100%}
+.score{display:flex;align-items:center;gap:12px;font-weight:700;font-variant-numeric:tabular-nums}
+.bar{flex:1;height:10px;background:var(--pen-soft);border-radius:99px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--pen);transition:width .3s}
+nav.topics{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:6px;display:flex;gap:6px;overflow-x:auto;margin-bottom:18px}
+nav.topics button{font:inherit;font-weight:700;font-size:.95rem;border:0;background:transparent;color:var(--muted);padding:8px 12px;border-radius:8px;cursor:pointer;white-space:nowrap;display:flex;gap:8px;align-items:center}
+nav.topics button[aria-selected="true"]{background:var(--pen);color:var(--card)}
+nav.topics button .cnt{font-size:.8rem;font-weight:600;opacity:.85;font-variant-numeric:tabular-nums}
+nav.topics button:focus-visible,.btn:focus-visible,.opt:focus-visible,input:focus-visible{outline:2.5px solid var(--pen);outline-offset:2px}
+.notice{background:var(--hint-soft);border:1.5px solid var(--hint);border-radius:12px;padding:10px 14px;margin-bottom:14px;line-height:1.6}
+.notice b{color:var(--bad)}
+.topic-intro{margin:0 0 12px;color:var(--muted)}
+.cards{display:grid;gap:14px}
+.card{min-width:0;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 18px;display:grid;gap:12px}
+.card.ok{border-color:var(--ok)} .card.bad{border-color:var(--bad)}
+.qhead{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.qn{font-family:var(--display);font-size:1.15rem;color:var(--pen)}
+.state{font-size:.85rem;font-weight:700;padding:2px 10px;border-radius:99px}
+.state.ok{background:var(--ok-soft);color:var(--ok)} .state.bad{background:var(--bad-soft);color:var(--bad)}
+.prompt{min-width:0}.prompt p{margin:0 0 6px}
+.m{direction:ltr;unicode-bidi:isolate;display:inline-block;font-variant-numeric:tabular-nums;white-space:nowrap}
+.mline{direction:ltr;text-align:center;font-size:1.2rem;margin:8px 0;font-variant-numeric:tabular-nums;overflow-x:auto;white-space:nowrap;padding-block:4px}
+.box{font:inherit;font-size:1.05rem;width:2.3em;text-align:center;padding:1px 2px;margin:0 2px;border:1.5px solid var(--ink);border-radius:4px;background:var(--card);color:var(--ink);direction:ltr}
+.fields{display:grid;gap:8px}
+.field{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.field label{font-weight:600}
+.how{margin:0;color:var(--bad);font-weight:700;font-size:.95rem}
+.prev{color:var(--muted);font-size:1rem}
+.field.ltr{justify-content:flex-end}
+.field input.wide{width:14em}.keys{display:flex;gap:6px}.key{font:inherit;font-weight:700;min-width:2.2em;border:1.5px solid var(--line);background:var(--pen-soft);color:var(--ink);border-radius:6px;padding:2px 8px;cursor:pointer;direction:ltr}
+.field input{font:inherit;padding:6px 10px;border:1.5px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);direction:ltr;width:11em;max-width:100%}
+input.ok{border-color:var(--ok)!important;background:var(--ok-soft)} input.bad{border-color:var(--bad)!important;background:var(--bad-soft)}
+.opts{display:grid;gap:8px}
+.opt{font:inherit;text-align:right;border:1.5px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;padding:8px 12px;cursor:pointer}
+.opt[aria-pressed="true"]{border-color:var(--pen);background:var(--pen-soft)}
+.opt.ok{border-color:var(--ok);background:var(--ok-soft)} .opt.bad{border-color:var(--bad);background:var(--bad-soft)}
+.actions{display:flex;gap:8px;flex-wrap:wrap}
+.btn{font:inherit;font-weight:700;border-radius:8px;padding:7px 14px;cursor:pointer;border:1.5px solid var(--pen);background:var(--pen);color:var(--card)}
+.btn.ghost{background:transparent;color:var(--pen)}
+.fb{font-weight:700;margin:0} .fb.ok{color:var(--ok)} .fb.bad{color:var(--bad)}
+.sol{background:var(--hint-soft);border-radius:10px;padding:10px 14px;color:var(--ink)}
+.sol b{color:var(--hint)}
+.note{font-size:.9rem;color:var(--muted)}
+svg.fig{display:block;margin:4px auto;max-width:100%;height:auto}
+svg.fig text{fill:var(--ink);font:600 14px var(--body)}
+svg.fig .s{stroke:var(--ink);stroke-width:2;fill:none} svg.fig .d{stroke:var(--muted);stroke-width:1.5;stroke-dasharray:5 4;fill:none}
+.teach{border:0;padding:0;margin:0;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.teach legend{font-weight:700;float:right;margin-left:6px;padding:0}
+.teach label{display:flex;gap:6px;align-items:center;border:1.5px solid var(--line);background:var(--card);border-radius:99px;padding:5px 14px;cursor:pointer;font-weight:600}
+.teach label:has(input:checked){border-color:var(--pen);background:var(--pen-soft);color:var(--pen)}
+.teach input{accent-color:var(--pen)}
+.send{margin-top:22px;background:var(--card);border:1.5px solid var(--pen);border-radius:12px;padding:16px 18px;display:grid;gap:10px}
+.send h2{font-family:var(--display);font-weight:400;font-size:1.3rem;margin:0}
+.sum{list-style:none;margin:0;padding:0;display:grid;gap:4px;font-variant-numeric:tabular-nums}
+.sum li{display:flex;justify-content:space-between;gap:10px;border-bottom:1px dashed var(--line);padding:3px 0}
+.sum li.tot{font-weight:800;border-bottom:0}
+.btn:disabled{opacity:.6;cursor:wait}
+footer{margin-top:28px;text-align:center;color:var(--muted);font-size:.8rem}
+footer .h{direction:ltr;unicode-bidi:isolate}
+@media (prefers-reduced-motion: reduce){.bar i{transition:none}}
+</style>
+
+<div class="wrap" dir="rtl">
+  <header class="top">
+    <h1>חזרה למבחן – כיתה ט' מצוינות</h1>
+    <p class="sub">פותרים במחברת, מקלידים את התשובה ולוחצים "בדיקה".</p>
+    <div class="who"><label for="sname">שם:</label><input id="sname" autocomplete="off" placeholder="שם מלא"><label for="sclass">כיתה:</label><input id="sclass" autocomplete="off" placeholder="ט'" style="width:90px"></div>
+    <fieldset class="teach"><legend>המורה שלי:</legend>
+      <label><input type="radio" name="teacher" value="arik" id="t_arik"> אריק בוריסי</label>
+      <label><input type="radio" name="teacher" value="vered" id="t_vered"> ורד ג׳הנפרד</label>
+    </fieldset>
+    <div class="score"><span id="scoreTxt">0 / 0 נכונות</span><div class="bar" aria-hidden="true"><i id="scoreBar"></i></div></div>
+  </header>
+  <div class="notice" role="note"><b>שימו לב:</b> בדף יש 5 נושאים – עוברים ביניהם בלשוניות שמתחת. הציון שנשלח למורה מחושב מתוך <b>כל</b> השאלות בכל הנושאים, <b>והבונוס יינתן רק למי שפותר את כל השאלות או את רובן.</b>
+    אפשר ללחוץ "בדיקה" כמה שרוצים. בשאלה אמריקאית יש ניסיון אחד לנקודה – אם טעיתם לחצו "שאלה דומה" ונסו שוב. <b>אפשר לשלוח את התוצאות כמה פעמים שרוצים. המורה רואה כל שליחה: כמה פעמים שלחתם, מתי, ומה הייתה התוצאה בכל פעם.</b><br><b>התשובות נשמרות במכשיר הזה</b> גם אם סוגרים את הדף או מרעננים אותו. כדי להתחיל מההתחלה עם שאלות חדשות לוחצים "ניסיון חדש" בתחתית הדף.</div>
+  <nav class="topics" id="topics" role="tablist" aria-label="נושאים"></nav>
+  <p class="topic-intro" id="intro"></p>
+  <section class="cards" id="cards"></section>
+  <section class="send" id="send">
+    <h2>סיימתי – שליחת התוצאות למורה</h2>
+    <p class="note">התוצאות נשלחות למורה שבחרתם למעלה. אפשר לשלוח כמה פעמים, והמורה רואה את כל השליחות.</p>
+    <ul class="sum" id="sum"></ul>
+    <div class="actions"><button class="btn" id="sendBtn" type="button">שליחת התוצאות</button><button class="btn ghost" id="resetBtn" type="button">ניסיון חדש</button></div>
+    <p class="fb" id="sendMsg" aria-live="polite"></p>
+  </section>
+  <footer>נבנה על ידי: אריק - <span class="h">@mathfun.with.arik</span></footer>
+</div>
+
+<script>
+// ---------- helpers ----------
+const R=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const nz=(a,b)=>{let v;do{v=R(a,b)}while(v===0);return v};
+const MINUS='−';
+const num=n=>(n<0?MINUS+Math.abs(n):String(n));
+// signed term: sgn(3,'x',true) -> "+ 3x"; first=true -> "3x"
+function term(c,v,first){ if(c===0) return ''; const a=Math.abs(c); const body=(a===1&&v?'':a)+v;
+  if(first) return (c<0?MINUS:'')+body; return (c<0?' '+MINUS+' ':' + ')+body; }
+function poly(a,b,c){ let s=term(a,'x²',true); s+=s?term(b,'x',false):term(b,'x',true); s+=s?term(c,'',false):term(c,'',true); return s||'0'; }
+const m=s=>`<span class="m">${s}</span>`;
+const ml=s=>`<div class="mline">${s}</div>`;
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+function parseNum(s){ if(s==null) return NaN; s=String(s).trim().replace(/[−–]/g,'-').replace(/\s+/g,'').replace(',', '.'); if(s==='') return NaN;
+  if(/^-?\d+(\.\d+)?\/-?\d+(\.\d+)?$/.test(s)){const [p,q]=s.split('/').map(Number);return p/q} return Number(s); }
+function parseSet(s){ return String(s||'').replace(/[−–]/g,'-').split(/[,;\s]+|ו/).filter(Boolean).map(t=>parseNum(t)); }
+const eq=(a,b)=>Math.abs(a-b)<1e-6;
+function parsePoly(str){ let t=String(str||'').replace(/[−–]/g,'-').replace(/[Xx×]/g,m=>m==='×'?'*':'x').replace(/²/g,'^2').replace(/\s+/g,'').replace(/\*/g,'');
+  if(!t) return null; if(!/^[-+0-9.x^]+$/.test(t)) return null; const c=[0,0,0];
+  const terms=t.replace(/-/g,'+-').split('+').filter(z=>z!=='');
+  for(const tm of terms){ const mt=tm.match(/^(-?)(\d*\.?\d*)(x(\^([12]))?)?$/); if(!mt) return null; const sign=mt[1]?-1:1; const hasX=!!mt[3];
+    if(!hasX && mt[2]==='') return null; const coef=mt[2]===''?1:Number(mt[2]); if(isNaN(coef)) return null; const deg=hasX?(mt[5]?Number(mt[5]):1):0; c[2-deg]+=sign*coef; }
+  return c; }
+function samePoly(got,exp){ return !!got && got.every((v,i)=>eq(v,exp[i])); }
+function sameSet(got,exp){ if(got.length!==exp.length||got.some(isNaN)) return false; const g=[...got].sort((a,b)=>a-b), e=[...exp].sort((a,b)=>a-b); return g.every((v,i)=>eq(v,e[i])); }
+const PAIRS=[[[6,8,10],[15,8,17]],[[5,12,13],[16,12,20]],[[9,12,15],[35,12,37]],[[15,20,25],[21,20,29]],[[8,15,17],[20,15,25]],[[16,12,20],[5,12,13]]]; // [AO,BO,AB],[CO,BO,BC]
+const TRIPLES=[[3,4,5],[6,8,10],[5,12,13],[8,15,17],[9,12,15],[7,24,25],[12,16,20],[20,21,29],[9,40,41],[15,20,25]];
+
+// ---------- figures ----------
+function figIso(kind){ // kind: base (D,E on base) | median | sides
+  let extra='', labels='';
+  if(kind==='base'){extra='<line class="s" x1="130" y1="20" x2="95" y2="150"/><line class="s" x1="130" y1="20" x2="165" y2="150"/>';labels='<text x="90" y="170">D</text><text x="160" y="170">E</text>';}
+  if(kind==='median'){extra='<line class="s" x1="130" y1="20" x2="130" y2="150"/>';labels='<text x="125" y="170">D</text>';}
+  if(kind==='sides'){extra='<line class="s" x1="30" y1="150" x2="182" y2="85"/><line class="s" x1="230" y1="150" x2="78" y2="85"/>';labels='<text x="60" y="85">D</text><text x="188" y="85">E</text>';}
+  return `<svg class="fig" viewBox="0 0 260 180" width="240" role="img" aria-label="משולש שווה-שוקיים"><polygon class="s" points="130,20 30,150 230,150"/>${extra}<text x="124" y="14">A</text><text x="14" y="164">B</text><text x="236" y="164">C</text>${labels}</svg>`; }
+function figKite(ao,co,bo){ const s=110/Math.max(ao+co,2*bo*0.9); const A=[110,14],O=[110,14+ao*s],C=[110,14+(ao+co)*s],B=[110-bo*s,O[1]],D=[110+bo*s,O[1]]; const h=C[1]+22;
+  return `<svg class="fig" viewBox="0 0 220 ${h}" width="200" role="img" aria-label="מרובע עם אלכסונים מאונכים"><polygon class="s" points="${A} ${B} ${C} ${D}"/><line class="d" x1="${A[0]}" y1="${A[1]}" x2="${C[0]}" y2="${C[1]}"/><line class="d" x1="${B[0]}" y1="${B[1]}" x2="${D[0]}" y2="${D[1]}"/><polyline points="${O[0]+8},${O[1]} ${O[0]+8},${O[1]-8} ${O[0]},${O[1]-8}" style="stroke:var(--ink);fill:none;stroke-width:1.2"/><text x="${A[0]-5}" y="${A[1]-2}">A</text><text x="${C[0]-5}" y="${C[1]+17}">C</text><text x="${B[0]-16}" y="${B[1]+5}">B</text><text x="${D[0]+5}" y="${D[1]+5}">D</text><text x="${O[0]-16}" y="${O[1]+16}">O</text></svg>`; }
+
+// ---------- question generators ----------
+// each returns {prompt, boxes:[answers] (inline [[i]]) | fields:[{label,kind,ans}] | mcq:{opts,correct}, sol}
+const TOPICS=[
+ {name:'נוסחאות הכפל המקוצר', intro:'השלמת נוסחאות, חישוב בעל-פה ומציאת טעויות.', gens:[
+  ()=>{const a=R(2,12),s=pick([1,-1]); return {prompt:`<p>השלימו את המשבצות:</p>`+ml(`(x ${s>0?'+':MINUS} [[0]])² = x² ${s>0?'+':MINUS} ${2*a}x + [[1]]`), boxes:[a,a*a], sol:`${m(`(x ${s>0?'+':MINUS} ${a})² = x² ${s>0?'+':MINUS} ${2*a}x + ${a*a}`)} – פעמיים מכפלת האיברים: ${m(`2 · x · ${a} = ${2*a}x`)}`}},
+  ()=>{const b=R(2,6),a=R(1,9); return {prompt:`<p>השלימו את המשבצות:</p>`+ml(`([[0]]x ${MINUS} ${a})² = ${b*b}x² ${MINUS} [[1]]x + ${a*a}`), boxes:[b,2*a*b], sol:`${m(`(${b}x ${MINUS} ${a})² = ${b*b}x² ${MINUS} ${2*a*b}x + ${a*a}`)}`}},
+  ()=>{const c=R(1,7),a=R(2,11); return {prompt:`<p>השלימו את המשבצות:</p>`+ml(`(${c===1?'':c}x ${MINUS} [[0]])(${c===1?'':c}x + [[1]]) = ${c*c===1?'':c*c}x² ${MINUS} ${a*a}`), boxes:[a,a], sol:`הפרש ריבועים: ${m(`(${c===1?'':c}x ${MINUS} ${a})(${c===1?'':c}x + ${a}) = ${c*c===1?'':c*c}x² ${MINUS} ${a*a}`)}`}},
+  ()=>{const k=R(2,9)*10,d=R(1,4),t=pick(['prod','sq+','sq-']); let ex,ans,sol;
+    if(t==='prod'){ex=`${k+d} · ${k-d}`;ans=k*k-d*d;sol=m(`(${k} + ${d})(${k} ${MINUS} ${d}) = ${k*k} ${MINUS} ${d*d} = ${ans}`);}
+    else if(t==='sq+'){ex=`${k+d}²`;ans=(k+d)**2;sol=m(`(${k} + ${d})² = ${k*k} + ${2*k*d} + ${d*d} = ${ans}`);}
+    else {ex=`${k-d}²`;ans=(k-d)**2;sol=m(`(${k} ${MINUS} ${d})² = ${k*k} ${MINUS} ${2*k*d} + ${d*d} = ${ans}`);}
+    return {prompt:`<p>חשבו ללא מחשבון בעזרת נוסחאות הכפל המקוצר:</p>`+ml(ex), fields:[{label:'התוצאה:',kind:'num',ans}], sol}},
+  ()=>{const a=R(2,9),s=pick([1,-1]); const L=`(x ${s>0?'+':MINUS} ${a})²`; const right=poly(1,2*a*s,a*a);
+    const wrong=shuffle([poly(1,0,a*a), poly(1,a*s,a*a), poly(1,2*a*s,-a*a)]).slice(0,3);
+    const opts=shuffle([right,...wrong]); return {prompt:`<p>איזו פתיחת סוגריים של ${m(L)} נכונה?</p>`, mcq:{opts:opts.map(o=>m(o)), correct:opts.indexOf(right)}, sol:`${m(`${L} = ${right}`)}. הטעות הנפוצה: לשכוח את האיבר האמצעי ${m(`2 · x · ${a}`)}.`}},
+  ()=>{const a=R(2,9); return {prompt:`<p>פשטו את הביטוי וכתבו את התוצאה:</p>`+ml(`(x + ${a})² ${MINUS} (x ${MINUS} ${a})²`)+`<p class="how">שימו לב למינוס לפני הסוגריים השניים!</p>`, fields:[{label:'התוצאה:',kind:'expr',ans:[0,4*a,0]}], sol:`${m(`x² + ${2*a}x + ${a*a} ${MINUS} (x² ${MINUS} ${2*a}x + ${a*a}) = ${4*a}x`)}`}},
+  ()=>{const a=R(1,6); return {prompt:`<p>פשטו את הביטוי:</p>`+ml(`(2x + ${a})² ${MINUS} (2x ${MINUS} ${a})(2x + ${a})`)+`<p class="how">שימו לב למינוס לפני הסוגריים!</p>`, fields:[{label:'התוצאה:',kind:'expr',ans:[0,4*a,2*a*a]}], sol:`${m(`4x² + ${4*a}x + ${a*a} ${MINUS} (4x² ${MINUS} ${a*a}) = ${4*a}x + ${2*a*a}`)}`}},
+  ()=>{const a=R(2,8); return {prompt:`<p>פשטו את הביטוי:</p>`+ml(`(x ${MINUS} ${a})² + (x + ${a})(x ${MINUS} ${a})`), fields:[{label:'התוצאה:',kind:'expr',ans:[2,-2*a,0]}], sol:`${m(`x² ${MINUS} ${2*a}x + ${a*a} + x² ${MINUS} ${a*a} = 2x² ${MINUS} ${2*a}x`)}`}},
+  ()=>{const b=R(2,5),a=nz(-7,7); const ex=`(${b}x ${a>0?'+':MINUS} ${Math.abs(a)})²`; return {prompt:`<p>פתחו את הסוגריים וכתבו את הביטוי המפושט:</p>`+ml(ex), fields:[{label:'התוצאה:',kind:'expr',ans:[b*b,2*a*b,a*a]}], sol:`${m(`${ex} = ${poly(b*b,2*a*b,a*a)}`)}`}},
+  ()=>{const a=R(3,12); return {prompt:`<p>איזה מספר חיובי צריך לכתוב במקום ${m('b')} כדי שהביטוי יהיה ריבוע של סוגריים?</p>`+ml(`x² + bx + ${a*a}`), fields:[{label:'b =',kind:'num',ans:2*a}], sol:`${m(`x² + ${2*a}x + ${a*a} = (x + ${a})²`)}`}},
+  ()=>{const s=R(6,9)*10, d=R(2,9)*2; const p=s/2+d/2, q=s/2-d/2; return {prompt:`<p>חשבו ללא מחשבון בעזרת הפרש ריבועים:</p>`+ml(`${p}² ${MINUS} ${q}²`), fields:[{label:'התוצאה:',kind:'num',ans:p*p-q*q}], sol:`${m(`(${p} ${MINUS} ${q})(${p} + ${q}) = ${p-q} · ${p+q} = ${p*p-q*q}`)}`}},
+ ]},
+ {name:'משוואות', intro:'משוואות שבהן פותחים סוגריים, פירוק טרינום ומכפלה שווה לאפס. כמה פתרונות – מפרידים בפסיק.', gens:[
+  ()=>{const a=nz(1,6),b=R(1,6),x=nz(-6,6); const c=2*a*x+a*a-b*b; return {prompt:`<p>פתרו את המשוואה:</p>`+ml(`(x ${a>0?'+':MINUS} ${Math.abs(a)})² + (x ${MINUS} ${b})(x + ${b}) = 2x²${term(c,'',false)}`), fields:[{label:'x =',kind:'set',ans:[x]}],
+    sol:`${m(`x²${term(2*a,'x',false)} + ${a*a} + x² ${MINUS} ${b*b} = 2x²${term(c,'',false)}`)}<br>הריבועים מתבטלים: ${m(`${2*a}x = ${2*a*x}`)} ולכן ${m(`x = ${num(x)}`)}`}},
+  ()=>{let r1,r2;do{r1=nz(-7,7);r2=nz(-7,7)}while(r1===r2);const p=R(1,6),q=R(1,6);const k=-(r1+r2)-(p-q);const C=-p*q-r1*r2;
+    return {prompt:`<p>פתרו את המשוואה:</p>`+ml(`(x + ${p})(x ${MINUS} ${q})${term(k,'x',false)} = ${num(C)}`), fields:[{label:'פתרונות:',kind:'set',ans:[r1,r2]}],
+    sol:`${m(`x²${term(p-q,'x',false)} ${MINUS} ${p*q}${term(k,'x',false)} = ${num(C)}`)}<br>${m(poly(1,-(r1+r2),r1*r2)+' = 0')}<br>${m(`(x ${r1>0?MINUS:'+'} ${Math.abs(r1)})(x ${r2>0?MINUS:'+'} ${Math.abs(r2)}) = 0`)}<br>${m(`x₁ = ${num(r1)} , x₂ = ${num(r2)}`)}`}},
+  ()=>{let m1,m2;do{m1=nz(-8,8);m2=nz(-8,8)}while(m1===m2||m1===-m2);const f=(a,b)=>`(x ${a<0?MINUS:'+'} ${Math.abs(a)})(x ${b<0?MINUS:'+'} ${Math.abs(b)})`;
+    const right=f(m1,m2); const opts=shuffle([right,f(-m1,-m2),f(m1,-m2),f(-m1,m2)]);
+    return {prompt:`<p>איזה פירוק של הטרינום נכון?</p>`+ml(poly(1,m1+m2,m1*m2)), mcq:{opts:opts.map(o=>m(o)),correct:opts.indexOf(right)},
+    sol:`מחפשים שני מספרים שמכפלתם ${m(num(m1*m2))} וסכומם ${m(num(m1+m2))}: ${m(num(m1))} ו-${m(num(m2))}. לכן ${m(poly(1,m1+m2,m1*m2)+' = '+right)}`}},
+  ()=>{let r1,r2;do{r1=nz(-8,8);r2=nz(-8,8)}while(r1===r2||r1===-r2);const right=poly(1,-(r1+r2),r1*r2)+' = 0';
+    const w=[poly(1,r1+r2,r1*r2)+' = 0', poly(1,-(r1+r2),-r1*r2)+' = 0', poly(1,r1+r2,-r1*r2)+' = 0'];
+    const opts=shuffle([right,...w]); return {prompt:`<p>איזו משוואה פתרונותיה הם ${m(`x = ${num(r1)}`)} ו-${m(`x = ${num(r2)}`)}?</p>`, mcq:{opts:opts.map(o=>m(o)),correct:opts.indexOf(right)},
+    sol:`${m(`(x ${r1>0?MINUS:'+'} ${Math.abs(r1)})(x ${r2>0?MINUS:'+'} ${Math.abs(r2)}) = 0`)} ← ${m(right)}`}},
+  ()=>{const items=[
+    {c:`"למשוואה ${m('x² = 25')} יש פתרון אחד: 5"`,t:false,s:`גם ${m(`(${MINUS}5)² = 25`)}, לכן יש שני פתרונות: 5 ו-${m(MINUS+'5')}.`},
+    {c:`"למשוואה ${m('x² + 4 = 0')} אין פתרון"`,t:true,s:`${m(`x² = ${MINUS}4`)} – ריבוע של מספר אינו שלילי.`},
+    {c:`"אם אין במשוואה מספר חופשי, כמו ${m('x² − 5x = 0')}, אחד הפתרונות הוא 0"`,t:true,s:`${m('x(x − 5) = 0')} ולכן ${m('x = 0')} או ${m('x = 5')}.`},
+    {c:`"לכל משוואה ריבועית יש שני פתרונות שונים"`,t:false,s:`למשל ל-${m('(x − 3)² = 0')} יש פתרון אחד בלבד.`},
+    {c:`"למשוואה ${m('(x − 4)² = 0')} יש פתרון אחד"`,t:true,s:`רק ${m('x = 4')} מאפס את הסוגריים.`}];
+    const it=pick(items); return {prompt:`<p>האם הטענה נכונה?</p><p>${it.c}</p>`, mcq:{opts:['נכונה','לא נכונה'],correct:it.t?0:1}, sol:it.s}},
+  ()=>{let r1,r2;do{r1=nz(-9,9);r2=nz(-9,9)}while(r1===r2);const f=(a)=>`(x ${a>0?MINUS:'+'} ${Math.abs(a)})`; return {prompt:`<p>פתרו בעזרת פירוק טרינום:</p>`+ml(poly(1,-(r1+r2),r1*r2)+' = 0'), fields:[{label:'פתרונות:',kind:'set',ans:[r1,r2]}], sol:`מספרים שמכפלתם ${m(num(r1*r2))} וסכומם ${m(num(-(r1+r2)))}: ${m(num(-r1))} ו-${m(num(-r2))}. ${m(f(r1)+f(r2)+' = 0')} ← ${m(`x = ${num(r1)} , x = ${num(r2)}`)}`}},
+  ()=>{const a=nz(-6,6),c=R(2,9); return {prompt:`<p>פתרו את המשוואה:</p>`+ml(`(x ${a>0?MINUS:'+'} ${Math.abs(a)})² = ${c*c}`), fields:[{label:'פתרונות:',kind:'set',ans:[a+c,a-c]}], sol:`${m(`x²${term(-2*a,'x',false)} + ${a*a} = ${c*c}`)} ← ${m(poly(1,-2*a,a*a-c*c)+' = 0')} ← ${m(`(x ${a+c>0?MINUS:'+'} ${Math.abs(a+c)})(x ${a-c>0?MINUS:'+'} ${Math.abs(a-c)}) = 0`)} ← ${m(`x = ${num(a+c)} , x = ${num(a-c)}`)}`}},
+  ()=>{const a=R(1,6); let b; do{b=nz(-9,9)}while(b===2*a); return {prompt:`<p>פתרו את המשוואה:</p>`+ml(`(x + ${a})² = ${a*a}${term(b,'x',false)}`), fields:[{label:'פתרונות:',kind:'set',ans:[0,b-2*a]}], sol:`${m(`x² + ${2*a}x + ${a*a} = ${a*a}${term(b,'x',false)}`)} ← ${m(poly(1,2*a-b,0)+' = 0')} ← ${m(`x(x${term(2*a-b,'',false)}) = 0`)} ← ${m(`x = 0 , x = ${num(b-2*a)}`)}`}},
+  ()=>{let m1,m2;do{m1=nz(-9,9);m2=nz(-9,9)}while(m1===m2);return {prompt:`<p>מצאו שני מספרים שסכומם ${m(num(m1+m2))} ומכפלתם ${m(num(m1*m2))}.</p>`, fields:[{label:'המספרים:',kind:'set',ans:[m1,m2]}], sol:`${m(`(${m1>0?'+':''}${num(m1)}) + (${m2>0?'+':''}${num(m2)}) = ${num(m1+m2)}`)}, ${m(`(${m1>0?'+':''}${num(m1)}) · (${m2>0?'+':''}${num(m2)}) = ${num(m1*m2)}`)}. בעזרתם מפרקים: ${m(poly(1,m1+m2,m1*m2)+` = (x ${m1<0?MINUS:'+'} ${Math.abs(m1)})(x ${m2<0?MINUS:'+'} ${Math.abs(m2)})`)}`}},
+ ]},
+ {name:'בעיות מילוליות', intro:'מתרגמים סיפור למשוואה, פותרים ופוסלים פתרון שלא מתאים.', gens:[
+  ()=>{const b=R(2,5),a=R(b+1,9),x=R(b+2,12);const A=(x+a)*(x-b);const other=-(a-b)-x;
+    return {prompt:`<p>לוח בצורת ריבוע שאורך צלעו ${m('x')} ס"מ. את האורך הגדילו ב-${a} ס"מ ואת הרוחב הקטינו ב-${b} ס"מ, והתקבל מלבן ששטחו ${A} סמ"ר.</p>`,
+     fields:[{label:'אורך צלע הריבוע:',kind:'num',ans:x},{label:'הפתרון שנפסל:',kind:'num',ans:other}],
+     sol:`${m(`(x + ${a})(x ${MINUS} ${b}) = ${A}`)} ← ${m(poly(1,a-b,-a*b-A)+' = 0')} ← ${m(`x = ${x}`)} או ${m(`x = ${num(other)}`)}.<br>הפתרון השלילי נפסל כי אורך צלע חייב להיות חיובי.`}},
+  ()=>{const d=R(2,8),w=R(3,12);const A=w*(w+d);
+    return {prompt:`<p>אורכו של מלבן גדול מרוחבו ב-${d} ס"מ. שטח המלבן ${A} סמ"ר.</p>`, fields:[{label:'רוחב המלבן:',kind:'num',ans:w},{label:'היקף המלבן:',kind:'num',ans:2*(2*w+d)}],
+     sol:`${m(`x(x + ${d}) = ${A}`)} ← ${m(poly(1,d,-A)+' = 0')} ← ${m(`x = ${w}`)} (הפתרון השני שלילי).<br>אורך ${w+d}, היקף ${m(`2(${w} + ${w+d}) = ${2*(2*w+d)}`)}`}},
+  ()=>{const a=R(2,5),x=R(3,12);const G=2*a*x+a*a;
+    return {prompt:`<p>צלע של ריבוע היא ${m('x')} ס"מ. הגדילו כל צלע ב-${a} ס"מ, והשטח גדל ב-${G} סמ"ר. מה אורך צלע הריבוע המקורי?</p>`, fields:[{label:'x =',kind:'num',ans:x}],
+     sol:`${m(`(x + ${a})² = x² + ${G}`)} ← ${m(`${2*a}x + ${a*a} = ${G}`)} ← ${m(`x = ${x}`)}. הריבועים מתבטלים – זו משוואה ממעלה ראשונה.`}},
+  ()=>{let a,b,c,d;do{a=R(1,9);b=R(1,9);c=R(1,9);d=a+b-c}while(d<1||a*b<=c*d||c===a||c===b);
+    return {prompt:`<p>אורך מלבן א הוא ${m(`x + ${a}`)} ורוחבו ${m(`x + ${b}`)}. אורך מלבן ב הוא ${m(`x + ${c}`)} ורוחבו ${m(`x + ${d}`)}.</p><p>בכמה סמ"ר שטח מלבן א גדול משטח מלבן ב?</p>`, fields:[{label:'ההפרש:',kind:'num',ans:a*b-c*d}],
+     sol:`${m(`(x + ${a})(x + ${b}) = ${poly(1,a+b,a*b)}`)}<br>${m(`(x + ${c})(x + ${d}) = ${poly(1,c+d,c*d)}`)}<br>האיברים עם ${m('x')} זהים, ולכן ההפרש הוא ${m(`${a*b} ${MINUS} ${c*d} = ${a*b-c*d}`)} לכל ${m('x')}.`}},
+  ()=>{const n=R(4,20); return {prompt:`<p>מכפלה של שני מספרים טבעיים עוקבים היא ${n*(n+1)}. מהו המספר הקטן?</p>`, fields:[{label:'המספר הקטן:',kind:'num',ans:n}], sol:`${m(`x(x + 1) = ${n*(n+1)}`)} ← ${m(poly(1,1,-n*(n+1))+' = 0')} ← ${m(`x = ${n}`)} (הפתרון השני שלילי).`}},
+  ()=>{const w=R(3,10),l=w+R(2,8); return {prompt:`<p>היקף מלבן ${2*(l+w)} ס"מ ושטחו ${l*w} סמ"ר. נסמן את רוחב המלבן ${m('x')}. מהו הרוחב (הצלע הקצרה)?</p>`, fields:[{label:'הרוחב:',kind:'num',ans:w}], sol:`האורך הוא ${m(`${l+w} ${MINUS} x`)}. ${m(`x(${l+w} ${MINUS} x) = ${l*w}`)} ← ${m(poly(1,-(l+w),l*w)+' = 0')} ← ${m(`x = ${w}`)} או ${m(`x = ${l}`)}. הרוחב הוא הצלע הקצרה: ${w}.`}},
+  ()=>{let r=R(3,12),s=R(1,r-1); const k=r-s, c=r*s; return {prompt:`<p>הריבוע של מספר חיובי שווה ל${k===1?'מספר עצמו':`פי ${k} מהמספר`} ועוד ${c}. מהו המספר?</p>`, fields:[{label:'המספר:',kind:'num',ans:r}], sol:`${m(`x² = ${k}x + ${c}`)} ← ${m(poly(1,-k,-c)+' = 0')} ← ${m(`(x ${MINUS} ${r})(x + ${s}) = 0`)} ← ${m(`x = ${r}`)} (הפתרון ${m(MINUS+s)} שלילי).`}},
+  ()=>{const a=R(2,4),x=R(a+3,14); const G=2*a*x-a*a; return {prompt:`<p>צלע של ריבוע היא ${m('x')} ס"מ. הקטינו כל צלע ב-${a} ס"מ, והשטח קטן ב-${G} סמ"ר. מה אורך צלע הריבוע המקורי?</p>`, fields:[{label:'x =',kind:'num',ans:x}], sol:`${m(`(x ${MINUS} ${a})² = x² ${MINUS} ${G}`)} ← ${m(`${MINUS}${2*a}x + ${a*a} = ${MINUS}${G}`)} ← ${m(`x = ${x}`)}`}},
+ ]},
+ {name:'משולש שווה-שוקיים וחפיפה', intro:'זוויות במשולש שווה-שוקיים ובחירת משפט החפיפה המתאים.', gens:[
+  ()=>{const apex=2*R(10,70); return {prompt:figIso('median')+`<p>במשולש ${m('ABC')} נתון ${m('AB = AC')} ו-${m(`∢BAC = ${apex}°`)}. חשבו את ${m('∢ABC')}.</p>`, fields:[{label:'∢ABC =',kind:'num',ans:(180-apex)/2}], sol:`זוויות הבסיס שוות: ${m(`(180° ${MINUS} ${apex}°) / 2 = ${(180-apex)/2}°`)}`}},
+  ()=>{const base=R(35,80); return {prompt:figIso('median')+`<p>במשולש ${m('ABC')} נתון ${m('AB = AC')} ו-${m(`∢ABC = ${base}°`)}. חשבו את זווית הראש ${m('∢BAC')}.</p>`, fields:[{label:'∢BAC =',kind:'num',ans:180-2*base}], sol:`${m(`∢ACB = ${base}°`)}, ולכן ${m(`∢BAC = 180° ${MINUS} 2 · ${base}° = ${180-2*base}°`)}`}},
+  ()=>{const g=R(100,140); return {prompt:figIso('base')+`<p>במשולש ${m('ABC')} נתון ${m('AB = AC')}, ועל הבסיס הנקודות ${m('D')} ו-${m('E')} כך ש-${m('AD = AE')}. נתון ${m(`∢AEC = ${g}°`)}. חשבו את ${m('∢ADE')}.</p>`, fields:[{label:'∢ADE =',kind:'num',ans:180-g}], sol:`${m(`∢AED = 180° ${MINUS} ${g}° = ${180-g}°`)} (זוויות צמודות). ${m('ΔADE')} שווה-שוקיים, ולכן ${m(`∢ADE = ${180-g}°`)}.`}},
+  ()=>{const sc=pick([
+    {f:'base',t:`${m('AB = AC')}, הנקודות ${m('D')} ו-${m('E')} על ${m('BC')} כך ש-${m('BD = CE')}. לפי איזה משפט ${m('ΔABD ≅ ΔACE')}?`,c:0,s:`${m('AB = AC')}, ${m('∢B = ∢C')} (זוויות בסיס), ${m('BD = CE')} – צ.ז.צ`},
+    {f:'median',t:`${m('AB = AC')} ו-${m('D')} אמצע ${m('BC')}. לפי איזה משפט ${m('ΔABD ≅ ΔACD')}?`,c:1,s:`${m('AB = AC')}, ${m('BD = DC')}, ${m('AD')} משותפת – צ.צ.צ`},
+    {f:'sides',t:`${m('AB = AC')}, ${m('D')} על ${m('AB')} ו-${m('E')} על ${m('AC')} כך ש-${m('AD = AE')}. לפי איזה משפט ${m('ΔABE ≅ ΔACD')}?`,c:0,s:`${m('AB = AC')}, ${m('∢A')} משותפת, ${m('AE = AD')} – צ.ז.צ`}]);
+    return {prompt:figIso(sc.f)+`<p>${sc.t}</p>`, mcq:{opts:['צ.ז.צ (צלע, זווית, צלע)','צ.צ.צ (צלע, צלע, צלע)','ז.צ.ז (זווית, צלע, זווית)'],correct:sc.c}, sol:sc.s}},
+  ()=>{return {prompt:figIso('base')+`<p>בהוכחה כתבו את הטענה ${m('∢B = ∢C')}. איזה נימוק מתאים לה, אם נתון ${m('AB = AC')}?</p>`, mcq:{opts:['במשולש שווה-שוקיים זוויות הבסיס שוות','זוויות קודקודיות שוות','זוויות מתאימות במשולשים חופפים','סכום הזוויות במשולש 180°'],correct:0}, sol:'במשולש שווה-שוקיים זוויות הבסיס שוות. (זוויות מתאימות במשולשים חופפים אפשר לציין רק אחרי שהוכחנו חפיפה.)'}},
+  ()=>{const k=pick([1,2,3,4,7,8]); const base=180/(k+2); return {prompt:figIso('median')+`<p>במשולש שווה-שוקיים ${m('ABC')} (${m('AB = AC')}) זווית הראש ${m('∢A')} גדולה פי ${k===1?'1 (שווה)':k} מכל אחת מזוויות הבסיס. חשבו את זווית הבסיס.</p>`, fields:[{label:'∢B =',kind:'num',ans:base}], sol:`נסמן זווית בסיס ${m('x')}: ${m(`x + x + ${k===1?'':k}x = 180°`)} ← ${m(`x = ${base}°`)}`}},
+  ()=>{const h=R(10,40); return {prompt:figIso('median')+`<p>במשולש ${m('ABC')} נתון ${m('AB = AC')}, ו-${m('AD')} תיכון לבסיס. נתון ${m(`∢BAD = ${h}°`)}. חשבו את ${m('∢ABC')}.</p>`, fields:[{label:'∢ABC =',kind:'num',ans:90-h}], sol:`התיכון לבסיס במשולש שווה-שוקיים מאונך לבסיס: ${m('∢ADB = 90°')}. לכן ${m(`∢ABC = 180° ${MINUS} 90° ${MINUS} ${h}° = ${90-h}°`)}`}},
+  ()=>{return {prompt:figIso('base')+`<p>אחרי שהוכחנו ${m('ΔABD ≅ ΔACE')} כתבנו ${m('AD = AE')}. מה הנימוק?</p>`, mcq:{opts:['צלעות מתאימות במשולשים חופפים','נתון','במשולש שווה-שוקיים השוקיים שוות','זוויות הבסיס שוות'],correct:0}, sol:'את השוויון ${AD = AE} קיבלנו מהחפיפה: צלעות מתאימות במשולשים חופפים שוות.'.replace('${AD = AE}',m('AD = AE'))}},
+  ()=>{const e=R(100,150); return {prompt:figIso('median')+`<p>במשולש ${m('ABC')} נתון ${m('AB = AC')}. הזווית החיצונית ליד הקודקוד ${m('B')} (בהמשך הצלע ${m('CB')}) היא ${m(`${e}°`)}. חשבו את זווית הראש ${m('∢BAC')}.</p>`, fields:[{label:'∢BAC =',kind:'num',ans:180-2*(180-e)}], sol:`${m(`∢ABC = 180° ${MINUS} ${e}° = ${180-e}°`)} (זוויות צמודות), ${m(`∢ACB = ${180-e}°`)}, ולכן ${m(`∢BAC = 180° ${MINUS} 2 · ${180-e}° = ${180-2*(180-e)}°`)}`}},
+ ]},
+ {name:'דלתון ופיתגורס', intro:'תכונות האלכסונים בדלתון, ומשפט פיתגורס במשולשים שנוצרים.', gens:[
+  ()=>{const [p,q,h]=pick(TRIPLES);return {prompt:figKite(p,p*1.8,q)+`<p>${m('ABCD')} דלתון (${m('AB = AD')}, ${m('CB = CD')}). האלכסונים נפגשים ב-${m('O')}. נתון: ${m(`BD = ${2*q}`)}, ${m(`AO = ${p}`)}.</p>`,
+    fields:[{label:'BO =',kind:'num',ans:q},{label:'AB =',kind:'num',ans:h}], sol:`בדלתון האלכסון הראשי חוצה את המשני: ${m(`BO = ${q}`)}. פיתגורס: ${m(`AB² = ${p}² + ${q}² = ${h*h}`)} ← ${m(`AB = ${h}`)}`}},
+  ()=>{const [t1,t2]=pick(PAIRS); const q=t1[1], ao=t1[0], co=t2[0], ab=t1[2], bc=t2[2]; return {prompt:figKite(ao,co,q)+`<p>בדלתון ${m('ABCD')} (${m('AB = AD')}, ${m('CB = CD')}) האלכסונים נפגשים ב-${m('O')}. נתון: ${m(`AO = ${ao}`)}, ${m(`CO = ${co}`)}, ${m(`BD = ${2*q}`)}.</p>`,
+    fields:[{label:'AB =',kind:'num',ans:ab},{label:'BC =',kind:'num',ans:bc},{label:'היקף הדלתון:',kind:'num',ans:2*(ab+bc)}], sol:`${m(`BO = ${q}`)} (האלכסון הראשי חוצה את המשני). ${m(`AB = √(${ao}² + ${q}²) = ${ab}`)}, ${m(`BC = √(${co}² + ${q}²) = ${bc}`)}, היקף ${m(`2(${ab} + ${bc}) = ${2*(ab+bc)}`)}`}},
+  ()=>{const [p,q,h]=pick(TRIPLES);return {prompt:figKite(p,p*2,q)+`<p>בדלתון ${m('ABCD')} (${m('AB = AD')}) נתון ${m(`AB = ${h}`)} ו-${m(`BD = ${2*q}`)}. חשבו את ${m('AO')}.</p>`,
+    fields:[{label:'AO =',kind:'num',ans:p}], sol:`${m(`BO = ${q}`)}, ${m(`AO² = ${h}² ${MINUS} ${q}² = ${p*p}`)} ← ${m(`AO = ${p}`)}`}},
+  ()=>{const [t1,t2]=pick(PAIRS); const q=t1[1], ac=t1[0]+t2[0]; return {prompt:figKite(t1[0],t2[0],q)+`<p>בדלתון ${m('ABCD')} אורכי האלכסונים: ${m(`AC = ${ac}`)}, ${m(`BD = ${2*q}`)}. חשבו את שטח הדלתון.</p><p class="note">רמז: האלכסון ${m('AC')} מחלק את הדלתון לשני משולשים חופפים, והגובה של כל אחד מהם הוא ${m('BO')}.</p>`,
+    fields:[{label:'שטח:',kind:'num',ans:ac*q}], sol:`${m(`BO = ${q}`)}. שטח כל משולש: ${m(`${ac} · ${q} / 2 = ${ac*q/2}`)}, ושני המשולשים יחד: ${m(String(ac*q))}`}},
+  ()=>{const [p,q,h]=pick(TRIPLES); return {prompt:figKite(p,p*2,q)+`<p>בדלתון ${m('ABCD')} (${m('AB = AD')}) נתון ${m(`AB = ${h}`)} ו-${m(`AO = ${p}`)}. חשבו את אורך האלכסון ${m('BD')}.</p>`,
+    fields:[{label:'BD =',kind:'num',ans:2*q}], sol:`${m(`BO² = ${h}² ${MINUS} ${p}² = ${q*q}`)} ← ${m(`BO = ${q}`)}. האלכסון הראשי חוצה את המשני, ולכן ${m(`BD = ${2*q}`)}`}},
+  ()=>{const P=pick([[[6,8,10],[8,15,17]],[[5,12,13],[12,16,20]],[[9,12,15],[12,35,37]],[[15,20,25],[20,21,29]],[[6,8,10],[8,6,10]].slice(0,0).length?[[6,8,10],[15,8,17]]:[[6,8,10],[15,8,17]]]);
+    let [t1,t2]=P; const q=t1[1]; const ao=t1[0], co=(t2[0]===q?t2[1]:t2[0]); const ab=t1[2], bc=t2[2];
+    return {prompt:figKite(ao,co,q)+`<p>בדלתון ${m('ABCD')} (${m('AB = AD')}, ${m('CB = CD')}) נתון: ${m(`AB = ${ab}`)}, ${m(`BC = ${bc}`)}, ${m(`BD = ${2*q}`)}. חשבו את האלכסון ${m('AC')}.</p>`, fields:[{label:'AC =',kind:'num',ans:ao+co}], sol:`${m(`BO = ${q}`)}. ${m(`AO = √(${ab}² ${MINUS} ${q}²) = ${ao}`)}, ${m(`CO = √(${bc}² ${MINUS} ${q}²) = ${co}`)} ← ${m(`AC = ${ao+co}`)}`}},
+  ()=>{const a=2*R(25,60), c=2*R(20,45); const b=(360-a-c)/2; return {prompt:figKite(5,9,6)+`<p>בדלתון ${m('ABCD')} (${m('AB = AD')}, ${m('CB = CD')}) נתון ${m(`∢BAD = ${a}°`)} ו-${m(`∢BCD = ${c}°`)}. חשבו את ${m('∢ABC')}.</p>`,
+    fields:[{label:'∢ABC =',kind:'num',ans:b}], sol:`בדלתון ${m('∢ABC = ∢ADC')} (מחפיפת ${m('ΔABC ≅ ΔADC')}). סכום הזוויות במרובע ${m('360°')}: ${m(`(360° ${MINUS} ${a}° ${MINUS} ${c}°) / 2 = ${b}°`)}`}},
+  ()=>{const it=pick([
+    {t:'בדלתון:',o:['האלכסון הראשי חוצה את האלכסון המשני ומאונך לו','שני האלכסונים חוצים זה את זה','האלכסונים שווים זה לזה','האלכסונים מקבילים'],s:'בדלתון האלכסון הראשי (בין הקודקודים שבהם נפגשות הצלעות השוות) חוצה את המשני ומאונך לו.'},
+    {t:`בדלתון ${m('ABCD')} שבו ${m('AB = AD')} ו-${m('CB = CD')}, לפי איזה משפט ${m('ΔABC ≅ ΔADC')}?`,o:['צ.צ.צ','צ.ז.צ','ז.צ.ז'],s:`${m('AB = AD')}, ${m('CB = CD')}, ${m('AC')} צלע משותפת – צ.צ.צ`},
+    {t:`בדלתון ${m('ABCD')} שבו ${m('AB = AD')} ו-${m('CB = CD')}, איזה זוג זוויות שוות בוודאות?`,o:[m('∢ABC = ∢ADC'),m('∢BAD = ∢BCD'),m('∢ABC = ∢BCD')],s:`מהחפיפה ${m('ΔABC ≅ ΔADC')}: ${m('∢ABC = ∢ADC')}.`}]);
+    return {prompt:`<p>${it.t}</p>`, mcq:{opts:it.o,correct:0}, sol:it.s}},
+  ()=>{const [p,q,h]=pick(TRIPLES);return {prompt:`<p>במשולש ישר-זווית אורכי הניצבים ${p} ס"מ ו-${q} ס"מ. חשבו את אורך היתר.</p>`, fields:[{label:'היתר:',kind:'num',ans:h}], sol:`${m(`c² = ${p}² + ${q}² = ${h*h}`)} ← ${m(`c = ${h}`)}`}},
+  ()=>{const [p,q,h]=pick(TRIPLES);return {prompt:`<p>במשולש ישר-זווית היתר ${h} ס"מ ואחד הניצבים ${p} ס"מ. חשבו את אורך הניצב השני.</p>`, fields:[{label:'הניצב השני:',kind:'num',ans:q}], sol:`${m(`b² = ${h}² ${MINUS} ${p}² = ${q*q}`)} ← ${m(`b = ${q}`)}`}},
+ ]},
+];
+
+// ---------- state & rendering ----------
+let SENT=0; try{SENT=+localStorage.getItem('rev9sent')||0}catch(e){}
+// ---- שמירת ההתקדמות בדפדפן: נמחקת רק בלחיצה על "ניסיון חדש" ----
+const SAVE_KEY='rev9progress', SAVE_SIG='v1|'+TOPICS.map(t=>t.gens.length).join(',');
+const fresh=()=>TOPICS.map(t=>t.gens.map(g=>({q:g(),status:null,earned:false,sawSol:false,locked:false,ui:null})));
+let saved=null; try{saved=JSON.parse(localStorage.getItem(SAVE_KEY)||'null')}catch(e){}
+if(!saved||saved.sig!==SAVE_SIG||!Array.isArray(saved.state)||saved.state.length!==TOPICS.length||saved.state.some((a,i)=>!Array.isArray(a)||a.length!==TOPICS[i].gens.length)) saved=null;
+let state=saved?saved.state:fresh(), cur=saved&&saved.cur<TOPICS.length?saved.cur:0, ATTEMPT=saved?.attempt||1, SUBMITTED=saved?!!saved.submitted:SENT>0;
+function save(){ try{localStorage.setItem(SAVE_KEY,JSON.stringify({sig:SAVE_SIG,attempt:ATTEMPT,submitted:SUBMITTED,cur,state}))}catch(e){} }
+function saveCard(ti,qi){ const el=document.getElementById(`c${ti}_${qi}`); if(!el) return; const ui=state[ti][qi].ui={vals:{},cls:{}};
+  const c=x=>x.classList.contains('ok')?'ok':x.classList.contains('bad')?'bad':'';
+  el.querySelectorAll('input').forEach(i=>{ui.vals[i.id]=i.value; ui.cls[i.id]=c(i);});
+  const sel=el.querySelector('.opt[aria-pressed=true]'); if(sel){ui.sel=+sel.dataset.k; ui.selc=c(sel);}
+  const fb=el.querySelector('.fb'); ui.fb=fb.textContent; ui.fbc=fb.className; ui.bad=el.classList.contains('bad'); save(); }
+function restoreCard(ti,qi){ const el=document.getElementById(`c${ti}_${qi}`), ui=state[ti][qi].ui; if(!el||!ui||!ui.vals) return;
+  const fb=el.querySelector('.fb'); fb.textContent=ui.fb||''; fb.className=ui.fbc||'fb'; if(ui.bad) el.classList.add('bad');
+  if(ui.sel!=null){ const o=el.querySelector(`.opt[data-k="${ui.sel}"]`); if(o){o.setAttribute('aria-pressed','true'); if(ui.selc) o.classList.add(ui.selc);} }
+  el.querySelectorAll('input').forEach(i=>{ if(ui.vals[i.id]!=null) i.value=ui.vals[i.id]; if(ui.cls&&ui.cls[i.id]) i.classList.add(ui.cls[i.id]); if(i.classList.contains('wide')) i.dispatchEvent(new Event('input')); }); }
+save();
+const $=id=>document.getElementById(id);
+function tabs(){ $('topics').innerHTML=TOPICS.map((t,i)=>{const ok=state[i].filter(s=>s.earned).length;return `<button role="tab" id="tab${i}" aria-selected="${i===cur}" data-i="${i}">${t.name}<span class="cnt m">${ok}/${t.gens.length}</span></button>`}).join('');
+  $('topics').querySelectorAll('button').forEach(b=>b.onclick=()=>{cur=+b.dataset.i;save();render();window.scrollTo({top:0});}); }
+function score(){ if(typeof renderSum==='function'&&document.getElementById('sum')) renderSum(); const all=state.flat(); const ok=all.filter(s=>s.earned).length; $('scoreTxt').textContent=`${ok} / ${all.length} נכונות`; $('scoreBar').style.width=(100*ok/all.length)+'%'; }
+function cardHTML(ti,qi){ const st=state[ti][qi], q=st.q; let p=q.prompt, inner='';
+  if(q.boxes) p=p.replace(/\[\[(\d)\]\]/g,(_,k)=>`<input class="box" inputmode="decimal" id="b${ti}_${qi}_${k}" aria-label="משבצת ${+k+1}">`);
+  if(q.fields) inner=`<div class="fields">${q.fields.some(f=>f.kind==='set')?`<p class="how">כמה פתרונות? כותבים את כולם עם פסיק ביניהם, למשל: <span class="m">2, −3</span></p>`:''}${q.fields.some(f=>f.kind==='expr')?`<p class="how">כותבים את הביטוי המפושט, למשל: <span class="m">3x² − 2x + 1</span> </p><p class="how">את <span class="m">x</span> ואת החזקה <span class="m">²</span> אפשר לכתוב בלחיצה על הכפתורים שליד התיבה. לחלופין אפשר להקליד חזקה עם הסימן <span class="m">^</span>, למשל <span class="m">x^2</span>.</p>`:''}${q.fields.map((f,k)=>`<div class="field${/[A-Za-z∢]/.test(f.label)?' ltr':''}"${/[A-Za-z∢]/.test(f.label)?' dir="ltr"':''}><label for="f${ti}_${qi}_${k}">${f.label.replace(/([A-Za-z∢=]+[A-Za-z ∢=]*)/g,'<span class="m">$1</span>')}</label><input id="f${ti}_${qi}_${k}" class="${f.kind==='expr'?'wide':''}" inputmode="${f.kind==='set'||f.kind==='expr'?'text':'decimal'}" autocomplete="off" >${f.kind==='expr'?`<span class="prev m" id="p${ti}_${qi}_${k}" aria-live="polite"></span><span class="keys"><button type="button" class="key" data-ins="x" data-for="f${ti}_${qi}_${k}">x</button><button type="button" class="key" data-ins="²" data-for="f${ti}_${qi}_${k}">²</button></span>`:''}</div>`).join('')}</div>`;
+  if(q.mcq) inner=`<div class="opts" role="group">${q.mcq.opts.map((o,k)=>`<button class="opt" type="button" aria-pressed="false" data-k="${k}">${o}</button>`).join('')}</div>`;
+  const stTxt=st.earned?'<span class="state ok">נקודה ✓</span>':'';
+  return `<article class="card ${st.earned?'ok':''}" id="c${ti}_${qi}"><div class="qhead"><span class="qn">שאלה ${qi+1}</span>${stTxt}</div>
+   <div class="prompt">${p}</div>${inner}
+   <div class="actions"><button class="btn" data-act="check">בדיקה</button><button class="btn ghost" data-act="sol" hidden>פתרון</button><button class="btn ghost" data-act="new">שאלה דומה</button></div>
+   <p class="fb" aria-live="polite"></p><div class="sol" hidden><b>פתרון: </b>${q.sol}</div></article>`; }
+function bind(ti,qi){ const el=$(`c${ti}_${qi}`), st=state[ti][qi], q=st.q;
+  if(q.mcq) el.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{el.querySelectorAll('.opt').forEach(x=>{x.setAttribute('aria-pressed','false');x.classList.remove('ok','bad')});b.setAttribute('aria-pressed','true');});
+  el.querySelectorAll('.key').forEach(k=>k.onclick=()=>{const i=document.getElementById(k.dataset.for);const p=i.selectionStart??i.value.length;i.value=i.value.slice(0,p)+k.dataset.ins+i.value.slice(i.selectionEnd??p);i.focus();i.setSelectionRange(p+1,p+1);});
+  el.querySelectorAll('input.wide').forEach(i=>{const pv=document.getElementById('p'+i.id.slice(1));const up=()=>{pv.textContent=i.value.trim()?('→ '+i.value.replace(/\^2/g,'²').replace(/\^1/g,'').replace(/-/g,'−').replace(/\*/g,'·')):'';};i.addEventListener('input',up);el.querySelectorAll('.key').forEach(k=>k.addEventListener('click',up));});
+  el.querySelector('[data-act=check]').onclick=()=>{check(ti,qi);saveCard(ti,qi);};
+  el.querySelector('[data-act=sol]').onclick=()=>{const s=el.querySelector('.sol');s.hidden=!s.hidden; if(!s.hidden&&!st.earned&&!st.sawSol){st.sawSol=true; s.insertAdjacentHTML('afterbegin','<p class="how" style="margin-bottom:6px">פתחתם את הפתרון, ולכן על השאלה הזו לא תתקבל נקודה. כדי לקבל נקודה לחצו "שאלה דומה" ופתרו בעצמכם.</p>');}};
+  el.querySelector('[data-act=new]').onclick=()=>{state[ti][qi]={q:TOPICS[ti].gens[qi](),status:null,earned:st.earned,sawSol:false,locked:false,ui:null};el.outerHTML=cardHTML(ti,qi);bind(ti,qi);tabs();score();save();};
+  el.querySelectorAll('input').forEach(i=>i.addEventListener('keydown',e=>{if(e.key==='Enter'){check(ti,qi);saveCard(ti,qi);}}));
+  restoreCard(ti,qi);
+  el.querySelectorAll('input').forEach(i=>i.addEventListener('input',()=>saveCard(ti,qi)));
+  el.querySelectorAll('.key,.opt').forEach(b=>b.addEventListener('click',()=>saveCard(ti,qi))); }
+function check(ti,qi){ const el=$(`c${ti}_${qi}`), st=state[ti][qi], q=st.q; let ok=true, empty=false;
+  if(q.boxes) q.boxes.forEach((a,k)=>{const i=$(`b${ti}_${qi}_${k}`);const v=parseNum(i.value);if(isNaN(v))empty=true;const g=eq(v,a);i.classList.toggle('ok',g);i.classList.toggle('bad',!g);ok=ok&&g;});
+  if(q.fields) q.fields.forEach((f,k)=>{const i=$(`f${ti}_${qi}_${k}`);let g;if(i.value.trim()==='')empty=true;
+    if(f.kind==='set') g=sameSet(parseSet(i.value),f.ans); else if(f.kind==='expr') g=samePoly(parsePoly(i.value),f.ans); else g=eq(parseNum(i.value),f.ans);
+    i.classList.toggle('ok',g);i.classList.toggle('bad',!g);ok=ok&&g;});
+  if(q.mcq){const sel=el.querySelector('.opt[aria-pressed=true]');if(!sel){empty=true;ok=false}else{const g=+sel.dataset.k===q.mcq.correct;sel.classList.toggle('ok',g);sel.classList.toggle('bad',!g);ok=g;}}
+  const fb=el.querySelector('.fb');
+  if(empty&&!ok){fb.className='fb bad';fb.textContent='חסרה תשובה – מלאו את כל התיבות ובדקו שוב.';return;}
+  let msg, good=ok;
+  if(SUBMITTED){ good=ok; msg=ok?'נכון! (התוצאות כבר נשלחו – זה תרגול.)':'לא נכון. נסו שוב או לחצו "שאלה דומה".'; }
+  else if(st.earned){ msg=ok?'נכון! (הנקודה על השאלה הזו כבר נשמרה – זה תרגול נוסף.)':'לא נכון. הנקודה שכבר קיבלתם על השאלה נשמרת.'; }
+  else if(st.locked){ good=false; msg='בשאלה אמריקאית יש ניסיון אחד לנקודה. לחצו "שאלה דומה" ונסו שוב.'; }
+  else if(ok&&st.sawSol){ good=false; msg='נכון, אבל פתחתם את הפתרון. לחצו "שאלה דומה" ופתרו בעצמכם כדי לקבל את הנקודה.'; }
+  else if(ok){ st.earned=true; msg='נכון! הנקודה נשמרה.'; }
+  else if(q.mcq){ st.locked=true; msg='לא נכון. בשאלה אמריקאית יש ניסיון אחד – לחצו "שאלה דומה" ונסו שוב על הנקודה.'; }
+  else { msg='עדיין לא. בדקו את החישוב ונסו שוב.'; }
+  st.status=ok;
+  fb.className='fb '+(good?'ok':'bad'); fb.textContent=msg;
+  el.classList.toggle('ok',!!st.earned);el.classList.toggle('bad',!ok&&!st.earned);
+  const qh=el.querySelector('.qhead');qh.querySelector('.state')?.remove(); if(st.earned) qh.insertAdjacentHTML('beforeend','<span class="state ok">נקודה ✓</span>');
+  tabs();score(); }
+function render(){ tabs(); $('intro').textContent=TOPICS[cur].intro; $('cards').innerHTML=TOPICS[cur].gens.map((_,qi)=>cardHTML(cur,qi)).join(''); TOPICS[cur].gens.forEach((_,qi)=>bind(cur,qi)); score(); }
+try{const n=localStorage.getItem('rev9name');if(n)$('sname').value=n;}catch(e){}
+$('sname').addEventListener('input',e=>{try{localStorage.setItem('rev9name',e.target.value)}catch(_){}});
+// ---------- sending results ----------
+const ENDPOINT='https://script.google.com/macros/s/AKfycbwOCUS0DQUis5ocWq7NMWdr0L7qzMalKkZM4H_YvDHw7G-0Ntv6bMLCzU_w6NTjLzBT/exec'; // כתובת ה-Web App של Google Apps Script
+function summary(){ const topics=TOPICS.map((t,i)=>({name:t.name,ok:state[i].filter(s=>s.earned).length,total:t.gens.length}));
+  const ok=topics.reduce((a,b)=>a+b.ok,0), total=topics.reduce((a,b)=>a+b.total,0); return {topics,ok,total,pct:Math.round(100*ok/total)}; }
+function renderSum(){ const s=summary(); $('sum').innerHTML=s.topics.map(t=>`<li><span>${t.name}</span><span class="m">${t.ok} / ${t.total}</span></li>`).join('')+`<li class="tot"><span>סה"כ</span><span class="m">${s.ok} / ${s.total} (${s.pct}%)</span></li>`; }
+$('sendBtn').onclick=async()=>{ const msg=$('sendMsg'); const name=$('sname').value.trim(), cls=$('sclass').value.trim(); const t=document.querySelector('input[name=teacher]:checked');
+  if(!name){msg.className='fb bad';msg.textContent='כתבו את השם שלכם למעלה לפני השליחה.';$('sname').focus();return;}
+  if(!t){msg.className='fb bad';msg.textContent='בחרו את המורה שלכם למעלה לפני השליחה.';return;}
+  if(!ENDPOINT){msg.className='fb bad';msg.textContent='שליחת התוצאות עוד לא הופעלה. צלמו את המסך והראו למורה.';return;}
+  const b0=$('sendBtn'); if(!SUBMITTED&&!b0.dataset.confirm){ b0.dataset.confirm='1'; b0.textContent='כן, לשלוח עכשיו'; const s0=summary(); msg.className='fb bad'; msg.textContent=`בטוחים? פתרתם ${s0.ok} מתוך ${s0.total}. המורה יראה את התוצאה הזו. לחצו שוב לאישור.`; return; }
+  const s=summary(); const n=SENT+1; const tag=n>1?` – שליחה ${n}`+(ATTEMPT>1?` (ניסיון ${ATTEMPT})`:' (אחרי פתרונות)'):''; const payload={teacher:t.value,name:name.slice(0,40)+tag,cls,pct:s.pct,ok:s.ok,total:s.total,topics:s.topics.map(x=>`${x.ok}/${x.total}`)};
+  const b=$('sendBtn'); b.disabled=true; msg.className='fb'; msg.textContent='שולח...';
+  try{ await fetch(ENDPOINT,{method:'POST',mode:'no-cors',body:JSON.stringify(payload)});
+    SUBMITTED=true; SENT=n; try{localStorage.setItem('rev9sent',n)}catch(_){} save(); b.textContent='שליחה נוספת';
+    msg.className='fb ok'; msg.textContent=`נשלח למורה ${t.value==='arik'?'אריק בוריסי':'ורד ג׳הנפרד'}: ${s.ok} מתוך ${s.total} (${s.pct}%).`+(n>1?` (שליחה מספר ${n})`:''); }
+  catch(e){ msg.className='fb bad'; msg.textContent='השליחה לא הצליחה. בדקו שיש אינטרנט ונסו שוב.'; if(!SUBMITTED){b.dataset.confirm=''; b.textContent='שליחת התוצאות';} }
+  finally{ b.disabled=false; } };
+if(SUBMITTED) $('sendBtn').textContent='שליחה נוספת';
+function restore(){ try{ const c=localStorage.getItem('rev9class'); if(c)$('sclass').value=c; const t=localStorage.getItem('rev9teacher'); if(t&&$('t_'+t))$('t_'+t).checked=true; }catch(e){} }
+$('sclass').addEventListener('input',e=>{try{localStorage.setItem('rev9class',e.target.value)}catch(_){}});
+document.querySelectorAll('input[name=teacher]').forEach(r=>r.addEventListener('change',e=>{try{localStorage.setItem('rev9teacher',e.target.value)}catch(_){}}));
+$('resetBtn').onclick=()=>{ const b=$('resetBtn'), msg=$('sendMsg');
+  if(!b.dataset.confirm){ b.dataset.confirm='1'; b.textContent='כן, להתחיל מחדש'; msg.className='fb bad'; msg.textContent='בטוחים? כל התשובות והנקודות בניסיון הזה יימחקו ויופיעו שאלות חדשות. לחצו שוב לאישור.'; return; }
+  b.dataset.confirm=''; b.textContent='ניסיון חדש';
+  state=fresh(); cur=0; ATTEMPT++; SUBMITTED=false; try{localStorage.removeItem(SAVE_KEY)}catch(e){} save();
+  const sb=$('sendBtn'); sb.dataset.confirm=''; sb.textContent='שליחת התוצאות';
+  msg.className='fb ok'; msg.textContent='התחלתם ניסיון חדש. בהצלחה!'; render(); window.scrollTo({top:0}); };
+restore();
+render();
+</script>

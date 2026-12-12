@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>בוחן – הסרת סוגריים במספרים מכוונים</title>
+<style>
+  *{box-sizing:border-box}
+  body{margin:0;font-family:"Segoe UI",Arial,sans-serif;background:#f3f6fb;color:#1d2433;direction:rtl}
+  .wrap{max-width:760px;margin:0 auto;padding:16px 14px 70px}
+  h1{font-size:1.5rem;text-align:center;margin:8px 0 4px;color:#1f3b73}
+  .sub{text-align:center;color:#5b6475;margin:0 0 14px}
+  .card{background:#fff;border-radius:14px;box-shadow:0 2px 8px rgba(30,50,90,.08);padding:16px;margin-bottom:14px}
+  label{display:block;font-weight:600;margin:8px 0 4px}
+  input.txt{width:100%;padding:10px;border:1.5px solid #c9d2e3;border-radius:10px;font-size:1rem}
+  .row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+  @media(max-width:560px){.row3{grid-template-columns:1fr}}
+  .btn{background:#2f5fd0;color:#fff;border:0;border-radius:10px;padding:12px 20px;font-size:1.05rem;cursor:pointer;font-weight:600}
+  .btn:disabled{background:#9aa7c4;cursor:not-allowed}
+  .btn.sec{background:#e7ecf7;color:#1f3b73}
+  .center{text-align:center}
+  /* reminder */
+  .rem h2{margin:0 0 10px;font-size:1.15rem;color:#1f3b73}
+  .rules{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  @media(max-width:560px){.rules{grid-template-columns:1fr}}
+  .rule{border-radius:12px;padding:8px 10px;display:flex;align-items:center;justify-content:space-between;gap:8px}
+  .rule.pos{background:#e8f6ec;border:1.5px solid #8fd1a2}
+  .rule.neg{background:#fdeceb;border:1.5px solid #f0a39d}
+  .rule .words{font-weight:600;font-size:.95rem}
+  .rule svg{direction:ltr;flex-shrink:0}
+  .ex{direction:ltr;text-align:center;margin-top:12px;background:#f6f8fd;border-radius:10px;padding:10px;font-size:1.1rem}
+  .ex small{display:block;direction:rtl;color:#5b6475;font-size:.85rem;margin-bottom:4px}
+  .plus{color:#1d8a3f;font-weight:700}.minus{color:#d13c31;font-weight:700}
+  /* questions */
+  .q h3{margin:0 0 8px;font-size:1.05rem;display:flex;justify-content:space-between}
+  .q h3 .pts{font-weight:400;color:#5b6475;font-size:.95rem}
+  .expr{direction:ltr;text-align:left;font-size:1.35rem;font-weight:600;letter-spacing:.5px;margin:12px 0;font-family:"Cambria Math","Segoe UI",Arial,sans-serif}
+  .ansline{direction:ltr;display:flex;align-items:center;gap:8px}
+  .ansline input{flex:1;direction:ltr;text-align:left;font-size:1.3rem;padding:10px;border:2px solid #c9d2e3;border-radius:10px;font-family:"Cambria Math","Segoe UI",Arial,sans-serif}
+  .ansline input:focus{outline:none;border-color:#2f5fd0}
+  .pad{direction:ltr;display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+  .pad button{min-width:42px;height:40px;border-radius:9px;border:1.5px solid #c9d2e3;background:#fff;font-size:1.15rem;cursor:pointer}
+  .pad button.op{background:#eef2fb;font-weight:700}
+  .pad button.del{background:#fff4e5}
+  .bonus{border:2px dashed #e0a800;background:#fffbea}
+  .res-ok{color:#1d8a3f;font-weight:700}.res-bad{color:#d13c31;font-weight:700}
+  .score{font-size:2.4rem;font-weight:800;text-align:center;color:#1f3b73;margin:6px 0}
+  table.rt{width:100%;border-collapse:collapse;margin-top:10px}
+  table.rt td{padding:8px;border-bottom:1px solid #e5e9f2}
+  .modal{position:fixed;inset:0;background:rgba(10,20,40,.45);display:none;align-items:center;justify-content:center;padding:16px;z-index:9}
+  .modal .box{background:#fff;border-radius:14px;padding:20px;max-width:420px;text-align:center}
+  .err{color:#d13c31;font-weight:600;margin-top:8px;min-height:1.2em}
+  footer{position:fixed;bottom:0;left:0;right:0;text-align:center;font-size:.78rem;color:#8b93a5;background:rgba(243,246,251,.92);padding:6px}
+  .hidden{display:none}
+</style>
+</head>
+<body>
+<!-- Netlify static form for detection -->
+<form hidden method='post' name='removing-parentheses-z'><input type='hidden' name='form-name' value='removing-parentheses-z' />
+  <input name="bot-field"><input name="שם_פרטי"><input name="שם_משפחה"><input name="כיתה">
+  <input name="ציון"><input name="בונוס"><input name="ניסיון">
+  <input name="ש1"><input name="ש2"><input name="ש3"><input name="ש4"><input name="ש5"><input name="ש_בונוס">
+  <textarea name="פירוט"></textarea>
+</form>
+
+<div class="wrap">
+  <h1>בוחן: הסרת סוגריים במספרים מכוונים</h1>
+  <p class="sub">כיתה ז' · 5 תרגילים + בונוס</p>
+
+  <!-- start screen -->
+  <div id="start" class="card">
+    <div class="row3">
+      <div><label for="fn">שם פרטי</label><input id="fn" class="txt" autocomplete="off"></div>
+      <div><label for="ln">שם משפחה</label><input id="ln" class="txt" autocomplete="off"></div>
+      <div><label for="cl">כיתה</label><input id="cl" class="txt" autocomplete="off" placeholder="למשל: ז'5"></div>
+    </div>
+    <div class="err" id="startErr"></div>
+    <div class="center"><button class="btn" id="goBtn">התחלת הבוחן</button></div>
+  </div>
+
+  <div id="quiz" class="hidden">
+    <div class="card center" style="font-weight:700;font-size:1.15rem;color:#1f3b73">בהצלחה!</div>
+
+    <!-- reminder -->
+    <div class="card rem">
+      <h2>תזכורת: איך מסירים סוגריים</h2>
+      <div class="rules" id="rules"></div>
+      <div class="ex">
+        <small>דוגמה:</small>
+        (<span class="plus">+</span>6) <span class="minus">−</span> (<span class="minus">−</span>2) &nbsp;→&nbsp; 6 <span class="plus">+</span> 2
+      </div>
+    </div>
+
+    <div class="card" style="color:#5b6475">
+      רשמו כל תרגיל <b>ללא סוגריים</b>. אין צורך לפתור (חוץ מהבונוס).<br>
+      אפשר להקליד במקלדת או ללחוץ על הכפתורים. מינוס מקלידים עם המקש "-".
+    </div>
+
+    <div id="qs"></div>
+
+    <div class="center"><button class="btn" id="submitBtn">הגשה סופית</button></div>
+  </div>
+
+  <div id="result" class="hidden">
+    <div class="card">
+      <div class="center" id="resName" style="font-weight:600"></div>
+      <div class="score" id="resScore"></div>
+      <div class="center" id="resBonus"></div>
+      <table class="rt" id="resTable"></table>
+      <div class="center" id="sendMsg" style="margin-top:12px;color:#5b6475">שולח את התוצאה למורה...</div>
+    </div>
+  </div>
+</div>
+
+<div class="modal" id="modal">
+  <div class="box">
+    <p style="font-size:1.05rem;font-weight:600">הנכם עומדים להגיש סופית את הבוחן, לא יתקבלו ערעורים</p>
+    <p id="emptyWarn" class="err"></p>
+    <button class="btn" id="okBtn">אישור</button>
+    <button class="btn sec" id="backBtn">חזור לבדיקה</button>
+  </div>
+</div>
+
+<footer>נבנה על ידי: אריק - @mathfun.with.arik</footer>
+
+<script>
+const M = "−"; // minus sign for display
+// exercise: list of terms [op, sign, num]; op of first term is null
+const Q = [
+  {terms:[[null,'+',9],['+','-',4]]},
+  {terms:[[null,'-',6],['-','-',5]]},
+  {terms:[[null,'+',7],['-','+',3],['+','+',2]]},
+  {terms:[[null,'-',8],['+','-',4],['-','-',6]]},
+  {terms:[[null,'+',5],['-','+',9],['-','-',7]]}
+];
+const BONUS = {display:"−4 + 9 − 3 =", answer:2};
+const PTS = 20, BONUS_PTS = 10;
+
+const sym = s => s==='-'?M:'+';
+const cls = s => s==='-'?'minus':'plus';
+function exprHTML(terms){
+  return terms.map(([op,s,n],i)=>(i?` <span class="${cls(op)}">${sym(op)}</span> `:'')+`(<span class="${cls(s)}">${sym(s)}</span>${n})`).join('');
+}
+function expected(terms){
+  return terms.map(([op,s,n],i)=>{
+    if(i===0) return (s==='-'?'-':'')+n;
+    const r = (op===s)?'+':'-';
+    return r+n;
+  }).join('');
+}
+function norm(v){
+  v = (v||'').replace(/[−–—‒]/g,'-').replace(/\s+/g,'').replace(/‏|‎/g,'');
+  if(v.startsWith('+')) v=v.slice(1);
+  return v;
+}
+
+// reminder cards with arrows
+const ruleData=[
+  ['+','+','+','פלוס פלוס → פלוס'],
+  ['+','-','-','פלוס מינוס → מינוס'],
+  ['-','+','-','מינוס פלוס → מינוס'],
+  ['-','-','+','מינוס מינוס → פלוס']
+];
+function ruleSVG(a,b,r){
+  const col = s => s==='+'?'#1d8a3f':'#d13c31';
+  const t = s => s==='+'?'+':M;
+  return `<svg width="200" height="62" viewBox="0 0 200 62">
+    <defs><marker id="ah${a}${b}" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#334"/></marker></defs>
+    <text x="14" y="44" font-size="28" font-weight="700" fill="${col(a)}">${t(a)}</text>
+    <text x="38" y="44" font-size="28" fill="#334">(</text>
+    <text x="52" y="44" font-size="28" font-weight="700" fill="${col(b)}">${t(b)}</text>
+    <text x="72" y="44" font-size="28" fill="#334">3)</text>
+    <path d="M22,18 Q40,0 60,18" stroke="#8a94a8" stroke-width="2" fill="none"/>
+    <path d="M105,35 L140,35" stroke="#334" stroke-width="2.5" marker-end="url(#ah${a}${b})"/>
+    <text x="150" y="44" font-size="28" font-weight="700" fill="${col(r)}">${t(r)}</text>
+    <text x="170" y="44" font-size="28" fill="#334">3</text>
+  </svg>`;
+}
+document.getElementById('rules').innerHTML = ruleData.map(([a,b,r,w])=>
+  `<div class="rule ${r==='+'?'pos':'neg'}"><span class="words">${w}</span>${ruleSVG(a,b,r)}</div>`).join('');
+
+// build questions
+const qs=document.getElementById('qs');
+Q.forEach((q,i)=>{
+  q.exp = expected(q.terms);
+  qs.insertAdjacentHTML('beforeend',`
+  <div class="card q">
+    <h3><span>שאלה ${i+1}</span><span class="pts">(${PTS} נקודות)</span></h3>
+    <div>רשמו את התרגיל ללא סוגריים:</div>
+    <div class="expr">${exprHTML(q.terms)} &nbsp;=</div>
+    <div class="ansline"><input id="a${i}" autocomplete="off" spellcheck="false" placeholder="כתבו כאן"></div>
+    ${pad(i)}
+  </div>`);
+});
+qs.insertAdjacentHTML('beforeend',`
+  <div class="card q bonus">
+    <h3><span>⭐ בונוס</span><span class="pts">(${BONUS_PTS} נקודות)</span></h3>
+    <div>פתרו את התרגיל:</div>
+    <div class="expr">${BONUS.display.replace(/−/g,'<span class="minus">−</span>').replace(/\+/g,'<span class="plus">+</span>')}</div>
+    <div class="ansline"><input id="aB" autocomplete="off" spellcheck="false" placeholder="התוצאה"></div>
+    ${pad('B')}
+  </div>`);
+
+function pad(id){
+  const keys=['1','2','3','4','5','6','7','8','9','0'];
+  return `<div class="pad">${keys.map(k=>`<button type="button" onclick="ins('${id}','${k}')">${k}</button>`).join('')}
+  <button type="button" class="op" onclick="ins('${id}',' + ')">+</button>
+  <button type="button" class="op" onclick="ins('${id}',' ${M} ')">${M}</button>
+  <button type="button" class="del" onclick="del('${id}')">⌫</button></div>`;
+}
+function ins(id,ch){const el=document.getElementById('a'+id); el.value=(el.value+ch).replace(/^\s+/,'').replace(/\s{2,}/g,' ');}
+function del(id){const el=document.getElementById('a'+id); el.value=el.value.replace(/\s+$/,'').slice(0,-1).replace(/\s+$/,'');}
+// display typed "-" as real minus sign
+document.querySelectorAll('.ansline input').forEach(el=>el.addEventListener('input',()=>{
+  const p=el.selectionStart; el.value=el.value.replace(/-/g,M); el.setSelectionRange(p,p);
+}));
+
+// start
+let student={};
+document.getElementById('goBtn').onclick=()=>{
+  const fn=document.getElementById('fn').value.trim(), ln=document.getElementById('ln').value.trim(), cl=document.getElementById('cl').value.trim();
+  if(!fn||!ln||!cl){document.getElementById('startErr').textContent='יש למלא שם פרטי, שם משפחה וכיתה';return;}
+  student={fn,ln,cl};
+  document.getElementById('start').classList.add('hidden');
+  document.getElementById('quiz').classList.remove('hidden');
+  window.scrollTo(0,0);
+};
+
+// submit
+const modal=document.getElementById('modal');
+document.getElementById('submitBtn').onclick=()=>{
+  const empty=Q.map((q,i)=>document.getElementById('a'+i).value.trim()?null:i+1).filter(Boolean);
+  document.getElementById('emptyWarn').textContent = empty.length?`שימו לב: לא עניתם על שאלה ${empty.join(', ')}`:'';
+  modal.style.display='flex';
+};
+document.getElementById('backBtn').onclick=()=>modal.style.display='none';
+document.getElementById('okBtn').onclick=finish;
+
+function finish(){
+  modal.style.display='none';
+  let score=0; const rows=[]; const det=[]; const ans={};
+  Q.forEach((q,i)=>{
+    const raw=document.getElementById('a'+i).value.trim();
+    const ok = norm(raw)===q.exp;
+    if(ok) score+=PTS;
+    ans['ש'+(i+1)]=raw||'(ריק)';
+    det.push(`ש${i+1}: ${ok?'נכון':'שגוי'} | ענה: ${raw||'(ריק)'}`);
+    rows.push(`<tr><td>שאלה ${i+1}</td><td class="${ok?'res-ok':'res-bad'}">${ok?'✔ נכון':'✘ לא נכון'}</td></tr>`);
+  });
+  const rawB=document.getElementById('aB').value.trim();
+  const bOk = norm(rawB)===String(BONUS.answer);
+  const bonus = bOk?BONUS_PTS:0;
+  det.push(`בונוס: ${bOk?'נכון':'שגוי'} | ענה: ${rawB||'(ריק)'}`);
+  rows.push(`<tr><td>בונוס</td><td class="${bOk?'res-ok':'res-bad'}">${bOk?'✔ נכון':'✘ לא נכון'}</td></tr>`);
+
+  let attempt=1; try{attempt=(parseInt(localStorage.getItem('rp_z_attempt')||'0')+1); localStorage.setItem('rp_z_attempt',attempt);}catch(e){}
+
+  document.getElementById('quiz').classList.add('hidden');
+  document.getElementById('result').classList.remove('hidden');
+  document.getElementById('resName').textContent=`${student.fn} ${student.ln} · ${student.cl}`;
+  document.getElementById('resScore').textContent=`הציון שלך: ${score}`;
+  document.getElementById('resBonus').innerHTML = bOk?`<span class="res-ok">⭐ קיבלת גם ${BONUS_PTS} נקודות בונוס!</span>`:'';
+  document.getElementById('resTable').innerHTML=rows.join('');
+  window.scrollTo(0,0);
+
+  const data={'form-name':'removing-parentheses-z','שם_פרטי':student.fn,'שם_משפחה':student.ln,'כיתה':student.cl,
+    'ציון':score,'בונוס':bonus,'ניסיון':attempt,'ש_בונוס':rawB||'(ריק)','פירוט':det.join('\n'),...ans};
+  fetch('/',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:new URLSearchParams(data).toString()})
+    .then(r=>{document.getElementById('sendMsg').innerHTML = r.ok?'<span class="res-ok">התוצאה נשלחה למורה ✔</span>':'<span class="res-bad">השליחה נכשלה – קראו למורה</span>';})
+    .catch(()=>{document.getElementById('sendMsg').innerHTML='<span class="res-bad">השליחה נכשלה – בדקו חיבור לאינטרנט וקראו למורה</span>';});
+}
+</script>
+</body>
+</html>
