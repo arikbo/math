@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<script>/* GitHub Pages: האיסוף הסתיים, התשובות לא נשלחות */(function(){var f=window.fetch;window.fetch=function(u,o){try{var m=((o&&o.method)||'GET').toUpperCase();var s=String((u&&u.url)||u);if(m==='POST'&&(s==='/'||s.indexOf('script.google.com')>-1)){return Promise.resolve(new Response('',{status:200}));}}catch(e){}return f.apply(this,arguments);};})();</script>
+
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>מבחן במתמטיקה – ט׳ מצוינות – מועד נוסף</title>
+<style>
+  :root{--ink:#1d2433;--mut:#5b6476;--line:#d9dee8;--bg:#f4f6fa;--card:#fff;--acc:#1f5fbf;--ok:#1d7a46;--bad:#b3261e;--half:#a86a00}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:"Assistant","Rubik","Segoe UI",Arial,sans-serif;background:var(--bg);color:var(--ink);font-size:18px;line-height:1.6}
+  .wrap{max-width:860px;margin:0 auto;padding:16px 16px 80px}
+  h1{font-size:26px;margin:8px 0 4px}
+  .sub{color:var(--mut);margin:0 0 16px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 20px;margin:14px 0}
+  .qh{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-bottom:6px}
+  .qh b{font-size:20px}
+  .pts{color:var(--mut);font-size:16px;white-space:nowrap}
+  .part{display:flex;gap:10px;align-items:flex-start;padding:12px 0;border-top:1px dashed var(--line)}
+  .part:first-of-type{border-top:0}
+  .pl{font-weight:700;min-width:24px}
+  .pb{flex:1}
+  .pp{color:var(--mut);font-size:15px;white-space:nowrap;margin-inline-start:auto}
+  .m{direction:ltr;unicode-bidi:isolate;display:inline-block;font-family:"Cambria Math","Times New Roman",serif;font-size:21px;white-space:nowrap}
+  .mline{display:block;text-align:left;direction:ltr;margin:8px 0}
+  input.box{width:64px;font-size:19px;padding:3px 6px;border:2px solid #9aa6bd;border-radius:7px;text-align:center;direction:ltr;font-family:inherit;margin:0 3px}
+  input.box.w{width:96px}
+  input.box:focus{outline:none;border-color:var(--acc);background:#eef4ff}
+  .opts{display:flex;flex-direction:column;gap:6px;margin-top:8px}
+  .opts label{display:flex;gap:8px;align-items:flex-start;border:1px solid var(--line);border-radius:9px;padding:7px 10px;cursor:pointer}
+  .opts label:has(input:checked){border-color:var(--acc);background:#eef4ff}
+  .opts input{margin-top:6px}
+  select{font-size:16px;padding:5px;border:2px solid #9aa6bd;border-radius:7px;max-width:100%;font-family:inherit}
+  table.proof{width:100%;border-collapse:collapse;margin-top:8px}
+  table.proof th,table.proof td{border:1px solid var(--line);padding:8px;text-align:right;vertical-align:middle}
+  table.proof th{background:#f0f3f8;font-size:16px}
+  .fig{display:block;margin:10px auto;max-width:100%}
+  .note{color:var(--mut);font-size:15px}
+  .lbl{display:inline-flex;align-items:center;gap:6px;margin:4px 0 4px 18px}
+  .lbl input{font-size:18px;padding:6px 8px;border:2px solid #9aa6bd;border-radius:8px;width:190px;font-family:inherit}
+  button{font-family:inherit;font-size:18px;border:0;border-radius:10px;padding:10px 22px;cursor:pointer}
+  .primary{background:var(--acc);color:#fff}
+  .primary:disabled{background:#9aa6bd;cursor:default}
+  .ghost{background:#e7ebf2;color:var(--ink)}
+  .bar{position:sticky;top:0;z-index:5;background:#fffbe8;border-bottom:1px solid #eedc9a;padding:8px 16px;display:flex;justify-content:space-between;align-items:center;font-size:17px}
+  .bar .t{font-weight:700;direction:ltr;unicode-bidi:isolate;font-variant-numeric:tabular-nums}
+  .bar.low{background:#fdecea;border-color:#f0b3ad}
+  .hidden{display:none!important}
+  .modal{position:fixed;inset:0;background:rgba(20,25,40,.45);display:flex;align-items:center;justify-content:center;z-index:20;padding:16px}
+  .modal .card{max-width:460px;width:100%}
+  .res td,.res th{border:1px solid var(--line);padding:6px 10px;text-align:center}
+  .res{border-collapse:collapse;margin:8px 0}
+  .ok{color:var(--ok);font-weight:700}.bad{color:var(--bad);font-weight:700}.half{color:var(--half);font-weight:700}
+  .score{font-size:44px;font-weight:800;color:var(--acc)}
+  .err{color:var(--bad)}
+  .work{margin-top:10px;background:#fafbfd;border:1px solid var(--line);border-radius:10px;padding:8px 10px}
+  .wl{font-size:15px;font-weight:700;color:#3a4458;margin-bottom:4px}
+  .work textarea{width:100%;font-size:18px;font-family:"Cambria Math","Times New Roman",serif;padding:8px;border:2px solid #9aa6bd;border-radius:8px;resize:vertical;line-height:1.5}
+  .work textarea:focus{outline:none;border-color:var(--acc);background:#fff}
+  .work.miss textarea{border-color:var(--bad);background:#fdf3f2}
+  .tools{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px;direction:ltr}
+  .tools button{font-size:18px;padding:3px 12px;background:#e7ebf2;border-radius:7px;font-family:"Cambria Math","Times New Roman",serif}
+  footer{text-align:center;color:#9aa1ad;font-size:13px;margin-top:30px}
+</style>
+</head>
+<body>
+<div dir="rtl" style="background:#fff4c2;color:#5a4500;text-align:center;font:600 15px/1.5 Arial,sans-serif;padding:8px 12px;border-bottom:1px solid #e6d27a">האתר פתוח לתרגול בלבד: התשובות לא נשלחות למורה.</div>
+
+<div id="bar" class="bar hidden"><span>זמן שנותר: <span class="t" id="tm">90:00</span></span><span class="note">התשובות נשמרות אוטומטית</span></div>
+<div class="wrap">
+  <h1>מבחן במתמטיקה – כיתה ט׳ מצוינות – מועד נוסף</h1>
+  <p class="sub">תשפ״ז · 90 דקות · 100 נקודות</p>
+
+  <!-- start screen -->
+  <section id="start" class="card">
+    <div><label class="lbl">שם משפחה: <input id="lname" autocomplete="off"></label>
+    <label class="lbl">שם פרטי: <input id="fname" autocomplete="off"></label>
+    <label class="lbl">כיתה: <input id="cls" autocomplete="off" style="width:90px"></label></div>
+    <h3 style="margin:16px 0 4px">הוראות:</h3>
+    <ul style="margin:0;padding-inline-start:22px">
+      <li>משך המבחן: 90 דקות. השעון מתחיל ברגע שלוחצים "התחלת המבחן", והמבחן נשלח אוטומטית בסוף הזמן.</li>
+      <li>אסור להשתמש במחשבון.</li>
+      <li>בשאלות 2, 3, 4ג ו-5ג חובה לכתוב את דרך הפתרון בתיבה "דרך הפתרון". הדרך נשלחת למורה ונבדקת. בלי דרך אי אפשר לשלוח את המבחן.</li>
+      <li>כפתורי העזר מתחת לתיבה מוסיפים סימנים כמו ² ו-√.</li>
+      <li>בכל משבצת כותבים מספר אחד. מספר שלילי כותבים עם סימן מינוס, למשל <span class="m">-4</span>.</li>
+      <li>בשאלות בחירה בוחרים תשובה אחת.</li>
+      <li>במהלך המבחן לא מוצגות תוצאות. אחרי השליחה יוצגו ציון ראשוני ואילו תשובות נכונות. הציון הסופי ייקבע אחרי שהמורה יבדוק את הדרך.</li>
+      <li>אפשר לשלוח פעם אחת בלבד.</li>
+    </ul>
+    <p style="font-weight:700;margin:14px 0">בהצלחה!</p>
+    <button class="primary" id="go">התחלת המבחן</button> <span id="startErr" class="err"></span>
+  </section>
+
+  <!-- exam -->
+  <section id="exam" class="hidden">
+
+    <div class="card" data-q="1">
+      <div class="qh"><b>שאלה 1</b><span class="pts">(12 נקודות)</span></div>
+      <div>השלימו את המספרים החסרים במשבצות כדי לקבל שוויונות נכונים.</div>
+      <div class="part"><span class="pl">א.</span><div class="pb"><span class="mline"><span class="m">(x + <input class="box" data-f="1a1">)² = x² + 14x + <input class="box" data-f="1a2"></span></span></div><span class="pp">3 נק'</span></div>
+      <div class="part"><span class="pl">ב.</span><div class="pb"><span class="mline"><span class="m">(<input class="box" data-f="1b1">x − 5)² = 4x² − <input class="box" data-f="1b2">x + 25</span></span></div><span class="pp">3 נק'</span></div>
+      <div class="part"><span class="pl">ג.</span><div class="pb"><span class="mline"><span class="m">(3x − <input class="box" data-f="1c1">)(3x + <input class="box" data-f="1c2">) = 9x² − 64</span></span></div><span class="pp">3 נק'</span></div>
+      <div class="part"><span class="pl">ד.</span><div class="pb"><span class="mline"><span class="m">x² − <input class="box" data-f="1d1">x + 36 = (x − <input class="box" data-f="1d2">)²</span></span></div><span class="pp">3 נק'</span></div>
+    </div>
+
+    <div class="card" data-q="2">
+      <div class="qh"><b>שאלה 2</b><span class="pts">(6 נקודות)</span></div>
+      <div>חשבו ללא מחשבון בעזרת נוסחאות הכפל המקוצר. כתבו את דרך הפתרון בתיבה ואת התוצאה במשבצת.</div>
+      <div class="part"><span class="pl">א.</span><div class="pb"><span class="mline"><span class="m">61 · 59 = <input class="box w" data-f="2a"></span></span><div class="work"><div class="wl">דרך הפתרון (חובה – נשלחת למורה ונבדקת):</div><textarea data-w="2a" dir="auto" rows="5" spellcheck="false"></textarea><div class="tools"><button type="button" data-ins="²">²</button><button type="button" data-ins="−">−</button><button type="button" data-ins="·">·</button><button type="button" data-ins="√">√</button><button type="button" data-ins="(">(</button><button type="button" data-ins=")">)</button><button type="button" data-ins="⇐ ">⇐</button></div></div></div><span class="pp">3 נק'</span></div>
+      <div class="part"><span class="pl">ב.</span><div class="pb"><span class="mline"><span class="m">102² = <input class="box w" data-f="2b"></span></span><div class="work"><div class="wl">דרך הפתרון (חובה – נשלחת למורה ונבדקת):</div><textarea data-w="2b" dir="auto" rows="5" spellcheck="false"></textarea><div class="tools"><button type="button" data-ins="²">²</button><button type="button" data-ins="−">−</button><button type="button" data-ins="·">·</button><button type="button" data-ins="√">√</button><button type="button" data-ins="(">(</button><button type="button" data-ins=")">)</button><button type="button" data-ins="⇐ ">⇐</button></div></div></div><span class="pp">3 נק'</span></div>
+    </div>
+
+    <div class="card" data-q="3">
+      <div class="qh"><b>שאלה 3</b><span class="pts">(18 נקודות)</span></div>
+      <div>פתרו את המשוואות. כתבו את דרך הפתרון בתיבה ואת הפתרונות במשבצות.</div>
+      <div class="part"><span class="pl">א.</span><div class="pb"><span class="mline"><span class="m">(x − 4)² + (x + 2)(x − 2) = 2x² − 4</span></span>
+        <span class="mline"><span class="m">x = <input class="box" data-f="3a"></span></span><div class="work"><div class="wl">דרך הפתרון (חובה – נשלחת למורה ונבדקת):</div><textarea data-w="3a" dir="auto" rows="5" spellcheck="false"></textarea><div class="tools"><button type="button" data-ins="²">²</button><button type="button" data-ins="−">−</button><button type="button" data-ins="·">·</button><button type="button" data-ins="√">√</button><button type="button" data-ins="(">(</button><button type="button" data-ins=")">)</button><button type="button" data-ins="⇐ ">⇐</button></div></div></div><span class="pp">8 נק'</span></div>
+      <div class="part"><span class="pl">ב.</span><div class="pb"><span class="mline"><span class="m">(x + 3)(x − 5) + 3(x + 2) = 3</span></span>
+        <div class="note">למשוואה שני פתרונות. כתבו אותם בכל סדר.</div>
+        <span class="mline"><span class="m">x = <input class="box" data-f="3b1"> , x = <input class="box" data-f="3b2"></span></span><div class="work"><div class="wl">דרך הפתרון (חובה – נשלחת למורה ונבדקת):</div><textarea data-w="3b" dir="auto" rows="5" spellcheck="false"></textarea><div class="tools"><button type="button" data-ins="²">²</button><button type="button" data-ins="−">−</button><button type="button" data-ins="·">·</button><button type="button" data-ins="√">√</button><button type="button" data-ins="(">(</button><button type="button" data-ins=")">)</button><button type="button" data-ins="⇐ ">⇐</button></div></div></div><span class="pp">10 נק'</span></div>
+    </div>
+
+    <div class="card" data-q="4">
+      <div class="qh"><b>שאלה 4</b><span class="pts">(24 נקודות)</span></div>
+      <div>מעצבת גרפית תכננה לוגו בצורת ריבוע שאורך צלעו <span class="m">x</span> ס"מ. בגרסה החדשה הלוגו שונה לצורת מלבן: האורך הוגדל ב-5 ס"מ, והרוחב הוקטן ב-2 ס"מ.</div>
+      <svg class="fig" width="420" height="150" viewBox="0 0 420 150" aria-hidden="true">
+        <g font-family="Arial" font-size="15" fill="#1d2433">
+          <rect x="300" y="25" width="90" height="90" fill="#eef4ff" stroke="#1d2433" stroke-width="2"/>
+          <text x="345" y="135" text-anchor="middle" direction="ltr">x</text><text x="398" y="75" direction="ltr">x</text>
+          <text x="345" y="18" text-anchor="middle">הריבוע המקורי</text>
+          <rect x="20" y="40" width="160" height="70" fill="#fff4e0" stroke="#1d2433" stroke-width="2"/>
+          <text x="100" y="130" text-anchor="middle" direction="ltr">x + 5</text><text x="188" y="80" direction="ltr">x − 2</text>
+          <text x="100" y="32" text-anchor="middle">המלבן החדש</text>
+        </g>
+      </svg>
+      <div class="note" style="text-align:center">השרטוט אינו מדויק.</div>
+      <div class="part"><span class="pl">א.</span><div class="pb">איזה ביטוי מייצג את שטח המלבן החדש?
+        <div class="opts" data-mc="4a"></div></div><span class="pp">4 נק'</span></div>
+      <div class="part"><span class="pl">ב.</span><div class="pb">פשטו את הביטוי (פתיחת סוגריים וכינוס איברים) והשלימו:
+        <span class="mline"><span class="m">x² + <input class="box" data-f="4b1">x − <input class="box" data-f="4b2"></span></span></div><span class="pp">5 נק'</span></div>
+      <div class="part"><span class="pl">ג.</span><div class="pb">ידוע ששטח המלבן החדש הוא 44 סמ"ר.
+        כתבו משוואה מתאימה, פתרו אותה, ומצאו את אורך צלע הריבוע המקורי. הסבירו במילים או בעזרת תרגיל מדוע אחד מפתרונות המשוואה אינו מתאים לבעיה.
+        <div class="work"><div class="wl">דרך הפתרון (חובה – נשלחת למורה ונבדקת):</div><textarea data-w="4c" dir="auto" rows="5" spellcheck="false"></textarea><div class="tools"><button type="button" data-ins="²">²</button><button type="button" data-ins="−">−</button><button type="button" data-ins="·">·</button><button type="button" data-ins="√">√</button><button type="button" data-ins="(">(</button><button type="button" data-ins=")">)</button><button type="button" data-ins="⇐ ">⇐</button></div></div>
+        <div style="margin-top:8px">פתרונות המשוואה (בכל סדר):</div>
+        <span class="mline"><span class="m">x = <input class="box" data-f="4c1"> , x = <input class="box" data-f="4c2"></span></span>
+        אורך צלע הריבוע המקורי: <span class="m"><input class="box" data-f="4c3"></span> ס"מ</div><span class="pp">15 נק'</span></div>
+    </div>
+
+    <div class="card" data-q="5">
+      <div class="qh"><b>שאלה 5</b><span class="pts">(14 נקודות)</span></div>
+      <div class="part"><span class="pl">א.</span><div class="pb">דנה פתרה תרגיל כך:
+        <span class="mline"><span class="m">(x + 6)² = x² + 36</span></span>
+        הפתרון שלה שגוי. השלימו את הפתרון הנכון:
+        <span class="mline"><span class="m">(x + 6)² = x² + <input class="box" data-f="5a1">x + <input class="box" data-f="5a2"></span></span></div><span class="pp">5 נק'</span></div>
+      <div class="part"><span class="pl">ב.</span><div class="pb">דני טוען: "לכל משוואה ריבועית יש שני פתרונות שונים". מה נכון?
+        <div class="opts" data-mc="5b"></div></div><span class="pp">4 נק'</span></div>
+      <div class="part"><span class="pl">ג.</span><div class="pb">השלימו משוואה ריבועית שפתרונותיה הם <span class="m">x = 3</span> ו-<span class="m">x = −5</span>:
+        <span class="mline"><span class="m">x² + <input class="box" data-f="5c1">x + <input class="box" data-f="5c2"> = 0</span></span><div class="work"><div class="wl">דרך הפתרון (חובה – נשלחת למורה ונבדקת):</div><textarea data-w="5c" dir="auto" rows="5" spellcheck="false"></textarea><div class="tools"><button type="button" data-ins="²">²</button><button type="button" data-ins="−">−</button><button type="button" data-ins="·">·</button><button type="button" data-ins="√">√</button><button type="button" data-ins="(">(</button><button type="button" data-ins=")">)</button><button type="button" data-ins="⇐ ">⇐</button></div></div></div><span class="pp">5 נק'</span></div>
+    </div>
+
+    <div class="card" data-q="6">
+      <div class="qh"><b>שאלה 6</b><span class="pts">(13 נקודות)</span></div>
+      <div>במשולש <span class="m">ABC</span> נתון: <span class="m">AB = AC</span>. הנקודות <span class="m">D</span> ו-<span class="m">E</span> נמצאות על הבסיס <span class="m">BC</span> כך ש-<span class="m">BD = CE</span>.</div>
+      <svg class="fig" width="360" height="200" viewBox="0 0 360 200" aria-hidden="true">
+        <g font-family="Arial" font-size="17" fill="#1d2433" stroke-linejoin="round">
+          <polygon points="180,25 30,170 330,170" fill="none" stroke="#1d2433" stroke-width="2"/>
+          <line x1="180" y1="25" x2="110" y2="170" stroke="#1d2433" stroke-width="1.6"/>
+          <line x1="180" y1="25" x2="250" y2="170" stroke="#1d2433" stroke-width="1.6"/>
+          <text x="174" y="18">A</text><text x="14" y="185">B</text><text x="334" y="185">C</text>
+          <text x="104" y="192">D</text><text x="244" y="192">E</text>
+          <circle cx="110" cy="170" r="3"/><circle cx="250" cy="170" r="3"/>
+        </g>
+      </svg>
+      <div class="part"><span class="pl">א.</span><div class="pb">השלימו את ההוכחה ש-<span class="m">ΔABD ≅ ΔACE</span>: בחרו נימוק לכל טענה.
+        <table class="proof"><tr><th>טענה</th><th>נימוק</th></tr>
+          <tr><td><span class="m">AB = AC</span></td><td><select data-f="6r1" data-list="R"></select></td></tr>
+          <tr><td><span class="m">∢B = ∢C</span></td><td><select data-f="6r2" data-list="R"></select></td></tr>
+          <tr><td><span class="m">BD = CE</span></td><td><select data-f="6r3" data-list="R"></select></td></tr>
+          <tr><td><span class="m">ΔABD ≅ ΔACE</span></td><td>לפי משפט החפיפה <select data-f="6r4" data-list="T"></select></td></tr>
+        </table></div><span class="pp">8 נק'</span></div>
+      <div class="part"><span class="pl">ב.</span><div class="pb">נתון בנוסף: <span class="m">∢ADE = 70°</span>. מהו גודל הזווית <span class="m">∢AED</span>?
+        <span class="mline"><span class="m">∢AED = <input class="box" data-f="6b1">°</span></span>
+        נימוק:
+        <div class="opts" data-mc="6b2"></div></div><span class="pp">5 נק'</span></div>
+    </div>
+
+    <div class="card" data-q="7">
+      <div class="qh"><b>שאלה 7</b><span class="pts">(13 נקודות)</span></div>
+      <div><span class="m">ABCD</span> הוא דלתון: <span class="m">AB = AD</span> ו-<span class="m">BC = DC</span>. האלכסונים מאונכים זה לזה ונפגשים בנקודה <span class="m">O</span>.<br>
+        נתון: <span class="m">BD = 24</span> ס"מ, <span class="m">AO = 5</span> ס"מ, <span class="m">BC = 20</span> ס"מ.</div>
+      <svg class="fig" width="300" height="200" viewBox="0 0 300 200" aria-hidden="true">
+        <g font-family="Arial" font-size="17" fill="#1d2433">
+          <polygon points="150,22 60,57 150,186 240,57" fill="none" stroke="#1d2433" stroke-width="2"/>
+          <line x1="150" y1="22" x2="150" y2="186" stroke="#1d2433" stroke-width="1.4"/>
+          <line x1="60" y1="57" x2="240" y2="57" stroke="#1d2433" stroke-width="1.4"/>
+          <polyline points="150,47 160,47 160,57" fill="none" stroke="#1d2433" stroke-width="1.2"/>
+          <text x="144" y="16">A</text><text x="42" y="62">B</text><text x="250" y="62">D</text><text x="144" y="200">C</text><text x="128" y="76">O</text>
+        </g>
+      </svg>
+      <div class="note" style="text-align:center">השרטוט אינו מדויק.</div>
+      <div class="part"><span class="pl">א.</span><div class="pb">מהו אורך הקטע <span class="m">BO</span>?
+        <span class="mline"><span class="m">BO = <input class="box" data-f="7a1"></span> ס"מ</span>
+        על סמך איזו תכונה?
+        <div class="opts" data-mc="7a2"></div></div><span class="pp">5 נק'</span></div>
+      <div class="part"><span class="pl">ב.</span><div class="pb">חשבו (בטיוטה) את אורך הצלע <span class="m">AB</span>.
+        <span class="mline"><span class="m">AB = <input class="box" data-f="7b"></span> ס"מ</span></div><span class="pp">3 נק'</span></div>
+      <div class="part"><span class="pl">ג.</span><div class="pb">חשבו את אורך הקטע <span class="m">CO</span>.
+        <span class="mline"><span class="m">CO = <input class="box" data-f="7c1"></span> ס"מ</span>
+        נועה טוענת: "בדלתון כל אלכסון חוצה את האלכסון השני, ולכן <span class="m">O</span> היא גם אמצע האלכסון <span class="m">AC</span>". האם נועה צודקת?
+        <div class="opts" data-mc="7c2"></div></div><span class="pp">5 נק'</span></div>
+    </div>
+
+    <div style="text-align:center;margin:24px 0">
+      <button class="primary" id="submit">סיום ושליחת המבחן</button>
+    </div>
+  </section>
+
+  <!-- results -->
+  <section id="result" class="card hidden">
+    <h2 style="margin-top:0">המבחן נשלח</h2>
+    <div id="sendState"></div>
+    <div>ציון ראשוני (לפני בדיקת הדרך על ידי המורה):</div>
+    <div class="score"><span id="score"></span> / 100</div>
+    <table class="res" id="resTable"></table>
+    <p class="note">✓ נכון · ✗ לא נכון · ◐ נכון בחלקו<br>המורה יבדוק גם את דרך הפתרון, והציון הסופי עשוי להשתנות.</p>
+  </section>
+
+  <footer>נבנה על ידי: אריק - <span dir="ltr">@mathfun.with.arik</span></footer>
+</div>
+
+<form hidden method='post' name='moed-nosaf'><input type='hidden' name='form-name' value='moed-nosaf' />
+  <input name="name"><input name="cls"><input name="score"><input name="minutes"><input name="auto"><input name="parts"><textarea name="answers"></textarea>
+  <textarea name="work_2a"></textarea><textarea name="work_2b"></textarea><textarea name="work_3a"></textarea><textarea name="work_3b"></textarea><textarea name="work_4c"></textarea><textarea name="work_5c"></textarea><input name="bot">
+</form>
+<div id="confirm" class="modal hidden"><div class="card">
+  <p id="cMsg" style="margin-top:0">לשלוח את המבחן? אחרי השליחה אי אפשר לשנות תשובות.</p>
+  <button class="primary" id="cYes">כן, לשלוח</button> <button class="ghost" id="cNo">חזרה למבחן</button>
+</div></div>
+
+<script>
+(function(){
+const ENDPOINT='https://script.google.com/macros/s/AKfycbwOCUS0DQUis5ocWq7NMWdr0L7qzMalKkZM4H_YvDHw7G-0Ntv6bMLCzU_w6NTjLzBT/exec';
+const TEACHER='arik';
+const DURATION=90*60*1000;
+const LS='moedNosafT9_v1';
+const K=(function(e){const b=atob(e);let s='';for(let i=0;i<b.length;i++)s+=String.fromCharCode(b.charCodeAt(i)^(37+i%11));return JSON.parse(new TextDecoder().decode(Uint8Array.from(s,c=>c.charCodeAt(0))));})('XgQWSRgIEQ4aDAMHF0YaCxAJGBQMAwcXRRkLEAkeDwINFEQVChMIGRwPAg0URRYKEwgTDgEMHkYUBRILEgkADx9LFAQdChgYCQAPH0sXBB0KHwgHDh9PDR8EFB0QEwkADxxNBxwFGRkeGxgPAg0WRwUSCxgJAA8dTQccfAoaCAcOABoNeAoFHEgIER0BDBtHFwUSCxkJAA8aTRcEHQoYGgkADxpMXQQdcwscCQAPAxYHewsKHUkYDhcMGQcKBR1IGwkWDx8dBwoFHUgYCRYPHRkHCgUdSwgRHAEMGkYXBRILGAkADxtMFwQdCgQbHg4BDBlXFwUSGQYJGl8cDR8XCwofWBgOFx4DBxBVHAsQGQAPGE0UBB0KHhoJAA8YTRcEHRoFCBxNHAwVBxcVCgUIHE0fDBUWCgUfSwgRDhwdDQkEEEsYCBEOHBgNCQQQSxsIER1Q');
+
+const LISTS={
+ R:['נתון','במשולש שווה שוקיים זוויות הבסיס שוות','צלע משותפת','זוויות קודקודיות שוות','זוויות מתאימות בין ישרים מקבילים שוות'],
+ T:['צ.צ.צ','ז.צ.ז','צ.ז.צ']
+};
+const m=t=>'<span class="m">'+t+'</span>';
+const MC={
+ '4a':[m('(x − 5)(x + 2)'),m('(x + 5)(x − 2)'),m('x² + 5 − 2'),m('2(x + 5) + 2(x − 2)')],
+  '5b':['לא צודק. למשל, למשוואה '+m('x² − 6x + 9 = 0')+' יש פתרון אחד בלבד: '+m('x = 3'),'צודק. לכל משוואה ריבועית יש תמיד שני פתרונות שונים','לא צודק. לכל משוואה ריבועית יש תמיד פתרון אחד בלבד','צודק, אבל רק כשהמקדם של '+m('x²')+' הוא 1'],
+ '6b2':['סכום הזוויות במשולש הוא 180°','זוויות קודקודיות שוות',m('AD = AE')+' (צלעות מתאימות במשולשים חופפים), ולכן במשולש '+m('ADE')+' זוויות הבסיס שוות','זוויות מתחלפות בין ישרים מקבילים שוות'],
+ '7a2':['בדלתון האלכסונים שווים זה לזה','בדלתון כל אלכסון חוצה את האלכסון השני','בדלתון האלכסונים חוצים את הזוויות','בדלתון האלכסון הראשי '+m('AC')+' חוצה את האלכסון המשני '+m('BD')],
+ '7c2':['צודקת','לא צודקת: '+m('AO = 5')+' ו-'+m('CO')+' שונה מ-5, ולכן '+m('O')+' אינה אמצע '+m('AC'),'לא צודקת: בדלתון אף אלכסון אינו חוצה את השני','אי אפשר לדעת מהנתונים']
+};
+// parts: id, label, topic, fields [id, points]; set = unordered pair
+const PARTS=[
+ ['1א',0,[['1a1',1.5],['1a2',1.5]]],['1ב',0,[['1b1',1.5],['1b2',1.5]]],['1ג',0,[['1c1',1.5],['1c2',1.5]]],['1ד',0,[['1d1',1.5],['1d2',1.5]]],
+ ['2א',0,[['2a',3]]],['2ב',0,[['2b',3]]],
+ ['3א',1,[['3a',8]]],['3ב',1,[['3b1',5,'3b'],['3b2',5,'3b']]],
+ ['4א',2,[['4a',4]]],['4ב',2,[['4b1',2.5],['4b2',2.5]]],['4ג',2,[['4c1',5,'4cx'],['4c2',5,'4cx'],['4c3',5]]],
+ ['5א',3,[['5a1',2.5],['5a2',2.5]]],['5ב',3,[['5b',4]]],['5ג',3,[['5c1',2.5],['5c2',2.5]]],
+ ['6א',4,[['6r1',2],['6r2',2],['6r3',2],['6r4',2]]],['6ב',4,[['6b1',3],['6b2',2]]],
+ ['7א',4,[['7a1',3],['7a2',2]]],['7ב',4,[['7b',3]]],['7ג',4,[['7c1',3],['7c2',2]]]
+];
+const TOPICS=['כפל מקוצר','משוואות','בעיה מילולית','הבנה וטעויות','גאומטריה'];
+
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+let st={};try{st=JSON.parse(localStorage.getItem(LS))||{}}catch(e){st={}}
+st.a=st.a||{};
+const save=()=>{try{localStorage.setItem(LS,JSON.stringify(st))}catch(e){}};
+
+// build MC and selects
+$$('[data-mc]').forEach(div=>{const id=div.dataset.mc;div.innerHTML=MC[id].map((t,i)=>'<label><input type="radio" name="'+id+'" value="'+i+'"><span>'+t+'</span></label>').join('');});
+$$('select[data-list]').forEach(s=>{s.innerHTML='<option value="">בחרו נימוק…</option>'+LISTS[s.dataset.list].map((t,i)=>'<option value="'+i+'">'+t+'</option>').join('');});
+$$('select[data-list="T"]').forEach(s=>s.options[0].text='בחרו…');
+
+// restore + autosave
+function restore(){
+  $$('input.box').forEach(i=>{if(st.a[i.dataset.f]!=null)i.value=st.a[i.dataset.f]});
+  $$('select[data-f]').forEach(s=>{if(st.a[s.dataset.f]!=null)s.value=st.a[s.dataset.f]});
+  $$('[data-mc] input').forEach(r=>{if(String(st.a[r.name])===r.value)r.checked=true});
+  $$('textarea[data-w]').forEach(t=>{if(st.w[t.dataset.w]!=null)t.value=st.w[t.dataset.w]});
+}
+st.w=st.w||{};
+let lastTA=null;
+document.addEventListener('focusin',e=>{if(e.target.matches('textarea[data-w]'))lastTA=e.target;});
+document.addEventListener('mousedown',e=>{if(e.target.matches('.tools button'))e.preventDefault();});
+document.addEventListener('click',e=>{const b=e.target.closest('.tools button');if(!b||st.done)return;const ta=b.closest('.work').querySelector('textarea');const a=ta.selectionStart??ta.value.length,z=ta.selectionEnd??a;ta.value=ta.value.slice(0,a)+b.dataset.ins+ta.value.slice(z);ta.focus();ta.selectionStart=ta.selectionEnd=a+b.dataset.ins.length;st.w[ta.dataset.w]=ta.value;save();});
+document.addEventListener('input',e=>{const t=e.target;if(st.done)return;
+  if(t.matches('textarea[data-w]')){st.w[t.dataset.w]=t.value;t.closest('.work').classList.remove('miss');save();return;}
+  if(t.matches('input.box'))st.a[t.dataset.f]=t.value;
+  else if(t.matches('select[data-f]'))st.a[t.dataset.f]=t.value;
+  else if(t.matches('[data-mc] input'))st.a[t.name]=t.value;
+  save();});
+document.addEventListener('change',e=>{const t=e.target;if(st.done)return;
+  if(t.matches('select[data-f]'))st.a[t.dataset.f]=t.value;
+  else if(t.matches('[data-mc] input'))st.a[t.name]=t.value;
+  save();});
+
+// grading
+const norm=v=>{if(v==null)return '';let s=String(v).trim().replace(/[−–—]/g,'-').replace(/\s+/g,'').replace(/^x=/i,'').replace(/,/g,'.').replace(/°$/,'').replace(/cm$/i,'');return s;};
+const numEq=(a,b)=>{const x=norm(a);if(x===''||isNaN(Number(x)))return false;return Math.abs(Number(x)-Number(b))<1e-9;};
+function grade(){
+  let total=0;const rows=[];const tp=TOPICS.map(()=>({got:0,max:0,marks:[]}));
+  PARTS.forEach(([lab,topic,fields])=>{
+    let got=0,max=0;
+    const pools={};
+    fields.forEach(([fid,p,set])=>{max+=p;const v=st.a[fid];let ok;
+      if(set){const want=pools[set]||(pools[set]=K[set].slice());const j=want.findIndex(w=>numEq(v,w));ok=j>=0;if(ok)want.splice(j,1);}
+      else{const k=K[fid];ok=typeof k==='number'?(v!==''&&v!=null&&Number(v)===k):numEq(v,k);}
+      if(ok)got+=p;});
+    const mark=got===max?'✓':got===0?'✗':'◐';
+    total+=got;rows.push([lab,got,max,mark]);tp[topic].got+=got;tp[topic].max+=max;tp[topic].marks.push(lab+mark);
+  });
+  return {total:Math.round(total*2)/2,rows,tp};
+}
+
+// timer
+let tick=null;
+function fmt(ms){ms=Math.max(0,ms);const s=Math.ceil(ms/1000);return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0');}
+function runTimer(){
+  const upd=()=>{const left=st.start+DURATION-Date.now();$('#tm').textContent=fmt(left);$('#bar').classList.toggle('low',left<5*60*1000);
+    if(left<=0){clearInterval(tick);finish(true);}};
+  upd();tick=setInterval(upd,1000);
+}
+
+function showExam(){$('#start').classList.add('hidden');$('#exam').classList.remove('hidden');$('#bar').classList.remove('hidden');restore();runTimer();}
+
+$('#go').onclick=()=>{
+  const l=$('#lname').value.trim(),f=$('#fname').value.trim(),c=$('#cls').value.trim();
+  if(!l||!f||!c){$('#startErr').textContent='יש למלא שם משפחה, שם פרטי וכיתה.';return;}
+  st.l=l;st.f=f;st.c=c;st.start=Date.now();save();showExam();window.scrollTo(0,0);
+};
+
+// confirm + submit
+const WORK=[['2a','2א'],['2b','2ב'],['3a','3א'],['3b','3ב'],['4c','4ג'],['5c','5ג']];
+$('#submit').onclick=()=>{
+  const miss=WORK.filter(([k])=>!(st.w[k]||'').trim());
+  $$('.work').forEach(d=>d.classList.toggle('miss',miss.some(([k])=>k===d.querySelector('textarea').dataset.w)));
+  if(miss.length){$('#cMsg').textContent='חסרה דרך פתרון בסעיפים: '+miss.map(x=>x[1]).join(', ')+'. חובה לכתוב דרך לפני השליחה (התיבות מסומנות באדום).';
+    $('#cYes').classList.add('hidden');$('#confirm').classList.remove('hidden');return;}
+  $('#cYes').classList.remove('hidden');
+  const empty=$$('input.box').filter(i=>!i.value.trim()).length+$$('select[data-f]').filter(s=>!s.value).length+Object.keys(MC).filter(k=>st.a[k]==null).length;
+  $('#cMsg').textContent=(empty?'יש עוד '+empty+' מקומות שלא ענית עליהם. ':'')+'לשלוח את המבחן? אחרי השליחה אי אפשר לשנות תשובות.';
+  $('#confirm').classList.remove('hidden');
+};
+$('#cNo').onclick=()=>$('#confirm').classList.add('hidden');
+$('#cYes').onclick=()=>{$('#confirm').classList.add('hidden');finish(false);};
+
+function finish(auto){
+  if(st.done){showResult();return;}
+  clearInterval(tick);
+  st.done=true;st.auto=auto;st.end=Date.now();
+  const g=grade();st.score=g.total;save();
+  showResult();send();
+}
+
+function send(){
+  if(st.sent)return;
+  const g=grade();
+  const mins=Math.round(((st.end||Date.now())-st.start)/60000);
+  const topics=g.tp.map((t,i)=>(TOPICS[i]+' '+(Math.round(t.got*2)/2)+'/'+t.max+': '+t.marks.join(' ')).slice(0,80));
+  const payload={teacher:TEACHER,name:(st.l+' '+st.f+' – מועד נוסף דיגיטלי'+(st.auto?' (נשלח בסוף הזמן)':'')+' – '+mins+' דק׳').slice(0,80),cls:st.c,pct:g.total,ok:g.total,total:100,topics:topics};
+  const form={'form-name':'moed-nosaf','name':st.l+' '+st.f,'cls':st.c,'score':String(g.total),'minutes':String(mins),'auto':st.auto?'כן':'לא',
+    'parts':g.rows.map(r=>r[0]+' '+r[3]+' '+(Math.round(r[1]*2)/2)+'/'+r[2]).join(' | '),
+    'answers':Object.keys(st.a).sort().map(k=>k+'='+st.a[k]).join(' ; ')};
+  WORK.forEach(([k])=>form['work_'+k]=st.w[k]||'');
+  $('#sendState').innerHTML='<p class="note">שולח למורה…</p>';
+  const p1=st.sentForm?Promise.resolve():fetch('/',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:new URLSearchParams(form).toString()})
+    .then(r=>{if(!r.ok)throw new Error('form '+r.status);st.sentForm=true;save();});
+  const p2=st.sentSheet?Promise.resolve():fetch(ENDPOINT,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(payload)}).then(()=>{st.sentSheet=true;save();});
+  Promise.all([p1,p2])
+    .then(()=>{st.sent=true;save();$('#sendState').innerHTML='<p class="ok">התוצאות נשלחו למורה.</p>';})
+    .catch(()=>{$('#sendState').innerHTML='<p class="err">השליחה למורה לא הצליחה (אולי אין אינטרנט). התשובות שמורות. <button class="ghost" id="retry">לנסות שוב</button></p>';$('#retry').onclick=send;});
+}
+
+function showResult(){
+  $('#exam').classList.add('hidden');$('#start').classList.add('hidden');$('#bar').classList.add('hidden');
+  $('#result').classList.remove('hidden');
+  const g=grade();$('#score').textContent=g.total;
+  const cls={'✓':'ok','✗':'bad','◐':'half'};
+  let h='<tr><th>סעיף</th><th>תוצאה</th><th>ניקוד</th></tr>';
+  g.rows.forEach(([lab,got,max,mk])=>{h+='<tr><td>'+lab.replace(/^(\d)/,'$1 ')+'</td><td class="'+cls[mk]+'">'+mk+'</td><td>'+(Math.round(got*2)/2)+' / '+max+'</td></tr>';});
+  $('#resTable').innerHTML=h;
+  if(st.sent)$('#sendState').innerHTML='<p class="ok">התוצאות נשלחו למורה.</p>';
+}
+
+// sanity: total points = 100
+(function(){let s=0;PARTS.forEach(p=>p[2].forEach(f=>s+=f[1]));if(s!==100)console.error('points total',s);})();
+
+// resume
+if(st.done){showResult();if(!st.sent)send();}
+else if(st.start){if(Date.now()>=st.start+DURATION){finish(true);}else showExam();}
+})();
+</script>
+</body>
+</html>

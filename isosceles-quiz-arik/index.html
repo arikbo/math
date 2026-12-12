@@ -1,0 +1,208 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<script>/* GitHub Pages: האיסוף הסתיים, התשובות לא נשלחות */(function(){var f=window.fetch;window.fetch=function(u,o){try{var m=((o&&o.method)||'GET').toUpperCase();var s=String((u&&u.url)||u);if(m==='POST'&&(s==='/'||s.indexOf('script.google.com')>-1)){return Promise.resolve(new Response('',{status:200}));}}catch(e){}return f.apply(this,arguments);};})();</script>
+
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>בוחן משולש שווה שוקיים</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Secular+One&family=Assistant:wght@400;600;700&display=swap">
+<style>
+/* Layout: single centered notebook card on graph paper, one question per screen */
+:root{
+  --paper:#f6f8fb; --grid:#dde5f0; --card:#ffffff; --ink:#1d2a44; --muted:#5b6a86;
+  --accent:#2a55c9; --accent-soft:#e6edfc; --mark:#d0452f;
+  --good:#1f8a4c; --good-soft:#e3f4ea; --bad:#c23a2b; --bad-soft:#fbe7e4; --line:#cdd6e4;
+  --f-display:"Secular One","Assistant",system-ui,sans-serif;
+  --f-body:"Assistant",system-ui,"Segoe UI",Arial,sans-serif;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --paper:#121826; --grid:#1c2538; --card:#1a2233; --ink:#e7ecf6; --muted:#9aa8c3;
+  --accent:#7ea2ff; --accent-soft:#24304d; --mark:#ff8a73;
+  --good:#5fd08f; --good-soft:#18342a; --bad:#ff8577; --bad-soft:#3a1f1f; --line:#2f3a52; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --paper:#121826; --grid:#1c2538; --card:#1a2233; --ink:#e7ecf6; --muted:#9aa8c3;
+  --accent:#7ea2ff; --accent-soft:#24304d; --mark:#ff8a73;
+  --good:#5fd08f; --good-soft:#18342a; --bad:#ff8577; --bad-soft:#3a1f1f; --line:#2f3a52; color-scheme:dark}
+html,body{min-height:100%}
+body{background:var(--paper);color:var(--ink);font-family:var(--f-body);font-size:17px;line-height:1.55;
+  background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);
+  background-size:24px 24px}
+.app{max-width:620px;margin:0 auto;padding-block:28px 20px;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));
+  display:flex;flex-direction:column;gap:16px;min-height:100vh;box-sizing:border-box}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:22px;display:flex;flex-direction:column;gap:16px;
+  box-shadow:0 2px 0 var(--line)}
+h1{font-family:var(--f-display);font-weight:400;font-size:1.9rem;line-height:1.2;margin:0;text-wrap:balance}
+.eyebrow{font-size:.8rem;letter-spacing:.06em;color:var(--muted);font-weight:700}
+p{margin:0}
+.m{direction:ltr;unicode-bidi:isolate;font-weight:700;white-space:nowrap}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.bar{height:6px;background:var(--accent-soft);border-radius:4px;overflow:hidden}
+.bar>i{display:block;height:100%;background:var(--accent);transition:width .3s}
+.fig{display:flex;justify-content:center}
+.fig svg{width:100%;max-width:300px;height:auto}
+.q{font-size:1.15rem;font-weight:600}
+.opts{display:grid;gap:10px}
+.opt{font:inherit;text-align:right;padding:12px 14px;border-radius:10px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;
+  display:flex;gap:10px;align-items:center;transition:border-color .15s,background .15s}
+.opt:hover:not(:disabled){border-color:var(--accent);background:var(--accent-soft)}
+.opt:focus-visible,.btn:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.opt .k{flex:none;width:26px;height:26px;border-radius:50%;border:1.5px solid var(--line);display:grid;place-items:center;font-size:.85rem;font-weight:700}
+.opt.good{border-color:var(--good);background:var(--good-soft)}
+.opt.good .k{background:var(--good);border-color:var(--good);color:var(--card)}
+.opt.bad{border-color:var(--bad);background:var(--bad-soft)}
+.opt.bad .k{background:var(--bad);border-color:var(--bad);color:var(--card)}
+.opt:disabled{cursor:default}
+.fb{border-radius:10px;padding:12px 14px;display:flex;flex-direction:column;gap:4px}
+.fb.good{background:var(--good-soft)} .fb.bad{background:var(--bad-soft)}
+.fb b{font-family:var(--f-display);font-weight:400;font-size:1.1rem}
+.fb.good b{color:var(--good)} .fb.bad b{color:var(--bad)}
+.btn{font:inherit;font-weight:700;font-size:1.05rem;padding:12px 22px;border-radius:10px;border:0;background:var(--accent);color:var(--card);cursor:pointer;align-self:flex-start}
+.btn.ghost{background:transparent;color:var(--accent);border:1.5px solid var(--accent)}
+label{font-weight:600;display:flex;flex-direction:column;gap:6px}
+input{font:inherit;padding:10px 12px;border-radius:10px;border:1.5px solid var(--line);background:var(--paper);color:var(--ink)}
+.rules{display:grid;gap:8px;padding:0;margin:0;list-style:none}
+.rules li{padding-right:18px;position:relative}
+.rules li::before{content:"";position:absolute;right:0;top:.6em;width:8px;height:8px;border-radius:2px;background:var(--mark);transform:rotate(45deg)}
+.score{font-family:var(--f-display);font-size:3.4rem;line-height:1;color:var(--accent);font-variant-numeric:tabular-nums}
+.review{display:grid;gap:6px;margin:0;padding:0;list-style:none}
+.review li{display:flex;gap:10px;align-items:baseline;font-size:.95rem}
+.review .dot{flex:none;width:10px;height:10px;border-radius:50%}
+.row{display:flex;gap:10px;flex-wrap:wrap}
+label+label{}
+.err{color:var(--bad);font-weight:600}
+.sent{font-weight:600;color:var(--muted)} .sent.ok{color:var(--good)} .sent.no{color:var(--bad)}
+footer{margin-top:auto;text-align:center;font-size:.8rem;color:var(--muted);opacity:.75;padding-top:8px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div dir="rtl" style="background:#fff4c2;color:#5a4500;text-align:center;font:600 15px/1.5 Arial,sans-serif;padding:8px 12px;border-bottom:1px solid #e6d27a">האתר פתוח לתרגול בלבד: התשובות לא נשלחות למורה.</div>
+
+
+<form hidden method='POST' name='quiz-results'>
+  <input type="hidden" name="form-name" value="quiz-results">
+  <input name="name"><input name="class"><input name="score"><input name="attempt"><textarea name="details"></textarea><input name="bot-field">
+</form>
+<div class="app" dir="rtl">
+  <main id="view" class="card" aria-live="polite"></main>
+  <footer>נבנה על ידי: אריק - <span dir="ltr">@mathfun.with.arik</span></footer>
+</div>
+
+<script>
+const M = s => `<span class="m">${s}</span>`;
+const Q = [
+ {fig:{sides:1}, q:`במשולש ABC נתון ${M('AB = AC')}. מה נכון בוודאות?`,
+  opts:[M('∠B = ∠C'), M('∠A = ∠B'), M('BC = AB'), M('∠A = 90°')], ans:0,
+  why:`<b>משפט:</b> במשולש שווה שוקיים, זוויות הבסיס שוות זו לזו.`},
+ {fig:{angles:1}, q:`במשולש ABC נתון ${M('∠B = ∠C')}. מה אפשר להסיק?`,
+  opts:[M('AB = AC'), M('AB = BC'), M('BC = AC'), 'אי אפשר להסיק דבר'], ans:0,
+  why:`<b>משפט הפוך:</b> אם במשולש שתי זוויות שוות, אז הצלעות שמולן שוות – המשולש שווה שוקיים.`},
+ {q:`״אם במשולש שתי זוויות שוות זו לזו, אז המשולש שווה שוקיים.״<br>זהו:`,
+  opts:['משפט', 'משפט הפוך'], ans:1,
+  why:`המשפט יוצא מצלעות שוות ומסיק זוויות שוות. כאן הכיוון הפוך: יוצאים מזוויות ומסיקים צלעות.`},
+ {fig:{sides:1, ad:1, bis:1}, q:`נתון ${M('AB = AC')} ו־${M('AD')} חוצה את זווית A. מה עוד נכון לגבי ${M('AD')}?`,
+  opts:['הוא גם תיכון וגם גובה לבסיס', 'הוא רק תיכון לבסיס', `${M('AD = AB')}`, 'אין עוד מידע'], ans:0,
+  why:`<b>משפט:</b> במשולש שווה שוקיים, חוצה זווית הראש הוא גם תיכון לבסיס וגם גובה לבסיס.`},
+ {fig:{ad:1, bis:1, right:1}, q:`במשולש ABC, ${M('AD')} חוצה את זווית A וגם גובה לצלע ${M('BC')}. מה אפשר להסיק?`,
+  opts:[M('AB = AC'), M('∠A = 90°'), M('AD = BC'), M('BD = AD')], ans:0,
+  why:`<b>משפט הפוך:</b> אם במשולש חוצה זווית הוא גם גובה, המשולש שווה שוקיים.`},
+ {fig:{ad:1, med:1, right:1}, q:`במשולש ABC, ${M('AD')} הוא תיכון וגם גובה לצלע ${M('BC')}. המשולש ABC הוא:`,
+  opts:['שווה שוקיים', 'ישר זווית בהכרח', 'שווה צלעות בהכרח', 'אי אפשר לדעת'], ans:0,
+  why:`<b>משפט הפוך:</b> אם במשולש תיכון הוא גם גובה, המשולש שווה שוקיים.`},
+ {q:`נכון או לא נכון: <br>״בכל משולש, התיכון לצלע הוא גם הגובה לאותה צלע.״`,
+  opts:['נכון', 'לא נכון'], ans:1,
+  why:`זה נכון רק במשולש שווה שוקיים (התיכון לבסיס). במשולש כללי התיכון והגובה שונים.`},
+ {fig:{sides:1, txt:[[64,172,'70°']]}, q:`נתון ${M('AB = AC')} ו־${M('∠B = 70°')}. כמה מעלות ${M('∠A')}?`,
+  opts:['70°','40°','55°','110°'].map(M), ans:1,
+  why:`זוויות הבסיס שוות, לכן ${M('∠C = 70°')}. סכום הזוויות 180°, ולכן ${M('∠A = 180° − 140° = 40°')}.`},
+ {fig:{angles:1, txt:[[72,98,'6']]}, q:`נתון ${M('∠B = ∠C')} ו־${M('AB = 6')} ס״מ. מה אורך ${M('AC')}?`,
+  opts:['6 ס״מ','3 ס״מ','12 ס״מ','אי אפשר לדעת'], ans:0,
+  why:`<b>משפט הפוך:</b> מול זוויות שוות נמצאות צלעות שוות, לכן ${M('AC = AB = 6')} ס״מ.`},
+ {fig:{sides:1, ad:1, med:1}, q:`נתון ${M('AB = AC')}, ו־${M('AD')} תיכון לבסיס ${M('BC')}. מה גודל ${M('∠ADB')}?`,
+  opts:['90°','45°','60°','אי אפשר לדעת'].map((s,i)=>i<3?M(s):s), ans:0,
+  why:`<b>משפט:</b> במשולש שווה שוקיים, התיכון לבסיס הוא גם גובה, לכן ${M('AD ⊥ BC')}.`}
+];
+
+const A=[150,24],B=[40,184],C=[260,184],D=[150,184];
+const rad=d=>d*Math.PI/180, pt=(P,a,r)=>[P[0]+r*Math.cos(rad(a)),P[1]+r*Math.sin(rad(a))];
+const ang=(P,Q)=>Math.atan2(Q[1]-P[1],Q[0]-P[0])*180/Math.PI;
+function arc(P,a1,a2,r){const p=pt(P,a1,r),q=pt(P,a2,r);return `<path d="M${p} A${r} ${r} 0 0 ${a2>a1?1:0} ${q}" fill="none" stroke="var(--mark)" stroke-width="2"/>`}
+function tick(P,Q,n){const m=[(P[0]+Q[0])/2,(P[1]+Q[1])/2],dx=Q[0]-P[0],dy=Q[1]-P[1],L=Math.hypot(dx,dy),u=[dx/L,dy/L],v=[-u[1],u[0]];let s='';
+  for(let k=0;k<n;k++){const o=(k-(n-1)/2)*5,c=[m[0]+u[0]*o,m[1]+u[1]*o];s+=`<line x1="${c[0]-v[0]*7}" y1="${c[1]-v[1]*7}" x2="${c[0]+v[0]*7}" y2="${c[1]+v[1]*7}" stroke="var(--mark)" stroke-width="2"/>`}return s}
+function fig(f){
+  let s=`<svg viewBox="0 0 300 214" direction="ltr" role="img" aria-label="משולש ABC" font-family="Assistant, sans-serif">`;
+  s+=`<polygon points="${A} ${B} ${C}" fill="var(--accent-soft)" stroke="var(--ink)" stroke-width="2.2" stroke-linejoin="round"/>`;
+  if(f.ad) s+=`<line x1="${A[0]}" y1="${A[1]}" x2="${D[0]}" y2="${D[1]}" stroke="var(--accent)" stroke-width="2.2"/>`;
+  if(f.right) s+=`<path d="M150 172 H162 V184" fill="none" stroke="var(--accent)" stroke-width="1.8"/>`;
+  if(f.sides) s+=tick(A,B,1)+tick(A,C,1);
+  if(f.med) s+=tick(B,D,2)+tick(D,C,2);
+  if(f.angles){s+=arc(B,ang(B,A),0,26)+arc(C,180,ang(C,A)+360,26)}
+  if(f.bis){s+=arc(A,ang(A,D),ang(A,B),30)+arc(A,ang(A,C),ang(A,D),30)}
+  const lab=(p,t,dx,dy)=>`<text x="${p[0]+dx}" y="${p[1]+dy}" font-size="17" font-weight="700" fill="var(--ink)" text-anchor="middle">${t}</text>`;
+  s+=lab(A,'A',0,-8)+lab(B,'B',-12,8)+lab(C,'C',12,8);
+  if(f.ad) s+=lab(D,'D',0,24);
+  (f.txt||[]).forEach(([x,y,t])=>s+=`<text x="${x}" y="${y}" font-size="15" font-weight="700" fill="var(--mark)" text-anchor="middle">${t}</text>`);
+  return s+'</svg>';
+}
+
+const view=document.getElementById('view');
+let i=0, picks=[], name='', cls='', attempt=0;
+const strip=h=>{const d=document.createElement('div');d.innerHTML=h;return d.textContent};
+function start(){
+  view.innerHTML=`<div class="eyebrow">בוחן קצר · כיתה ט׳</div>
+  <h1>משולש שווה שוקיים: משפטים ומשפטים הפוכים</h1>
+  <p>10 שאלות קצרות. אחרי כל תשובה תראו אם צדקתם ואיזה משפט מתאים.</p>
+  <ul class="rules"><li><b>משפט</b> – יודעים שהמשולש שווה שוקיים, ומסיקים תכונה.</li>
+  <li><b>משפט הפוך</b> – יודעים תכונה, ומסיקים שהמשולש שווה שוקיים.</li></ul>
+  <label for="nm">שם מלא<input id="nm" autocomplete="off" placeholder="שם פרטי ושם משפחה"></label>
+  <label for="cl">כיתה<input id="cl" autocomplete="off" placeholder="למשל ט׳3"></label>
+  <p id="err" class="err" hidden>צריך למלא שם וכיתה כדי להתחיל.</p>
+  <button class="btn" id="go">מתחילים</button>`;
+  document.getElementById('go').onclick=()=>{name=document.getElementById('nm').value.trim();cls=document.getElementById('cl').value.trim();
+    if(!name||!cls){document.getElementById('err').hidden=false;return}
+    attempt=0;i=0;picks=[];ask()};
+}
+function ask(){
+  const x=Q[i];
+  view.innerHTML=`<div class="top"><span class="eyebrow">שאלה ${i+1} מתוך ${Q.length}</span><span class="eyebrow">${picks.filter((p,k)=>p===Q[k].ans).length} נכונות</span></div>
+  <div class="bar"><i style="width:${i/Q.length*100}%"></i></div>
+  ${x.fig?`<div class="fig">${fig(x.fig)}</div>`:''}
+  <p class="q">${x.q}</p>
+  <div class="opts">${x.opts.map((o,k)=>`<button class="opt" data-k="${k}"><span class="k">${'אבגד'[k]}</span><span>${o}</span></button>`).join('')}</div>
+  <div id="after"></div>`;
+  view.querySelectorAll('.opt').forEach(b=>b.onclick=()=>answer(+b.dataset.k));
+}
+function answer(k){
+  const x=Q[i], ok=k===x.ans; picks[i]=k;
+  view.querySelectorAll('.opt').forEach(b=>{b.disabled=true;const j=+b.dataset.k;if(j===x.ans)b.classList.add('good');else if(j===k)b.classList.add('bad')});
+  const last=i===Q.length-1;
+  document.getElementById('after').innerHTML=`<div class="fb ${ok?'good':'bad'}"><b>${ok?'נכון!':'לא בדיוק'}</b><span>${x.why}</span></div>
+  <div style="margin-top:14px"><button class="btn" id="nx">${last?'לתוצאות':'לשאלה הבאה'}</button></div>`;
+  const nx=document.getElementById('nx'); nx.focus();
+  nx.onclick=()=>{last?done():(i++,ask())};
+}
+function done(){
+  const sc=picks.filter((p,k)=>p===Q[k].ans).length;
+  const msg=sc===10?'מושלם! את/ה שולט/ת במשפטים.':sc>=8?'יפה מאוד! כמעט הכול.':sc>=5?'בכיוון הנכון. כדאי לחזור על המשפטים ההפוכים.':'כדאי לעבור שוב על המשפטים ולנסות שוב.';
+  view.innerHTML=`<div class="eyebrow">סיום${name?' · '+name.replace(/[<>&]/g,''):''}</div>
+  <div class="score">${sc}/${Q.length}</div>
+  <p class="q">${msg}</p>
+  <ul class="review">${Q.map((x,k)=>{const g=picks[k]===x.ans;return `<li><span class="dot" style="background:var(--${g?'good':'bad'})"></span><span>שאלה ${k+1} – ${g?'נכון':'שגוי'}</span></li>`}).join('')}</ul>
+  <p id="sent" class="sent">שולח את התוצאה למורה…</p>
+  <div class="row"><button class="btn" id="again">לנסות שוב</button><button class="btn ghost" id="home">למסך הפתיחה</button></div>`;
+  document.getElementById('again').onclick=()=>{i=0;picks=[];ask()};
+  document.getElementById('home').onclick=start;
+  attempt++;
+  const details=Q.map((x,k)=>`${k+1}. ${picks[k]===x.ans?'✓':'✗'} נבחר: ${strip(x.opts[picks[k]])}${picks[k]===x.ans?'':' | נכון: '+strip(x.opts[x.ans])}`).join('\n');
+  const body=new URLSearchParams({'form-name':'quiz-results',name,'class':cls,score:`${sc}/${Q.length}`,attempt:String(attempt),details,'bot-field':''});
+  const st=document.getElementById('sent');
+  fetch('/',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:body.toString()})
+    .then(r=>{if(!r.ok)throw 0;st.textContent='✓ התוצאה נשלחה למורה';st.className='sent ok'})
+    .catch(()=>{st.textContent='השליחה נכשלה. בדקו חיבור לאינטרנט ולחצו "לנסות שוב", או הראו את המסך למורה.';st.className='sent no'});
+}
+start();
+</script>
+</body>
+</html>

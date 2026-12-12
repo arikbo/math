@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<script>/* GitHub Pages: האיסוף הסתיים, התשובות לא נשלחות */(function(){var f=window.fetch;window.fetch=function(u,o){try{var m=((o&&o.method)||'GET').toUpperCase();var s=String((u&&u.url)||u);if(m==='POST'&&(s==='/'||s.indexOf('script.google.com')>-1)){return Promise.resolve(new Response('',{status:200}));}}catch(e){}return f.apply(this,arguments);};})();</script>
+
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>בוחן: חיבור מספרים מכוונים</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#F3F6FB;--card:#fff;--ink:#17223B;--mute:#5B6784;--line:#D5DCEA;--pos:#1F5FD1;--neg:#C73E55;--ok:#14805E;--accent:#17223B}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0F1626;--card:#18213A;--ink:#EAF0FF;--mute:#9AA6C6;--line:#2B3757;--pos:#7DA8FF;--neg:#FF8498;--ok:#4FD1A5;--accent:#EAF0FF}}
+*{box-sizing:border-box}
+html{scroll-padding-top:16px}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Heebo,Arial,sans-serif;line-height:1.6;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
+main{max-width:680px;margin:0 auto;padding:20px 16px 48px}
+h1{font-size:2rem;font-weight:800;margin:8px 0 4px}
+.sub{color:var(--mute);margin:0 0 18px}
+svg.line{width:100%;height:auto;display:block;margin:6px 0 18px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;margin-bottom:16px}
+.card h2{font-size:1.1rem;margin:0 0 12px}
+label{display:block;font-weight:600;margin-bottom:4px}
+input[type=text]{font:inherit;color:var(--ink);background:var(--bg);border:2px solid var(--line);border-radius:10px;padding:10px 12px;width:100%}
+input[type=text]:focus{outline:3px solid var(--pos);border-color:var(--pos)}
+.row{display:grid;grid-template-columns:2fr 1fr;gap:12px}
+.q{display:flex;align-items:center;gap:12px;padding:12px 0;border-top:1px solid var(--line);flex-wrap:wrap}
+.q:first-of-type{border-top:0}
+.n{font-weight:800;min-width:1.6rem;color:var(--mute)}
+.expr{direction:ltr;unicode-bidi:isolate;font-size:1.5rem;font-weight:600;display:inline-flex;align-items:center;gap:8px;flex-wrap:wrap}
+.p{color:var(--pos)}.m{color:var(--neg)}
+.expr input{direction:ltr;text-align:center;width:5.2rem;font-size:1.3rem;padding:6px 8px}
+.expr input.blank{width:4.6rem;border-style:dashed}
+.btn{font:inherit;font-weight:800;font-size:1.1rem;background:var(--accent);color:var(--bg);border:0;border-radius:12px;padding:14px 28px;cursor:pointer;width:100%}
+.btn:disabled{opacity:.5;cursor:default}
+.btn:focus-visible{outline:3px solid var(--pos);outline-offset:3px}
+.err{color:var(--neg);font-weight:600;min-height:1.5em;margin:8px 0}
+#done{display:none;text-align:center}
+#done .big{font-size:3.4rem;font-weight:800;color:var(--ok);line-height:1.1;direction:ltr}
+.note{color:var(--mute);font-size:.95rem}
+</style>
+</head>
+<body>
+<div dir="rtl" style="background:#fff4c2;color:#5a4500;text-align:center;font:600 15px/1.5 Arial,sans-serif;padding:8px 12px;border-bottom:1px solid #e6d27a">האתר פתוח לתרגול בלבד: התשובות לא נשלחות למורה.</div>
+
+<main>
+<h1>בוחן: חיבור מספרים מכוונים</h1>
+<p class="sub">העזרו בציר המספרים או השתמשו בכללי החיבור למספרים מכוונים, ופתרו.</p>
+
+<svg class="line" viewBox="0 0 600 54" role="img" aria-label="ציר מספרים מ-5- עד 5" style="direction:ltr">
+<line x1="20" y1="22" x2="580" y2="22" stroke="currentColor" stroke-width="2" opacity=".5"/>
+<g font-family="Heebo,Arial,sans-serif" font-size="15" text-anchor="middle" fill="currentColor">
+<g id="ticks"></g></g>
+</svg>
+
+<form id="quiz" autocomplete="off" novalidate>
+<div class="card">
+<div class="row">
+<div><label for="sname">שם התלמיד/ה</label><input type="text" id="sname" required></div>
+<div><label for="sclass">כיתה</label><input type="text" id="sclass"></div>
+</div>
+</div>
+
+<div class="card">
+<h2>חלק א: תרגילי חיבור</h2>
+<div id="part1"></div>
+</div>
+
+<div class="card">
+<h2>חלק ב: השלמה</h2>
+<div id="part2"></div>
+</div>
+
+<div class="err" id="err" role="alert"></div>
+<button class="btn" type="submit" id="send">הגשת הבוחן</button>
+</form>
+
+<div class="card" id="done" aria-live="polite">
+<h2 id="doneName"></h2>
+<div class="big" id="score"></div>
+<p id="pct"></p>
+<p class="note" id="status"></p>
+</div>
+</main>
+
+<!-- Netlify Forms: static copy so Netlify detects the form at deploy time -->
+<form hidden method='POST' name='quiz'><input type='hidden' name='form-name' value='quiz' />
+<input name="bot-field"><input name="student_name"><input name="class_name"><input name="score"><input name="percent">
+<input name="q1"><input name="q2"><input name="q3"><input name="q4"><input name="q5"><input name="q6"><input name="q7"><input name="q8">
+</form>
+
+<script>
+// number line ticks -5..5
+(function(){var g=document.getElementById('ticks'),s='';for(var i=-5;i<=5;i++){var x=300+i*50;s+='<line x1="'+x+'" y1="16" x2="'+x+'" y2="28" stroke="currentColor" stroke-width="2"/><text x="'+x+'" y="48" fill="'+(i<0?'var(--neg)':i>0?'var(--pos)':'currentColor')+'">'+(i<0?'\u2212'+(-i):i>0?'+'+i:'0')+'</text>';}g.innerHTML=s;})();
+
+// questions: [a, b, answer]; fill-in: [a, null, result] -> a + (?) = result
+var ex=[[5,8,13],[12,7,19],[-6,-9,-15],[-11,-4,-15],[10,-15,-5],[-8,13,5]];
+var fill=[[3,9,6],[-4,-6,-2]];
+var ans=ex.map(function(e){return e[2]}).concat(fill.map(function(f){return f[2]}));
+function sg(n,paren){var t=(n<0?'\u2212':'+')+Math.abs(n);return '<span class="'+(n<0?'m':'p')+'">('+t+')</span>';}
+function inp(i,cls){return '<input type="text" inputmode="text" dir="ltr" id="q'+(i+1)+'" aria-label="תשובה '+(i+1)+'" class="'+(cls||'')+'">';}
+var h1='',h2='';
+ex.forEach(function(e,i){h1+='<div class="q"><span class="n">'+(i+1)+'.</span><span class="expr">'+sg(e[0])+' + '+sg(e[1])+' = '+inp(i)+'</span></div>';});
+fill.forEach(function(f,j){var i=6+j;h2+='<div class="q"><span class="n">'+(i+1)+'.</span><span class="expr">'+sg(f[0])+' + (<span>'+inp(i,'blank')+'</span>) = '+sg(f[1])+'</span></div>';});
+document.getElementById('part1').innerHTML=h1;
+document.getElementById('part2').innerHTML=h2;
+
+function norm(v){v=(v||'').replace(/[\u2212\u2012\u2013\u2014\u05BE]/g,'-').replace(/[()\s]/g,'');if(!/^[+-]?\d+$/.test(v))return null;return parseInt(v,10);}
+
+document.getElementById('quiz').addEventListener('submit',function(ev){
+ ev.preventDefault();
+ var err=document.getElementById('err'),name=document.getElementById('sname').value.trim();
+ if(!name){err.textContent='יש להזין שם תלמיד/ה לפני ההגשה.';document.getElementById('sname').focus();return;}
+ var vals=[],blank=0;
+ for(var i=1;i<=8;i++){var v=document.getElementById('q'+i).value.trim();vals.push(v);if(!v)blank++;}
+ if(blank&&!confirm('נשארו '+blank+' שאלות ללא תשובה. להגיש בכל זאת?'))return;
+ err.textContent='';
+ var score=0;vals.forEach(function(v,i){if(norm(v)===ans[i])score++;});
+ var pct=Math.round(score/8*100);
+ var data={'form-name':'quiz','bot-field':'','student_name':name,'class_name':document.getElementById('sclass').value.trim(),'score':score+'/8','percent':pct};
+ vals.forEach(function(v,i){data['q'+(i+1)]=v;});
+ var btn=document.getElementById('send');btn.disabled=true;btn.textContent='שולח...';
+ function show(ok){
+  document.getElementById('quiz').style.display='none';
+  var d=document.getElementById('done');d.style.display='block';
+  document.getElementById('doneName').textContent=name+', הבוחן הוגש';
+  document.getElementById('score').textContent=score+' / 8';
+  document.getElementById('pct').textContent='ציון: '+pct;
+  document.getElementById('status').textContent=ok?'התשובות נשלחו למורה.':'השליחה למורה נכשלה. יש לצלם את המסך ולהראות למורה.';
+  window.scrollTo(0,0);
+ }
+ fetch('/',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:new URLSearchParams(data).toString()})
+  .then(function(r){show(r.ok)}).catch(function(){show(false)});
+});
+</script>
+</body>
+</html>

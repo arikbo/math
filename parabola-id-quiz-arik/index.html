@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<script>/* GitHub Pages: האיסוף הסתיים, התשובות לא נשלחות */(function(){var f=window.fetch;window.fetch=function(u,o){try{var m=((o&&o.method)||'GET').toUpperCase();var s=String((u&&u.url)||u);if(m==='POST'&&(s==='/'||s.indexOf('script.google.com')>-1)){return Promise.resolve(new Response('',{status:200}));}}catch(e){}return f.apply(this,arguments);};})();</script>
+
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>בוחן – תעודת הזהות של y = x²</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#1b2333;--muted:#5d677a;--line:#d9dee8;--bg:#f3f5f9;--card:#fff;--accent:#1f4e9e;--accent2:#e8eefb;--ok:#1b7f4b;--okbg:#e5f5ec;--bad:#b3261e;--badbg:#fbe9e8;--gold:#f2b134}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{font-family:Heebo,Arial,sans-serif;background:var(--bg);color:var(--ink);font-size:17px;line-height:1.5}
+.wrap{max-width:760px;margin:0 auto;padding:18px 14px 90px}
+.ltr{direction:ltr;unicode-bidi:isolate;display:inline-block}
+h1{font-size:1.45rem;margin:.2em 0 .1em;font-weight:800}
+.sub{color:var(--muted);margin:0 0 14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;margin-bottom:14px;box-shadow:0 1px 2px rgba(20,30,50,.04)}
+label.f{display:block;font-weight:600;margin:10px 0 4px}
+input.t{width:100%;padding:11px 12px;border:1.5px solid var(--line);border-radius:10px;font:inherit;background:#fff}
+input.t:focus,input.num:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px var(--accent2)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}
+@media(max-width:520px){.grid2{grid-template-columns:1fr}}
+.vers{display:flex;gap:10px;margin-top:6px}
+.vbtn{flex:1;padding:12px;border:1.5px solid var(--line);border-radius:12px;background:#fff;font:inherit;font-weight:700;cursor:pointer}
+.vbtn[aria-pressed=true]{border-color:var(--accent);background:var(--accent2);color:var(--accent)}
+.btn{display:inline-block;padding:13px 22px;border:0;border-radius:12px;background:var(--accent);color:#fff;font:inherit;font-weight:700;cursor:pointer}
+.btn.ghost{background:#fff;color:var(--accent);border:1.5px solid var(--accent)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.err{color:var(--bad);font-weight:600;min-height:1.4em;margin:8px 0 0}
+.rules{margin:6px 0 0;padding-inline-start:20px;color:var(--muted)}
+/* ID card */
+.idcard{border-radius:18px;overflow:hidden;border:1px solid #c9d3e6;background:#fff;margin-bottom:14px}
+.idhead{background:linear-gradient(135deg,#1f4e9e,#3a6fd0);color:#fff;padding:14px 18px;display:flex;align-items:center;justify-content:space-between;gap:10px}
+.idhead b{font-size:1.15rem}
+.idhead .badge{background:rgba(255,255,255,.18);border-radius:999px;padding:3px 12px;font-size:.9rem;font-weight:600}
+.given{display:grid;grid-template-columns:1fr 210px;gap:0}
+@media(max-width:560px){.given{grid-template-columns:1fr}}
+.gfields{padding:6px 18px}
+.gf{padding:10px 0;border-bottom:1px dashed var(--line)}
+.gf:last-child{border-bottom:0}
+.gf .k{color:var(--muted);font-size:.9rem}
+.gf .v{font-weight:700;font-size:1.15rem}
+.gimg{padding:10px;display:flex;align-items:center;justify-content:center;border-inline-start:1px solid var(--line);background:#fafbfe}
+@media(max-width:560px){.gimg{border-inline-start:0;border-top:1px solid var(--line)}}
+.row{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin-bottom:10px;transition:border-color .15s}
+.row.answered{border-color:#b7c7e8}
+.rtop{display:flex;align-items:flex-start;gap:10px;margin-bottom:10px}
+.num{flex:none;width:30px;height:30px;border-radius:50%;background:var(--accent2);color:var(--accent);font-weight:800;display:grid;place-items:center}
+.row.answered .num{background:var(--accent);color:#fff}
+.prop{flex:1;font-weight:600}
+.prop small{display:block;color:var(--muted);font-weight:400}
+.pts{flex:none;color:var(--muted);font-size:.9rem;white-space:nowrap}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{min-width:84px;padding:9px 14px;border:1.5px solid var(--line);border-radius:999px;background:#fff;font:inherit;font-weight:600;cursor:pointer;color:var(--ink)}
+.chip:hover{border-color:#9fb3db}
+.chip[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:#fff}
+.mathline{direction:ltr;display:flex;align-items:center;justify-content:flex-end;gap:8px;flex-wrap:wrap;font-size:1.15rem;font-weight:600}
+input.num{width:84px;padding:8px 10px;border:1.5px solid var(--line);border-radius:10px;font:inherit;text-align:center;direction:ltr}
+.hint{color:var(--muted);font-size:.9rem;margin:-4px 0 8px}
+.sendok{color:var(--ok);font-weight:700}.sendbad{color:var(--bad);font-weight:700}
+.ops{display:flex;gap:6px}
+.ops .chip{min-width:46px;padding:7px 0;font-size:1.1rem}
+.bar{position:fixed;bottom:0;left:0;right:0;background:rgba(255,255,255,.96);border-top:1px solid var(--line);padding:10px 14px;backdrop-filter:blur(6px)}
+.bar .in{max-width:760px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.prog{color:var(--muted);font-weight:600}
+.modal{position:fixed;inset:0;background:rgba(10,16,30,.55);display:grid;place-items:center;padding:16px;z-index:10}
+.box{background:#fff;border-radius:16px;padding:22px;max-width:420px;width:100%;text-align:center}
+.box .mt{font-weight:700;font-size:1.1rem;margin:0 0 10px}
+.box .acts{display:flex;gap:10px;justify-content:center;margin-top:14px}
+.score{font-size:3rem;font-weight:800;color:var(--accent);line-height:1}
+.res{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:12px;margin-bottom:8px}
+.res.ok{background:var(--okbg)}
+.res.bad{background:var(--badbg)}
+.res .ic{flex:none;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:800}
+.res.ok .ic{background:var(--ok)}
+.res.bad .ic{background:var(--bad)}
+.res .p{flex:1}
+.res .s{font-weight:700;white-space:nowrap}
+footer{text-align:center;color:#8a93a5;font-size:.82rem;margin-top:22px}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<div dir="rtl" style="background:#fff4c2;color:#5a4500;text-align:center;font:600 15px/1.5 Arial,sans-serif;padding:8px 12px;border-bottom:1px solid #e6d27a">האתר פתוח לתרגול בלבד: התשובות לא נשלחות למורה.</div>
+
+<div class="wrap">
+<form hidden method='post' name='quiz-results'><input type='hidden' name='form-name' value='quiz-results' /><input name="last_name"><input name="first_name"><input name="class"><input name="teacher"><input name="version"><input name="score"><input name="submitted_at"><input name="dec"><input name="yint"><input name="kind"><input name="neg"><input name="axis"><input name="inc"><input name="vtx"><input name="pos"><input name="xint"><input name="answers"><input name="bot-field"></form>
+
+
+<!-- START -->
+<section id="start">
+  <h1>בוחן: תעודת הזהות של <span class="ltr">y = x²</span></h1>
+  <p class="sub">כיתה ט׳ מצוינות · תשפ״ז</p>
+  <div class="card">
+    <div class="grid2">
+      <div><label class="f" for="ln">שם משפחה</label><input class="t" id="ln" autocomplete="off"></div>
+      <div><label class="f" for="fn">שם פרטי</label><input class="t" id="fn" autocomplete="off"></div>
+      <div><label class="f" for="cl">כיתה</label><input class="t" id="cl" autocomplete="off"></div>
+      <div><label class="f" for="tc">שם המורה למתמטיקה</label><input class="t" id="tc" autocomplete="off"></div>
+    </div>
+    <div id="verpick">
+      <label class="f">נוסח</label>
+      <div class="vers">
+        <button class="vbtn" data-v="a" aria-pressed="false">נוסח א׳</button>
+        <button class="vbtn" data-v="b" aria-pressed="false">נוסח ב׳</button>
+      </div>
+    </div>
+    <p class="err" id="serr"></p>
+  </div>
+  <div class="card">
+    <b>הוראות</b>
+    <ul class="rules">
+      <li>הייצוג האלגברי, התחום והשרטוט נתונים. השלימו את שאר השורות בתעודת הזהות.</li>
+      <li>אפשר לעבור בין השורות ולשנות תשובות עד ההגשה.</li>
+      <li>במהלך הבוחן לא תראו אם צדקתם. אחרי ההגשה תקבלו ציון ותראו אילו שורות נכונות.</li>
+    </ul>
+  </div>
+  <button class="btn" id="go">התחלת הבוחן</button>
+</section>
+
+<!-- QUIZ -->
+<section id="quiz" hidden>
+  <h1>תעודת הזהות של <span class="ltr">y = x²</span></h1>
+  <p class="sub" id="who"></p>
+  <div class="idcard">
+    <div class="idhead"><b>תעודת זהות – פונקציה</b><span class="badge" id="vbadge"></span></div>
+    <div class="given">
+      <div class="gfields">
+        <div class="gf"><div class="k">ייצוג אלגברי של הפונקציה</div><div class="v"><span class="ltr">y = x²</span></div></div>
+        <div class="gf"><div class="k">תחום</div><div class="v">כל המספרים</div></div>
+        <div class="gf"><div class="k">שרטוט</div><div class="v" style="font-weight:400;font-size:.95rem;color:var(--muted)">הגרף מוצג כאן ←</div></div>
+      </div>
+      <div class="gimg" id="graph"></div>
+    </div>
+  </div>
+  <div id="rows"></div>
+</section>
+
+<!-- RESULT -->
+<section id="result" hidden>
+  <div class="card" style="text-align:center">
+    <div id="rwho" style="font-weight:700"></div>
+    <div class="sub" id="rmeta" style="margin:2px 0 12px"></div>
+    <div class="score" id="rscore"></div>
+    <div class="sub" style="margin:6px 0 0">מתוך 100</div>
+  </div>
+  <div class="card" id="send" style="text-align:center"></div>
+  <div class="card" id="rlist"></div>
+</section>
+
+<footer>נבנה על ידי: אריק - <span class="ltr">@mathfun.with.arik</span></footer>
+</div>
+
+<div class="bar" id="bar" hidden><div class="in"><span class="prog" id="prog"></span><button class="btn" id="submit">הגשה</button></div></div>
+
+<script>
+const OPS=['>','<','=','≠'];
+const P={
+ dec:'תחום ירידה של הפונקציה', yint:['שיעורי נקודת חיתוך עם ציר y','(x = 0)'], kind:'סוג הקדקוד',
+ neg:['התחום שבו הפונקציה שלילית','(y < 0)'], axis:'ציר הסימטריה', inc:'תחום עלייה של הפונקציה',
+ vtx:'שיעורי נקודת הקדקוד', pos:['התחום שבו הפונקציה חיובית','(y > 0)'], xint:['שיעורי נקודת חיתוך עם ציר x','(y = 0)']
+};
+// type: choice{opts,ans} | pair | xeq | build{op,n}
+const V={
+ a:[
+  {key:'dec',p:P.dec,t:'choice',opts:['x > 0','x < 0','כל המספרים','אף מספר'],ans:1,pts:11},
+  {key:'yint',p:P.yint,t:'pair',pts:11},
+  {key:'kind',p:P.kind,t:'choice',opts:['מינימום','מקסימום'],ans:0,pts:11},
+  {key:'neg',p:P.neg,t:'choice',opts:['x < 0','x ≠ 0','כל המספרים','אף מספר'],ans:3,pts:11},
+  {key:'axis',p:P.axis,t:'choice',opts:['x = 0','y = 0','x = 1','y = x'],ans:0,pts:11},
+  {key:'inc',p:P.inc,t:'build',op:'>',pts:11},
+  {key:'vtx',p:P.vtx,t:'pair',pts:11},
+  {key:'pos',p:P.pos,t:'choice',opts:['x > 0','x ≠ 0','כל המספרים','אף מספר'],ans:1,pts:12},
+  {key:'xint',p:P.xint,t:'pair',pts:11}
+ ],
+ b:[
+  {key:'pos',p:P.pos,t:'build',op:'≠',pts:12},
+  {key:'vtx',p:P.vtx,t:'choice',opts:['(0, 0)','(1, 1)','(0, 1)','(2, 4)'],ans:0,pts:11},
+  {key:'inc',p:P.inc,t:'choice',opts:['x < 0','x > 0','כל המספרים','אף מספר'],ans:1,pts:11},
+  {key:'axis',p:P.axis,t:'xeq',pts:11},
+  {key:'xint',p:P.xint,t:'choice',opts:['(0, 0)','(1, 0)','(0, 1)','אין'],ans:0,pts:11},
+  {key:'neg',p:P.neg,t:'choice',opts:['x < 0','x ≠ 0','אף מספר','כל המספרים'],ans:2,pts:11},
+  {key:'kind',p:P.kind,t:'choice',opts:['מקסימום','מינימום'],ans:1,pts:11},
+  {key:'dec',p:P.dec,t:'build',op:'<',pts:11},
+  {key:'yint',p:P.yint,t:'pair',pts:11}
+ ]
+};
+const $=s=>document.querySelector(s);
+const escH=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const bd=s=>`<bdi>${escH(s)}</bdi>`;
+const heb=s=>/[֐-׿]/.test(s);
+let ver=null, Q=[], A=[], who={}, submitted=false;
+
+// version from hash
+const h=location.hash.replace('#','');
+if(h==='a'||h==='b'){ver=h;$('#verpick').hidden=true}
+document.querySelectorAll('.vbtn').forEach(b=>b.onclick=()=>{ver=b.dataset.v;document.querySelectorAll('.vbtn').forEach(x=>x.setAttribute('aria-pressed',x===b))});
+
+$('#go').onclick=()=>{
+  who={ln:$('#ln').value.trim(),fn:$('#fn').value.trim(),cl:$('#cl').value.trim(),tc:$('#tc').value.trim()};
+  const miss=[];
+  if(!who.ln)miss.push('שם משפחה'); if(!who.fn)miss.push('שם פרטי'); if(!who.cl)miss.push('כיתה'); if(!who.tc)miss.push('שם המורה');
+  if(!ver)miss.push('נוסח');
+  if(miss.length){$('#serr').textContent='חסר: '+miss.join(', ');return}
+  Q=V[ver]; A=Q.map(()=>({}));
+  $('#start').hidden=true;$('#quiz').hidden=false;$('#bar').hidden=false;
+  $('#who').innerHTML=`${bd(who.fn)} ${bd(who.ln)} · ${bd(who.cl)} · נוסח ${ver==='a'?'א׳':'ב׳'}`;
+  $('#vbadge').textContent='נוסח '+(ver==='a'?'א׳':'ב׳');
+  drawGraph(); render(); progress(); window.scrollTo(0,0);
+};
+
+function drawGraph(){
+  const W=190,H=210,x0=-4.6,x1=4.6,y0=-1.4,y1=9.6;
+  const X=x=>(x-x0)/(x1-x0)*W, Y=y=>H-(y-y0)/(y1-y0)*H;
+  let g='';
+  for(let i=-4;i<=4;i++)g+=`<line x1="${X(i)}" y1="0" x2="${X(i)}" y2="${H}" stroke="#e1e6ef"/>`;
+  for(let j=-1;j<=9;j++)g+=`<line x1="0" y1="${Y(j)}" x2="${W}" y2="${Y(j)}" stroke="#e1e6ef"/>`;
+  g+=`<line x1="0" y1="${Y(0)}" x2="${W-2}" y2="${Y(0)}" stroke="#333" stroke-width="1.3" marker-end="url(#ar)"/>`;
+  g+=`<line x1="${X(0)}" y1="${H}" x2="${X(0)}" y2="2" stroke="#333" stroke-width="1.3" marker-end="url(#ar)"/>`;
+  let d='';for(let k=0;k<=120;k++){const x=-3.08+6.16*k/120;d+=(k?'L':'M')+X(x).toFixed(1)+' '+Y(x*x).toFixed(1)}
+  g+=`<path d="${d}" fill="none" stroke="#1f4e9e" stroke-width="2.4"/>`;
+  [-4,-2,2,4].forEach(v=>g+=`<text x="${X(v)}" y="${Y(0)+13}" font-size="10" text-anchor="middle" fill="#555">${v<0?'−'+(-v):v}</text>`);
+  [2,4,6,8].forEach(v=>g+=`<text x="${X(0)-5}" y="${Y(v)+3.5}" font-size="10" text-anchor="end" fill="#555">${v}</text>`);
+  g+=`<text x="${X(0)-5}" y="${Y(0)+13}" font-size="10" text-anchor="end" fill="#555">0</text>`;
+  g+=`<text x="${W-6}" y="${Y(0)-6}" font-size="12" font-style="italic" fill="#333">x</text><text x="${X(0)+6}" y="12" font-size="12" font-style="italic" fill="#333">y</text>`;
+  $('#graph').innerHTML=`<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="גרף הפונקציה y = x בריבוע: פרבולה שהקדקוד שלה בראשית הצירים"><defs><marker id="ar" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#333"/></marker></defs>${g}</svg>`;
+}
+
+function propHTML(p){return Array.isArray(p)?`${p[0]}<small><span class="ltr">${p[1]}</span></small>`:p}
+function optHTML(o){return heb(o)?o:`<span class="ltr">${o}</span>`}
+
+function render(){
+  const box=$('#rows');box.innerHTML='';
+  Q.forEach((q,i)=>{
+    const r=document.createElement('div');r.className='row';r.id='r'+i;
+    let body='';
+    if(q.t==='choice') body=`<div class="chips">${q.opts.map((o,k)=>`<button class="chip" data-k="${k}" aria-pressed="false">${optHTML(o)}</button>`).join('')}</div>`;
+    if(q.t==='pair') body=`<div class="mathline"><span>(</span><input class="num" data-f="a" inputmode="text" aria-label="שיעור x"><span>,</span><input class="num" data-f="b" inputmode="text" aria-label="שיעור y"><span>)</span></div>`;
+    if(q.t==='xeq') body=`<div class="mathline"><span>x =</span><input class="num" data-f="a" inputmode="text" aria-label="מספר"></div>`;
+    if(q.t==='build') body=`<div class="hint">בחרו סימן והשלימו מספר:</div><div class="mathline"><span>x</span><span class="ops">${OPS.map(o=>`<button class="chip" data-op="${o}" aria-pressed="false">${o}</button>`).join('')}</span><input class="num" data-f="a" inputmode="text" aria-label="מספר"></div>`;
+    r.innerHTML=`<div class="rtop"><span class="num">${i+1}</span><span class="prop">${propHTML(q.p)}</span><span class="pts">${q.pts} נק׳</span></div>${body}`;
+    r.querySelectorAll('.chip[data-k]').forEach(b=>b.onclick=()=>{A[i].k=+b.dataset.k;r.querySelectorAll('.chip[data-k]').forEach(x=>x.setAttribute('aria-pressed',x===b));upd(i)});
+    r.querySelectorAll('.chip[data-op]').forEach(b=>b.onclick=()=>{A[i].op=b.dataset.op;r.querySelectorAll('.chip[data-op]').forEach(x=>x.setAttribute('aria-pressed',x===b));upd(i)});
+    r.querySelectorAll('input.num').forEach(inp=>inp.oninput=()=>{A[i][inp.dataset.f]=inp.value;upd(i)});
+    box.appendChild(r);
+  });
+}
+const filled=(v)=>v!==undefined&&String(v).trim()!=='';
+function isDone(i){const q=Q[i],a=A[i];
+  if(q.t==='choice')return a.k!==undefined;
+  if(q.t==='pair')return filled(a.a)&&filled(a.b);
+  if(q.t==='xeq')return filled(a.a);
+  if(q.t==='build')return a.op!==undefined&&filled(a.a);}
+function upd(i){$('#r'+i).classList.toggle('answered',isDone(i));progress()}
+function progress(){const n=Q.filter((_,i)=>isDone(i)).length;$('#prog').textContent=`ענית על ${n} מתוך ${Q.length}`}
+function num(v){if(!filled(v))return NaN;const s=String(v).trim().replace(/[−–]/g,'-').replace(',', '.');return /^[+-]?\d*\.?\d+$/.test(s)?Number(s):NaN}
+function isRight(i){const q=Q[i],a=A[i];
+  if(q.t==='choice')return a.k===q.ans;
+  if(q.t==='pair')return num(a.a)===0&&num(a.b)===0;
+  if(q.t==='xeq')return num(a.a)===0;
+  if(q.t==='build')return a.op===q.op&&num(a.a)===0;}
+
+$('#submit').onclick=()=>{
+  if(submitted)return;
+  const miss=Q.map((_,i)=>isDone(i)?null:i+1).filter(Boolean);
+  const dlg=document.createElement('div');dlg.className='modal';
+  dlg.innerHTML=`<div class="box" role="dialog" aria-modal="true" aria-labelledby="mt"><p id="mt" class="mt">הנכם עומדים להגיש סופית את הבוחן, לא יתקבלו ערעורים</p>${miss.length?`<p class="err">שימו לב: לא עניתם על שורות ${miss.join(', ')}.</p>`:''}<div class="acts"><button class="btn" id="ok">אישור</button><button class="btn ghost" id="cancel">חזור לבדיקה</button></div></div>`;
+  document.body.appendChild(dlg);
+  const close=()=>{dlg.remove();document.removeEventListener('keydown',esc)};
+  const esc=e=>{if(e.key==='Escape')close()};
+  document.addEventListener('keydown',esc);
+  dlg.querySelector('#cancel').onclick=close;
+  dlg.querySelector('#ok').onclick=()=>{close();finish()};
+  dlg.querySelector('#ok').focus();
+};
+
+function ansText(i){const q=Q[i],a=A[i];
+  if(q.t==='choice')return a.k===undefined?'—':q.opts[a.k];
+  if(q.t==='pair')return `(${a.a||''}, ${a.b||''})`;
+  if(q.t==='xeq')return `x = ${a.a||''}`;
+  if(q.t==='build')return `x ${a.op||'?'} ${a.a||''}`;}
+let payload=null;
+function send(){
+  const box=$('#send');box.innerHTML='<span>שולח את התוצאה למורה…</span>';
+  fetch('/',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:new URLSearchParams(payload).toString()})
+   .then(r=>{if(!r.ok)throw 0;box.innerHTML='<span class="sendok">✓ התוצאה נשלחה למורה</span>'})
+   .catch(()=>{box.innerHTML='<p class="sendbad">השליחה נכשלה. בדקו את החיבור לאינטרנט ולחצו לשליחה חוזרת.</p><button class="btn" id="resend">שליחה חוזרת</button>';$('#resend').onclick=send});
+}
+function finish(){
+  submitted=true;
+  const res=Q.map((q,i)=>({i,ok:isRight(i),pts:q.pts}));
+  const score=res.reduce((s,r)=>s+(r.ok?r.pts:0),0);
+  $('#quiz').hidden=true;$('#bar').hidden=true;$('#result').hidden=false;
+  $('#rwho').innerHTML=`${bd(who.fn)} ${bd(who.ln)} · ${bd(who.cl)}`;
+  const d=new Date();
+  $('#rmeta').innerHTML=`נוסח ${ver==='a'?'א׳':'ב׳'} · המורה: ${bd(who.tc)} · הוגש ב-<bdi>${d.toLocaleDateString('he-IL')} ${d.toLocaleTimeString('he-IL',{hour:'2-digit',minute:'2-digit'})}</bdi>`;
+  $('#rscore').textContent=score;
+  payload={'form-name':'quiz-results',last_name:who.ln,first_name:who.fn,class:who.cl,teacher:who.tc,version:ver==='a'?'א':'ב',score:String(score),
+    submitted_at:d.toLocaleString('he-IL'),answers:Q.map((q,i)=>`${i+1}) ${ansText(i)}`).join(' | ')};
+  res.forEach(r=>payload[Q[r.i].key]=String(r.ok?r.pts:0));
+  send();
+  $('#rlist').innerHTML='<b style="display:block;margin-bottom:10px">פירוט לפי שורות</b>'+res.map(r=>{
+    const q=Q[r.i];
+    return `<div class="res ${r.ok?'ok':'bad'}"><span class="ic">${r.ok?'✓':'✗'}</span><span class="p">${r.i+1}. ${propHTML(q.p).replace(/<small>.*<\/small>/,'')}</span><span class="s">${r.ok?r.pts:0}/${r.pts}</span></div>`}).join('');
+  window.scrollTo(0,0);
+}
+</script>
+</body>
+</html>
