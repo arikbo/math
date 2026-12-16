@@ -288,6 +288,17 @@ tr.band { background: #F7F3EE; }
 .num, .years .n, .chg .n { font-variant-numeric: tabular-nums; }
 .mb5 .card p{font-size:20px; line-height:1.3;}
 .mb5 .card h3{font-size:24px !important;}
+
+/* intervention-sheet anatomy (sheet-anatomy) */
+.sheet-part { display: flex; justify-content: flex-end; align-items: center; gap: 14px; padding: 4px 0; border-top: 1px solid #EEE9E2; }
+.sheet-part p { font-size: 24px; color: var(--ink); }
+.sheet-part .math, .legend-row .math { direction: ltr; font-family: 'Rubik', Arial, sans-serif; color: var(--teal); }
+.tag { width: 40px; height: 40px; border-radius: 20px; font-family: 'Rubik', Arial, sans-serif; font-size: 24px; font-weight: 700; color: var(--ink); text-align: center; line-height: 40px; flex: none; }
+.legend-row { display: flex; justify-content: flex-end; align-items: center; gap: 18px; }
+.legend-row p { font-size: 28px; color: var(--muted); }
+.legend-row p b { color: var(--ink); }
+.legend-row .tag { width: 52px; height: 52px; border-radius: 26px; line-height: 52px; font-size: 28px; }
+
 </style>
 </head>
 <body>
@@ -586,7 +597,7 @@ tr.band { background: #F7F3EE; }
 </div>
 </section>
 <section data-title="הקבצות ומספרי תלמידים" class="alt" data-transition="fade" id="profiles">
-<p class="pill" style="position:absolute; top:56px; left:128px; width:auto; font-size:24px;"><a href="#39">בנספח: מעברי תלמידים לפי קבוצה – שקפים 39 ו־40 ←</a></p>
+<p class="pill" style="position:absolute; top:56px; left:128px; width:auto; font-size:24px;"><a href="#40">בנספח: מעברי תלמידים לפי קבוצה – שקפים 40 ו־41 ←</a></p>
 <div class="head">
 <p class="eyebrow">תמונת מצב · שלוש השכבות</p>
 <h2>הקבצות ומספרי תלמידים</h2>
@@ -750,7 +761,7 @@ tr.band { background: #F7F3EE; }
 </div>
 </section>
 <section data-title="תמונת מצב אחרי מבחן 1 – שכבת ז׳" data-transition="fade" id="z-map">
-<p class="pill" style="position:absolute; top:56px; left:128px; width:auto; font-size:24px;"><a href="#41">בנספח: עקומת הציונים של ז׳ – שקף 41 ←</a></p>
+<p class="pill" style="position:absolute; top:56px; left:128px; width:auto; font-size:24px;"><a href="#42">בנספח: עקומת הציונים של ז׳ – שקף 42 ←</a></p>
 <div class="head">
 <p class="eyebrow">מיפוי מבחן 1 · לפני תוכנית ההתערבות</p>
 <h2>תמונת מצב אחרי מבחן 1 – שכבת ז׳</h2>
@@ -782,7 +793,7 @@ tr.band { background: #F7F3EE; }
 </div>
 </section>
 <section data-title="תמונת מצב אחרי מבחן 1 – שכבת ח׳" data-transition="fade" id="h-map">
-<p class="pill" style="position:absolute; top:56px; left:128px; width:auto; font-size:24px;"><a href="#42">בנספח: עקומת הציונים של ח׳ – שקף 42 ←</a></p>
+<p class="pill" style="position:absolute; top:56px; left:128px; width:auto; font-size:24px;"><a href="#43">בנספח: עקומת הציונים של ח׳ – שקף 43 ←</a></p>
 <div class="head">
 <p class="eyebrow">מיפוי מבחן 1 · לפני תוכנית ההתערבות</p>
 <h2>תמונת מצב אחרי מבחן 1 – שכבת ח׳</h2>
@@ -815,7 +826,7 @@ tr.band { background: #F7F3EE; }
 </div>
 </section>
 <section data-title="תמונת מצב אחרי מבחן 1 – שכבת ט׳" data-transition="fade" id="t-map">
-<p class="pill" style="position:absolute; top:56px; left:128px; width:auto; font-size:24px;"><a href="#43">בנספח: עקומת הציונים של ט׳ – שקף 43 ←</a></p>
+<p class="pill" style="position:absolute; top:56px; left:128px; width:auto; font-size:24px;"><a href="#44">בנספח: עקומת הציונים של ט׳ – שקף 44 ←</a></p>
 <div class="head">
 <p class="eyebrow">מיפוי מבחן 1 · לפני תוכנית ההתערבות</p>
 <h2>תמונת מצב אחרי מבחן 1 – שכבת ט׳</h2>
@@ -1022,6 +1033,39 @@ tr.band { background: #F7F3EE; }
 <div class="brand"><p>מתמטיקה חט״ב · עתידים · תשפ״ז</p><img class="wm" src="assets/717aaaf2d4a55bf18bd8b3385b7ec000.png" alt=""></div>
 </div>
 </section>
+<section data-title="מה יש בדף התערבות" data-transition="fade" id="sheet-anatomy">
+<div class="head">
+<p class="eyebrow">תוכנית ההתערבות · דפי ההתערבות</p>
+<h2>מה יש בדף התערבות</h2>
+</div>
+<div class="row" style="gap:48px; align-items:stretch;">
+<div class="card rise" style="--i:0; width:780px; padding:24px 32px; gap:6px; border:2px solid var(--line); border-radius:12px; box-shadow:0 14px 34px #2B2D4222;">
+<h3 style="font-size:32px;">דף חזרה 3 – משוואות <span style="font-size:24px; font-weight:400; color:#6B7088;">· דוגמה אמיתית מט׳ א׳</span></h3>
+<div class="sheet-part"><p><b>מה זה?</b> הגדרת הנושא במשפט אחד</p><p class="tag tint-mint">1</p></div>
+<div class="sheet-part"><p><b>איך פותרים?</b> 3 סוגים, ולכל סוג שלבים</p><p class="tag tint-lav">2</p></div>
+<div class="sheet-part"><p class="math" style="direction:ltr;">x² = 100 → x = 10, x = −10</p><p><b>שימו לב:</b></p><p class="tag tint-peach">3</p></div>
+<div class="sheet-part"><p class="math" style="direction:ltr;">(x + 4)(x − 2) = x²</p><p><b>דוגמה פתורה:</b></p><p class="tag tint-sand">4</p></div>
+<div class="sheet-part"><p><b>תרגילים:</b> 12 תרגילים מדורגים</p><p class="tag tint-mint">5</p></div>
+<div class="sheet-part"><p class="math" style="direction:ltr;">(x − 2)² = 25</p><p><b>אתגר:</b></p><p class="tag tint-lav">6</p></div>
+</div>
+<div class="grow" style="display:flex; flex-direction:column; gap:18px; justify-content:center;">
+<div class="legend-row rise" style="--i:1;"><p><b>מה זה?</b> הגדרה קצרה של הנושא</p><p class="tag tint-mint">1</p></div>
+<div class="legend-row rise" style="--i:2;"><p><b>איך פותרים?</b> הסוגים והשלבים</p><p class="tag tint-lav">2</p></div>
+<div class="legend-row rise" style="--i:3;"><p><b>שימו לב</b> – הטעויות הנפוצות</p><p class="tag tint-peach">3</p></div>
+<div class="legend-row rise" style="--i:4;"><p><b>דוגמאות פתורות</b> – שלב אחר שלב</p><p class="tag tint-sand">4</p></div>
+<div class="legend-row rise" style="--i:5;"><p><b>תרגילים</b> – מהקל לקשה</p><p class="tag tint-mint">5</p></div>
+<div class="legend-row rise" style="--i:6;"><p><b>שאלות אתגר</b> – למי שמתקדם</p><p class="tag tint-lav">6</p></div>
+</div>
+</div>
+<div class="row fade" style="--i:7; gap:24px;">
+<div class="card tint-peach" style="width:620px; padding:22px 32px; gap:6px;"><p class="num num-coral" style="font-size:56px; direction:ltr; text-align:right;">18% → 80%</p><p class="label" style="font-size:24px;">משוואות בט׳1-2 מצוינות, מועד א׳ מול מועד ב׳</p></div>
+<div class="card tint-mint grow" style="padding:22px 32px; gap:6px;"><p style="font-size:26px; color:var(--ink);"><b>נבנה יחד עם המבחן</b> – דף לכל נושא במיפוי</p><p style="font-size:26px;">דפים לדוגמה: <a class="link" style="direction:rtl;" href="https://drive.google.com/file/d/16LoOPKmp-XF0_WuOXAYa8sqgf6dU-GFC/view">ט׳ – משוואות</a> · <a class="link" style="direction:rtl;" href="https://drive.google.com/file/d/1RVZ0htuTIOkmC50ya3IVTn20YBalVoY8/view">ח׳ – פיתגורס</a> · <a class="link" style="direction:rtl;" href="https://drive.google.com/file/d/1c0j3wv09_U_C3UzSwbGhLhz0T1YB8woE/view">ז׳ – ציר המספרים</a></p></div>
+</div>
+<div class="footer">
+<p class="pg"></p>
+<div class="brand"><p>מתמטיקה חט״ב · עתידים · תשפ״ז</p><img class="wm" src="assets/717aaaf2d4a55bf18bd8b3385b7ec000.png" alt=""></div>
+</div>
+</section>
 <section data-title="מהמיפוי – לדפי חזרה אישיים בקלאסרום" data-transition="fade" id="tool-exam9-demo">
 <div class="head">
 <p class="eyebrow">אוטומציה · פיילוט בט׳1-2 · לקראת מועד ב׳</p>
@@ -1166,7 +1210,7 @@ tr.band { background: #F7F3EE; }
 </div>
 </section>
 <section data-title="בחנים, דפי חזרה ומבחנים – דיגיטליים" data-transition="fade" id="tools-all">
-<p class="pill" style="position:absolute; top:56px; left:128px; width:auto; font-size:24px;"><a href="#32">בנספח: כל כלי בפירוט – 32 עד 35 · משחוק ויחידה עצמאית – 27 עד 31 · משימות במודל – 36 עד 38 ←</a></p>
+<p class="pill" style="position:absolute; top:56px; left:128px; width:auto; font-size:24px;"><a href="#33">בנספח: כל כלי בפירוט – 33 עד 36 · משחוק ויחידה עצמאית – 28 עד 32 · משימות במודל – 37 עד 39 ←</a></p>
 <div class="head">
 <p class="eyebrow">הכלים שמשרתים את התוכנית · חדש בתשפ״ז</p>
 <h2>בחנים, דפי חזרה ומבחנים – דיגיטליים</h2>
@@ -1242,7 +1286,7 @@ tr.band { background: #F7F3EE; }
 </div>
 </section>
 <section data-title="משאבים מושקעים לשימור ומניעת נשירה" class="alt" data-transition="fade" id="resources">
-<p class="pill" style="position:absolute; top:56px; left:128px; width:auto; font-size:24px;"><a href="#44">בנספח: המתרגלת – שקף 44 · הפרטני – שקפים 45 ו־46 ←</a></p>
+<p class="pill" style="position:absolute; top:56px; left:128px; width:auto; font-size:24px;"><a href="#45">בנספח: המתרגלת – שקף 45 · הפרטני – שקפים 46 ו־47 ←</a></p>
 <div class="head">
 <p class="eyebrow">שימור ומניעת נשירה</p>
 <h2>משאבים מושקעים לשימור ומניעת נשירה</h2>
@@ -1297,17 +1341,18 @@ tr.band { background: #F7F3EE; }
 <h2>נספחים</h2>
 </div>
 <div class="row" style="gap:24px; align-items:stretch;">
-<div class="card tint-mint rise" style="--i:4; flex:1; padding:24px 30px; gap:6px;"><p class="num" style="font-size:56px; direction:ltr; text-align:right;">46</p><h3 style="font-size:30px;"><a href="#47">המבחנים</a></h3><p style="font-size:24px;">מבחן 1 בכל השכבות וההקבצות</p></div>
-<div class="card tint-lav rise" style="--i:3; flex:1; padding:24px 30px; gap:6px;"><p class="num" style="font-size:56px; color:#5B4B8A; direction:ltr; text-align:right;">35–37</p><h3 style="font-size:30px;"><a href="#36">משימות במודל</a></h3><p style="font-size:24px;">ז׳, ח׳ וט׳ – לפי קבוצה</p></div>
-<div class="card tint-mint rise" style="--i:2; flex:1; padding:24px 30px; gap:6px;"><p class="num" style="font-size:56px; direction:ltr; text-align:right;">31–34</p><h3 style="font-size:30px;"><a href="#32">הכלים בפירוט</a></h3><p style="font-size:24px;">בחנים, מבחן תיקון ודפי חזרה</p></div>
-<div class="card tint-sand rise" style="--i:1; flex:1; padding:24px 30px; gap:6px;"><p class="num num-coral" style="font-size:56px; direction:ltr; text-align:right;">27–30</p><h3 style="font-size:30px;"><a href="#28">משחוק</a></h3><p style="font-size:24px;">אלופי המתמטיקה, בינגו שיפועים, קרב בצירים</p></div>
-<div class="card tint-peach rise" style="--i:0; flex:1; padding:24px 30px; gap:6px;"><p class="num num-coral" style="font-size:56px; direction:ltr; text-align:right;">26</p><h3 style="font-size:30px;"><a href="#27">יחידה עצמאית</a></h3><p style="font-size:24px;">אי־ודאות וסטטיסטיקה בח׳3</p></div>
+<div class="card tint-mint rise" style="--i:4; flex:1; padding:24px 30px; gap:6px;"><p class="num" style="font-size:56px; direction:ltr; text-align:right;">48</p><h3 style="font-size:30px;"><a href="#48">המבחנים</a></h3><p style="font-size:24px;">מבחן 1 בכל השכבות וההקבצות</p></div>
+<div class="card tint-lav rise" style="--i:3; flex:1; padding:24px 30px; gap:6px;"><p class="num" style="font-size:56px; color:#5B4B8A; direction:ltr; text-align:right;">37–39</p><h3 style="font-size:30px;"><a href="#37">משימות במודל</a></h3><p style="font-size:24px;">ז׳, ח׳ וט׳ – לפי קבוצה</p></div>
+<div class="card tint-mint rise" style="--i:2; flex:1; padding:24px 30px; gap:6px;"><p class="num" style="font-size:56px; direction:ltr; text-align:right;">33–36</p><h3 style="font-size:30px;"><a href="#33">הכלים בפירוט</a></h3><p style="font-size:24px;">בחנים, מבחן תיקון ודפי חזרה</p></div>
+<div class="card tint-sand rise" style="--i:1; flex:1; padding:24px 30px; gap:6px;"><p class="num num-coral" style="font-size:56px; direction:ltr; text-align:right;">29–32</p><h3 style="font-size:30px;"><a href="#29">משחוק</a></h3><p style="font-size:24px;">אלופי המתמטיקה, בינגו שיפועים, קרב בצירים</p></div>
+<div class="card tint-peach rise" style="--i:0; flex:1; padding:24px 30px; gap:6px;"><p class="num num-coral" style="font-size:56px; direction:ltr; text-align:right;">28</p><h3 style="font-size:30px;"><a href="#28">יחידה עצמאית</a></h3><p style="font-size:24px;">אי־ודאות וסטטיסטיקה בח׳3</p></div>
 </div>
 <div class="row" style="gap:24px; align-items:stretch;">
-<div class="card tint-peach rise" style="--i:7; flex:1; padding:24px 30px; gap:6px;"><p class="num num-coral" style="font-size:56px; direction:ltr; text-align:right;">44–45</p><h3 style="font-size:30px;"><a href="#45">הפרטני</a></h3><p style="font-size:24px;">שעות לפי מורה, ולמי הפרטני מכוון</p></div>
-<div class="card tint-mint rise" style="--i:6; flex:1; padding:24px 30px; gap:6px;"><p class="num" style="font-size:56px; direction:ltr; text-align:right;">43</p><h3 style="font-size:30px;"><a href="#44">המתרגלת</a></h3><p style="font-size:24px;">המערכת השבועית של מעיין</p></div>
-<div class="card tint-sand rise" style="--i:5; flex:1; padding:24px 30px; gap:6px;"><p class="num num-coral" style="font-size:56px; direction:ltr; text-align:right;">40–42</p><h3 style="font-size:30px;"><a href="#41">עקומות הציונים</a></h3><p style="font-size:24px;">מבחן 1 – ז׳, ח׳ וט׳</p></div>
-<div class="card tint-lav rise" style="--i:4; flex:1; padding:24px 30px; gap:6px;"><p class="num" style="font-size:56px; color:#5B4B8A; direction:ltr; text-align:right;">38–39</p><h3 style="font-size:30px;"><a href="#39">מעברי תלמידים</a></h3><p style="font-size:24px;">מי עזב, מי הצטרף ומי עבר קבוצה</p></div>
+<div class="card tint-sand rise" style="--i:8; flex:1; padding:24px 30px; gap:6px;"><p class="num num-coral" style="font-size:56px; direction:ltr; text-align:right;">49</p><h3 style="font-size:30px;"><a href="#49">דפי התערבות</a></h3><p style="font-size:24px;">11 דפים לדוגמה מכל השכבות</p></div>
+<div class="card tint-peach rise" style="--i:7; flex:1; padding:24px 30px; gap:6px;"><p class="num num-coral" style="font-size:56px; direction:ltr; text-align:right;">46–47</p><h3 style="font-size:30px;"><a href="#46">הפרטני</a></h3><p style="font-size:24px;">שעות לפי מורה, ולמי הפרטני מכוון</p></div>
+<div class="card tint-mint rise" style="--i:6; flex:1; padding:24px 30px; gap:6px;"><p class="num" style="font-size:56px; direction:ltr; text-align:right;">45</p><h3 style="font-size:30px;"><a href="#45">המתרגלת</a></h3><p style="font-size:24px;">המערכת השבועית של מעיין</p></div>
+<div class="card tint-sand rise" style="--i:5; flex:1; padding:24px 30px; gap:6px;"><p class="num num-coral" style="font-size:56px; direction:ltr; text-align:right;">42–44</p><h3 style="font-size:30px;"><a href="#42">עקומות הציונים</a></h3><p style="font-size:24px;">מבחן 1 – ז׳, ח׳ וט׳</p></div>
+<div class="card tint-lav rise" style="--i:4; flex:1; padding:24px 30px; gap:6px;"><p class="num" style="font-size:56px; color:#5B4B8A; direction:ltr; text-align:right;">40–41</p><h3 style="font-size:30px;"><a href="#40">מעברי תלמידים</a></h3><p style="font-size:24px;">מי עזב, מי הצטרף ומי עבר קבוצה</p></div>
 </div>
 <div class="footer">
 <p class="pg"></p>
@@ -1993,6 +2038,39 @@ tr.band { background: #F7F3EE; }
 </div>
 </div>
 <p class="fade" style="--i:3; font-size:24px;">כל מבחן נבנה בצוות, נבדק ואושר על ידי הרכזים, ומלווה במחוון, במיפוי ובטבלאות ניקוד · הקבצים בתיקיית ״מבחנים ודפי חזרה תשפ״ז״ בדרייב</p>
+<div class="footer">
+<p class="pg"></p>
+<div class="brand"><p>מתמטיקה חט״ב · עתידים · תשפ״ז</p><img class="wm" src="assets/717aaaf2d4a55bf18bd8b3385b7ec000.png" alt=""></div>
+</div>
+</section>
+<section data-title="דפי התערבות לדוגמה" class="alt" data-transition="fade" id="sheets">
+<div class="head">
+<p class="eyebrow">נספח · דפי התערבות · תשפ״ז</p>
+<h2>דפי התערבות לדוגמה – מכל השכבות</h2>
+</div>
+<div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:28px;">
+<div class="card tint-lav rise" style="--i:2; padding:26px 32px; gap:12px;">
+<h3 style="font-size:34px; color:#5B4B8A;">שכבת ט׳</h3>
+<p style="font-size:25px;"><a class="link" style="direction:rtl;" href="https://drive.google.com/file/d/16LoOPKmp-XF0_WuOXAYa8sqgf6dU-GFC/view">משוואות</a></p>
+<p style="font-size:25px;"><a class="link" style="direction:rtl;" href="https://drive.google.com/file/d/1jos3WcE_g4JH9-jUgFiGVvkzgjff5aUY/view">נוסחאות הכפל המקוצר</a></p>
+<p style="font-size:25px;"><a class="link" style="direction:rtl;" href="https://drive.google.com/file/d/1UaOIGKgBwu2kSbTc4HaqxWCPzVGCVc6W/view">דלתון – זוויות, היקף ושטח</a></p>
+<p style="font-size:25px;"><a class="link" style="direction:rtl;" href="https://drive.google.com/file/d/1wFye7DYPJQwmMQ9GWOVbjagHArMiEqZe/view">פונקציה קווית</a></p>
+</div>
+<div class="card tint-sand rise" style="--i:1; padding:26px 32px; gap:12px;">
+<h3 style="font-size:34px; color:#B9533A;">שכבת ח׳</h3>
+<p style="font-size:25px;"><a class="link" style="direction:rtl;" href="https://drive.google.com/file/d/1KjSYNPEi-jtzwxowqFU88goSHz_NjpEx/view">יחס</a></p>
+<p style="font-size:25px;"><a class="link" style="direction:rtl;" href="https://drive.google.com/file/d/12oPF3n1eJvZQzPQ3-mI8i5TRJKIe_bxL/view">משוואות</a></p>
+<p style="font-size:25px;"><a class="link" style="direction:rtl;" href="https://drive.google.com/file/d/1lPtMpMdX7W6SiIVNFCpdK3jiejGkUmY_/view">זוויות</a></p>
+<p style="font-size:25px;"><a class="link" style="direction:rtl;" href="https://drive.google.com/file/d/1RVZ0htuTIOkmC50ya3IVTn20YBalVoY8/view">משפט פיתגורס</a></p>
+</div>
+<div class="card tint-mint rise" style="--i:0; padding:26px 32px; gap:12px;">
+<h3 style="font-size:34px; color:#2C7673;">שכבת ז׳</h3>
+<p style="font-size:25px;"><a class="link" style="direction:rtl;" href="https://drive.google.com/file/d/1c0j3wv09_U_C3UzSwbGhLhz0T1YB8woE/view">ציר המספרים וסידור</a></p>
+<p style="font-size:25px;"><a class="link" style="direction:rtl;" href="https://drive.google.com/file/d/1L0MOigCpOL1NLEofGmNwtB0tERODiO2x/view">ערך מוחלט ומספר נגדי</a></p>
+<p style="font-size:25px;"><a class="link" style="direction:rtl;" href="https://drive.google.com/file/d/1Dp2AMQSx70bHh0bMxJD3_AiN0Ai3H6p5/view">זוויות – סוגים ושיום</a></p>
+</div>
+</div>
+<p class="fade" style="--i:3; font-size:24px;">כל הדפים בנויים באותו מבנה: מה זה · איך פותרים · שימו לב · דוגמאות פתורות · תרגילים מדורגים · אתגר · <a class="link" style="direction:rtl; font-size:24px;" href="https://drive.google.com/drive/folders/1TPO1Ck40kJqpdxQeLUD3klM6qEjE91oX">לתיקייה המלאה</a></p>
 <div class="footer">
 <p class="pg"></p>
 <div class="brand"><p>מתמטיקה חט״ב · עתידים · תשפ״ז</p><img class="wm" src="assets/717aaaf2d4a55bf18bd8b3385b7ec000.png" alt=""></div>
