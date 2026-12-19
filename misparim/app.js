@@ -10,7 +10,19 @@ const esc=s=>s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
 
 function grid(wb,n){return XLSX.utils.sheet_to_json(wb.Sheets[n],{header:1,raw:true,defval:''})}
 // words that belong to a test mapping, never to a student's name
-const TERM=/משווא|זווי|זוית|פונקצי|מספרים|מכוונים|מוחלט|נגדי|צירים|ציר ה|פיתגורס|דלתון|משולש|חפיפה|מקוצר|מילולית|יחס|פרופורצי|קנה מידה|אחוזים|גיאומטרי|אלגברה|אלגברי|היקף|שטח|נפח|פרבולה|גרף|גרפים|ביטוי|סדר פעולות|שברים|חזקות|שורש|הסתברות|סטטיסטיק|ידע וזיהוי|אלגוריתמי|חשיבה|תהליכי|חיפוש פתוח|^פתוח$|בונוס|שאלה|סעיף|תיאור|מועד|מבחן|מיפוי|קבוצ|הקבצה|כיתה|שכבה|ציון|ציונים|הצלחה|תלמידים|טווח|מתחת ל|חוזק|לחיזוק|מסקנ|המלצ|סיכום|השוואה|עברו|שינוי|שיפור|בדיקה/;
+const TERM=/משווא|זווי|זוית|פונקצי|מספרים|מכוונים|מוחלט|נגדי|צירים|ציר ה|פיתגורס|דלתון|משולש|חפיפה|מקוצר|מילולית|יחס|פרופורצי|קנה מידה|אחוזים|גיאומטרי|אלגברה|אלגברי|היקף|שטח|נפח|פרבולה|גרף|גרפים|ביטוי|סדר פעולות|שברים|חזקות|שורש|הסתברות|סטטיסטיק|ידע וזיהוי|אלגוריתמי|חשיבה|תהליכי|חיפוש פתוח|^פתוח$|בונוס|שאלה|סעיף|תיאור|מועד|מבחן|מיפוי|קבוצ|הקבצה|כיתה|שכבה|ציון|ציונים|הצלחה|תלמידים|טווח|מתחת ל|חוזק|לחיזוק|מסקנ|המלצ|סיכום|השוואה|עברו|שינוי|שיפור|בדיקה|(^| )(ה?תלמיד(\/?ה|ים|ות)?|מלא|למלא|מחוק|למחוק|שורה|שורות|שם)( |$)/;
+// a student's first or family name that stands alone in a note or a title
+const STAFF=new Set('אריק בוריסי ורד הנפרד שמוליק שמואל מוסקל טלי נטליה ליברמן שירלי קנר יליאנה אילנה ליבשיץ אליעזר מאיר פזית פוקץ חנה בלו'.split(' '));
+const SHORT=new Set('בן בר אל על של לא כל אם עם גם או דף בת לי מה כי יש אך רק הם הן זה זו עד כן אז'.split(' '));
+const WORDS=new Set('אור שיר מלא חיים טוב יום שלום כיף שחר'.split(' '));
+function loneReplacer(pairs,singles){
+  const m=new Map();
+  for(const [n,c] of pairs)for(const t of n.split(' ')){if(t.replace(/[^א-ת]/g,'').length<2||SHORT.has(t)||STAFF.has(t)||WORDS.has(t))continue;m.set(t,m.has(t)&&m.get(t)!==c?'תלמיד':c)}
+  singles.forEach(([n,c])=>m.set(n,c));
+  if(!m.size)return s=>s;
+  const re=new RegExp('(?<![א-ת])([והלבמשכ]?)('+[...m.keys()].sort((a,b)=>b.length-a.length).map(rx).join('|')+')(?![א-ת])','g');
+  return s=>s.replace(re,(x,p,t)=>p&&N(t).length<3?x:p+(m.get(N(t))||t));
+}
 function detect(wb){
   const sheets=wb.SheetNames.map(n=>grid(wb,n)),at=(rows,re)=>{for(let r=0;r<Math.min(rows.length,40);r++)for(let c=0;c<3;c++)if(re.test(N(rows[r]&&rows[r][c])))return r;return -1};
   // every text that the mapping itself uses as a heading (topics, levels, descriptions)
@@ -37,38 +49,39 @@ function detect(wb){
       gap=0;body.push(rows[r])}
     const cs=cols.filter(c=>{const v=body.map(r=>text(r[c])).filter(Boolean);return v.length&&(v.length<3||new Set(v).size/v.length>.5)}).slice(0,2);
     if(!cs.length)continue;
-    const names=body.map(r=>cs.map(c=>text(r[c])).filter(Boolean).join(' ')).filter(x=>x.length>2);
+    const names=body.map(r=>cs.map(c=>text(r[c])).filter(Boolean).join(' ')).filter(x=>x.length>1);
     if(names.length>best.length)best=names;
   }
   return best;
 }
-function rx(name){return name.split(' ').map(t=>esc(t).replace(/'/g,"['׳’‘`´]").replace(/"/g,'["״“”]')).join('[\\s'+BIDI+']+')}
+function rx(name){return name.split(' ').map(t=>esc(t).replace(/'/g,"['׳’‘`´]").replace(/"/g,'["״“”]')).join('[\\s\\-–_,./'+BIDI+']*')}
+const K=x=>N(x).replace(/[\s\-–_,./]/g,'').toLowerCase();
 function variants(name){const p=name.split(' ');const v=[name];for(let i=1;i<p.length;i++)v.push(p.slice(i).concat(p.slice(0,i)).join(' '));return v}
 function nameReplacer(pairs){
   const m=new Map(),all=[];
-  for(const [name,code] of pairs)for(const v of variants(name))if(!m.has(v)){m.set(v,code);all.push(v)}
+  for(const [name,code] of pairs)for(const v of variants(name))if(!m.has(K(v))){m.set(K(v),code);all.push(v)}
   all.sort((a,b)=>b.length-a.length);
-  const re=new RegExp('(?<![א-תa-z])(?:'+all.map(rx).join('|')+')(?![א-תa-z])','gi');
-  return s=>s.replace(re,x=>m.get(N(x))||[...m].find(([k])=>k.toLowerCase()===N(x).toLowerCase())?.[1]||x);
+  const re=new RegExp('(?<![א-תa-z])([והלבמשכ]?)('+all.map(rx).join('|')+')(?![א-תa-z])','gi');
+  return s=>s.replace(re,(x,p,t)=>m.get(K(x))||(m.get(K(t))?p+m.get(K(t)):x));
 }
 function codeReplacer(pairs){const m=new Map(pairs.map(([n,c])=>[c,n]));return s=>s.replace(/תלמיד \d+(?!\d)/g,x=>m.get(x)||x)}
 
 const HOLD=new Set(['si','is','text','p']);
-async function rewrite(buf,rep){
+async function rewrite(buf,rep,lone){
   const zip=await JSZip.loadAsync(buf);let hits=0;
   for(const f of Object.values(zip.files)){
     if(f.dir||!/\.xml$/.test(f.name)||/\[Content_Types\]|styles|theme/.test(f.name))continue;
     const src=await f.async('string'),doc=new DOMParser().parseFromString(src,'application/xml');
     if(doc.getElementsByTagName('parsererror').length)throw new Error('חלק מהקובץ לא נקרא');
     let ch=0;
-    const tw=doc.createTreeWalker(doc,NodeFilter.SHOW_TEXT),nodes=[];while(tw.nextNode())nodes.push(tw.currentNode);
-    nodes.forEach(n=>{const a=n.data,b=rep(a);if(a!==b){n.data=b;ch++}});
     // a name that is split between differently formatted parts of one cell
     for(const e of doc.getElementsByTagName('*')){
       if(!HOLD.has(e.localName))continue;
       const ts=[...e.getElementsByTagName('*')].filter(x=>x.localName==='t');if(ts.length<2)continue;
       const a=ts.map(x=>x.textContent).join(''),b=rep(a);if(a!==b){ts.forEach((x,i)=>x.textContent=i?'':b);ts[0].setAttribute('xml:space','preserve');ch++}
     }
+    const tw=doc.createTreeWalker(doc,NodeFilter.SHOW_TEXT),nodes=[];while(tw.nextNode())nodes.push(tw.currentNode);
+    nodes.forEach(n=>{const a=n.data;let b=rep(a);if(lone&&!/workbook\.xml$/.test(f.name)&&n.parentNode.localName!=='f')b=lone(b);if(a!==b){n.data=b;ch++}});
     for(const e of doc.getElementsByTagName('*'))for(const at of [...e.attributes]){if(at.name.startsWith('xmlns'))continue;const b=rep(at.value);if(b!==at.value){at.value=b;ch++}}
     if(ch){hits+=ch;let o=new XMLSerializer().serializeToString(doc);if(!o.startsWith('<?xml'))o='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n'+o;zip.file(f.name,o)}
   }
@@ -99,9 +112,9 @@ async function applySplit(zip,pairs){
   return pairs.length;
 }
 async function leftovers(blobBuf,names){
-  const toks=new Set();names.forEach(n=>n.split(' ').forEach(t=>{if(t.replace(/[^א-תa-z]/gi,'').length>2)toks.add(t)}));
+  const toks=new Set();names.forEach(n=>n.split(' ').forEach(t=>{if(!STAFF.has(t)&&!SHORT.has(t)&&t.replace(/[^א-תa-z]/gi,'').length>1)toks.add(t)}));
   const found=new Set(),wb=XLSX.read(blobBuf,{type:'array'});
-  const chk=(s,where)=>{N(s).split(/[^א-תa-z']+/i).forEach(w=>{for(const t of toks)if(w===t||(w.length===t.length+1&&/^[הולבמשכ]/.test(w)&&w.slice(1)===t))found.add(w+' ('+where+')')})};
+  const chk=(s,where)=>{N(s).split(/[^א-תa-z']+/i).forEach(w=>{for(const t of toks)if(w===t||(t.length>2&&w.length===t.length+1&&/^[הולבמשכ]/.test(w)&&w.slice(1)===t))found.add(w+' ('+where+')')})};
   wb.SheetNames.forEach(n=>{chk(n,'שם גיליון');const ws=wb.Sheets[n];for(const a in ws)if(a[0]!=='!'){const c=ws[a];if(c.t==='s')chk(c.v,n+' '+a);(c.c||[]).forEach(x=>chk(x.t,'הערה בתא '+a))}});
   const zip=await JSZip.loadAsync(blobBuf);
   return {found:[...found],img:Object.keys(zip.files).some(f=>/^xl\/media\//.test(f)),
@@ -138,33 +151,53 @@ async function gather(files){
   return {out,skip};
 }
 function hasId(buf){const wb=XLSX.read(buf,{type:'array'});return wb.SheetNames.some(n=>grid(wb,n).some(r=>r.some(v=>/^\d{8,9}$/.test(T(v)))))}
+const multi=n=>n.includes(' ');
+const has=(list,n)=>multi(n)?variants(n).some(v=>list.includes(v)):list.some(x=>x.split(' ').includes(n));
+// the same class: at least half of one file's names also appear in the other
+const same=(a,b)=>a.names.length>3&&a.names.filter(n=>has(b.names,n)).length/a.names.length>=.5;
+function items(files){
+  const seen=new Set(),out=[];
+  files.forEach(f=>f.names.forEach(n=>{if(multi(n)&&!variants(n).some(v=>seen.has(v))){seen.add(n);out.push({n})}}));
+  // a first name alone: look for the full name in the other mappings of the same class
+  files.forEach(f=>f.names.forEach(n=>{if(multi(n))return;
+    const full=new Set();files.forEach(g=>{if(g!==f&&!same(f,g)&&!same(g,f))return;g.names.forEach(x=>{if(multi(x)&&x.split(' ').includes(n)&&!has(f.names.filter(multi),x)){const k=out.find(o=>!o.f&&variants(x).includes(o.n));full.add(k?k.n:x)}})});
+    out.push({n,f,full:full.size===1?[...full][0]:''})}));
+  return out;
+}
+function assign(off){
+  const map=new Map(KEY),st={n:NEXT};
+  CUR.items.forEach((it,i)=>{if(off.has(i))return void(it.code='');it.code=it.f&&!it.full?codeFor(map,it.n+' ('+it.f.base.replace(/\.xlsx$/i,'').slice(0,60)+')',st):codeFor(map,it.full||it.n,st)});
+  return {map,st};
+}
 async function open(files){
   $('res').hidden=true;OUT=null;CUR=null;$('list').hidden=true;
   const {out,skip}=await gather(files);
   if(!out.length)throw new Error('לא נמצא קובץ מיפוי עם שמות.'+(skip.length?'\n'+skip.join('\n'):''));
-  CUR={files:out,skip,names:[...new Set(out.flatMap(f=>f.names))]};draw();
+  CUR={files:out,skip,items:items(out)};CUR.names=[...new Set(out.flatMap(f=>f.names))];draw();
 }
 function draw(){
-  const map=new Map(KEY),st={n:NEXT},b=$('rows');b.textContent='';
-  CUR.names.forEach((n,i)=>{const tr=document.createElement('tr');const c=document.createElement('input');c.type='checkbox';const odd=TERM.test(n);c.checked=!odd;c.dataset.i=i;c.setAttribute('aria-label',n);
-    const a=document.createElement('td');a.append(c);const d=document.createElement('td');d.textContent=n+(odd?' (נראה כמו נושא, לא יוחלף)':'');const e=document.createElement('td');e.textContent=codeFor(map,n,st);tr.append(a,d,e);b.append(tr)});
+  const b=$('rows');b.textContent='';assign(new Set());
+  CUR.items.forEach((it,i)=>{const n=it.n,tr=document.createElement('tr');const c=document.createElement('input');c.type='checkbox';const odd=TERM.test(n);c.checked=!odd;c.dataset.i=i;c.setAttribute('aria-label',n);
+    const a=document.createElement('td');a.append(c);const d=document.createElement('td');d.textContent=n+(odd?' (נראה כמו נושא, לא יוחלף)':it.full?' ← '+it.full:it.f?' (רק שם אחד, ב־'+it.f.base.slice(0,40)+')':'');const e=document.createElement('td');e.textContent=it.code;tr.append(a,d,e);b.append(tr)});
   const many=CUR.files.length>1;
   $('listSt').textContent=(many?'נמצאו '+CUR.files.length+' מיפויים עם '+CUR.names.length+' תלמידים':'נמצאו '+CUR.names.length+' שמות')+'. אם משהו כאן הוא לא שם של תלמיד, מבטלים את הסימון. אם תלמיד לא מסומן, מסמנים אותו.';
   show('skip',CUR.skip.length?'קבצים שלא יוחלפו:\n'+CUR.skip.join('\n'):'');
   $('list').hidden=false;
 }
 async function run(){
-  const off=new Set([...document.querySelectorAll('#rows input')].filter(c=>!c.checked).map(c=>CUR.names[c.dataset.i]));
-  const names=CUR.names.filter(n=>!off.has(n));
-  $('extra').value.split('\n').map(N).filter(x=>x.length>2).forEach(x=>{if(!names.includes(x))names.push(x)});
-  if(!names.length)throw new Error('לא נבחר אף שם.');
-  const map=new Map(KEY),st={n:NEXT},pairs=names.map(n=>[n,codeFor(map,n,st)]),pm=new Map(pairs),rep=nameReplacer(pairs);
+  const offI=new Set([...document.querySelectorAll('#rows input')].filter(c=>!c.checked).map(c=>+c.dataset.i));
+  const {map,st}=assign(offI),on=CUR.items.filter((_,i)=>!offI.has(i)),off=new Set(CUR.items.filter((_,i)=>offI.has(i)).map(x=>x.n));
+  const pairs=on.filter(x=>!x.f).map(x=>[x.n,x.code]),every=[];
+  const extra=$('extra').value.split('\n').map(N).filter(x=>x.length>1);
+  extra.forEach(x=>{if(multi(x))pairs.push([x,codeFor(map,x,st)]);else every.push([x,map.get(x+' (שם שהוספת)')||codeFor(map,x+' (שם שהוספת)',st)])});
+  if(!on.length&&!extra.length)throw new Error('לא נבחר אף שם.');
+  const names=[...on,...extra],rep=pairs.length?nameReplacer(pairs):x=>x,pm=new Map(pairs);
   const done=[],w=[],used=new Set();let total=0;
   for(const f of CUR.files){
     $('go').textContent='מחליף… '+(done.length+1)+' מתוך '+CUR.files.length;await new Promise(r=>setTimeout(r));
-    const split=await splitCells(f.buf,pm),{zip,hits}=await rewrite(f.buf,rep),n2=await applySplit(zip,split);total+=hits+n2;
+    const split=await splitCells(f.buf,pm),{zip,hits}=await rewrite(f.buf,rep,loneReplacer(pairs.filter(([n])=>has(f.names,n)||!CUR.names.includes(n)),[...every,...on.filter(x=>x.f===f).map(x=>[x.n,x.code])])),n2=await applySplit(zip,split);total+=hits+n2;
     const buf=await zip.generateAsync({type:'arraybuffer',compression:'DEFLATE'});
-    const left=await leftovers(buf,f.names.filter(n=>!off.has(n)));
+    const left=await leftovers(buf,f.names.filter(n=>!off.has(n)&&!TERM.test(n)));
     const fn=rep(f.base.replace(/\.xlsx$/i,''));
     const dir=f.path.includes('/')?f.path.split('/').slice(0,-1).map(rep).join('/')+'/':'';
     let name=dir+'לשלוח - '+fn+' - מספרים',k=2;while(used.has(name))name=dir+'לשלוח - '+fn+' - מספרים ('+k+++')';used.add(name);
@@ -177,7 +210,7 @@ async function run(){
   if(done.length===1)OUT={buf:done[0].buf,name:done[0].name.split('/').pop(),base:done[0].base,map};
   else{const z=new JSZip();done.forEach(d=>z.file(d.name,d.buf));OUT={buf:await z.generateAsync({type:'arraybuffer'}),name:'לשלוח - כל המיפויים עם מספרים.zip',base:'כל התלמידים',map}}
   KEY=map;NEXT=st.n;
-  show('resOk',(done.length>1?'הוחלפו '+done.length+' מיפויים: ':'הוחלפו ')+names.length+' שמות ('+total+' מקומות). הציונים והנוסחאות לא השתנו.');
+  show('resOk',(done.length>1?'הוחלפו '+done.length+' מיפויים: ':'הוחלפו ')+names.length+' שמות ('+total+' מקומות). הציונים והנוסחאות לא השתנו.'+(w.length?'':'\nהדף לא מצא שמות שנשארו. אפשר להוריד.')+(off.size?'\nלא הוחלפו, כי לא סומנו ברשימה: '+[...off].join(', '):''));
   show('resWarn',w.length?'לבדוק לפני ששולחים – מילים שדומות לשמות נשארו:\n'+w.join('\n\n'):'');
   $('res').hidden=false;$('res').scrollIntoView({behavior:'smooth'});
 }
