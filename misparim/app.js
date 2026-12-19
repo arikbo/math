@@ -15,14 +15,23 @@ const TERM=/משווא|זווי|זוית|פונקצי|מספרים|מכווני�
 const STAFF=new Set('אריק בוריסי ורד הנפרד שמוליק שמואל מוסקל טלי נטליה ליברמן שירלי קנר יליאנה אילנה ליבשיץ אליעזר מאיר פזית פוקץ חנה בלו'.split(' '));
 const SHORT=new Set('בן בר אל על של לא כל אם עם גם או דף בת לי מה כי יש אך רק הם הן זה זו עד כן אז'.split(' '));
 const WORDS=new Set('אור שיר מלא חיים טוב יום שלום כיף שחר'.split(' '));
-function loneReplacer(pairs,singles){
+function loneReplacer(pairs,singles,keep){
   const m=new Map();
   for(const [n,c] of pairs)for(const t of n.split(' ')){if(t.replace(/[^א-ת]/g,'').length<2||SHORT.has(t)||STAFF.has(t)||WORDS.has(t))continue;m.set(t,m.has(t)&&m.get(t)!==c?'תלמיד':c)}
-  singles.forEach(([n,c])=>m.set(n,c));
+  const own=new Set(singles.map(x=>x[0]));singles.forEach(([n,c])=>m.set(n,c));
   if(!m.size)return s=>s;
   const re=new RegExp('(?<![א-ת])([והלבמשכ]?)('+[...m.keys()].sort((a,b)=>b.length-a.length).map(rx).join('|')+')(?![א-ת])','g');
-  return s=>s.replace(re,(x,p,t)=>p&&N(t).length<3?x:p+(m.get(N(t))||t));
+  return s=>s.replace(re,(x,p,t)=>(p&&N(t).length<3)||(keep.has(N(x))&&!own.has(N(x)))?x:p+(m.get(N(t))||t));
 }
+const SURE=new Set();const odd=n=>TERM.test(n)&&!SURE.has(n);
+// words of the mapping itself (headings, topics, instructions) stay as they are
+const KEEP='שאלה שאלות מלבן מלבנים משולש ריבוע מעוין ישר זווית גובה צלע יתר ניצב סעיף נקודות ניקוד ציון ממוצע כיתה תלמיד'.split(' ');
+function keepWords(wb){
+  const k=new Set(KEEP);
+  for(const n of wb.SheetNames){const rows=grid(wb,n),at=re=>{for(let r=0;r<Math.min(rows.length,40);r++)for(let c=0;c<3;c++)if(re.test(N(rows[r]&&rows[r][c])))return r;return -1};
+    const t=at(/^נושא/),m=at(/^ניקוד/);if(t<0||m<0||t===m)continue;
+    for(let r=1;r<=Math.max(t,m);r++)(rows[r]||[]).forEach(v=>N(v).split(/[^א-ת']+/).forEach(w=>{if(w.length>1)k.add(w)}))}
+  return k}
 function detect(wb){
   const sheets=wb.SheetNames.map(n=>grid(wb,n)),at=(rows,re)=>{for(let r=0;r<Math.min(rows.length,40);r++)for(let c=0;c<3;c++)if(re.test(N(rows[r]&&rows[r][c])))return r;return -1};
   // every text that the mapping itself uses as a heading (topics, levels, descriptions)
@@ -42,14 +51,15 @@ function detect(wb){
     if(!cols.length)continue;
     const text=v=>{const t=N(v);return t&&isNaN(Number(t))&&/[א-תa-z]/i.test(t)&&!/^[זחט]'? ?-?\d/.test(t)&&t.length<45&&!heads.has(t)?t:''};
     // students are one block: it ends at the averages row or after a few empty rows
-    const body=[],last=Math.max(...cols)+1;let gap=0;
+    const sure=[],body=[],last=Math.max(...cols)+1;let gap=0;
     for(let r=from;r<rows.length;r++){const part=(rows[r]||[]).slice(0,last);
       if(part.some(v=>SUM.test(N(v)))){if(body.length)break;continue}
       if(!part.some(v=>text(v))){if(body.length&&++gap>3)break;continue}
-      gap=0;body.push(rows[r])}
+      gap=0;body.push(rows[r]);if(map&&T(rows[r][0])&&!isNaN(Number(T(rows[r][0]))))sure.push(rows[r])}
     const cs=cols.filter(c=>{const v=body.map(r=>text(r[c])).filter(Boolean);return v.length&&(v.length<3||new Set(v).size/v.length>.5)}).slice(0,2);
     if(!cs.length)continue;
     const names=body.map(r=>cs.map(c=>text(r[c])).filter(Boolean).join(' ')).filter(x=>x.length>1);
+    sure.forEach(r=>{const n=cs.map(c=>text(r[c])).filter(Boolean).join(' ');if(n)SURE.add(n)});
     if(names.length>best.length)best=names;
   }
   return best;
@@ -111,10 +121,10 @@ async function applySplit(zip,pairs){
   if(zip.file('xl/sharedStrings.xml')){const d=await rd('xl/sharedStrings.xml');[...d.getElementsByTagName('*')].filter(e=>e.localName==='si').forEach((e,i)=>{if(!used.has(i))[...e.getElementsByTagName('*')].forEach(t=>{if(t.localName==='t')t.textContent=''})});zip.file('xl/sharedStrings.xml','<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n'+new XMLSerializer().serializeToString(d).replace(/^<\?xml[^>]*\?>\s*/,''))}
   return pairs.length;
 }
-async function leftovers(blobBuf,names){
+async function leftovers(blobBuf,names,keep){
   const toks=new Set();names.forEach(n=>n.split(' ').forEach(t=>{if(!STAFF.has(t)&&!SHORT.has(t)&&t.replace(/[^א-תa-z]/gi,'').length>1)toks.add(t)}));
   const found=new Set(),wb=XLSX.read(blobBuf,{type:'array'});
-  const chk=(s,where)=>{N(s).split(/[^א-תa-z']+/i).forEach(w=>{for(const t of toks)if(w===t||(t.length>2&&w.length===t.length+1&&/^[הולבמשכ]/.test(w)&&w.slice(1)===t))found.add(w+' ('+where+')')})};
+  const chk=(s,where)=>{N(s).split(/[^א-תa-z']+/i).forEach(w=>{if(keep.has(w))return;for(const t of toks)if(w===t||(t.length>2&&w.length===t.length+1&&/^[הולבמשכ]/.test(w)&&w.slice(1)===t))found.add(w+' ('+where+')')})};
   wb.SheetNames.forEach(n=>{chk(n,'שם גיליון');const ws=wb.Sheets[n];for(const a in ws)if(a[0]!=='!'){const c=ws[a];if(c.t==='s')chk(c.v,n+' '+a);(c.c||[]).forEach(x=>chk(x.t,'הערה בתא '+a))}});
   const zip=await JSZip.loadAsync(blobBuf);
   return {found:[...found],img:Object.keys(zip.files).some(f=>/^xl\/media\//.test(f)),
@@ -177,8 +187,8 @@ async function open(files){
 }
 function draw(){
   const b=$('rows');b.textContent='';assign(new Set());
-  CUR.items.forEach((it,i)=>{const n=it.n,tr=document.createElement('tr');const c=document.createElement('input');c.type='checkbox';const odd=TERM.test(n);c.checked=!odd;c.dataset.i=i;c.setAttribute('aria-label',n);
-    const a=document.createElement('td');a.append(c);const d=document.createElement('td');d.textContent=n+(odd?' (נראה כמו נושא, לא יוחלף)':it.full?' ← '+it.full:it.f?' (רק שם אחד, ב־'+it.f.base.slice(0,40)+')':'');const e=document.createElement('td');e.textContent=it.code;tr.append(a,d,e);b.append(tr)});
+  CUR.items.forEach((it,i)=>{const n=it.n,tr=document.createElement('tr');const c=document.createElement('input');c.type='checkbox';const o=odd(n);c.checked=!o;c.dataset.i=i;c.setAttribute('aria-label',n);
+    const a=document.createElement('td');a.append(c);const d=document.createElement('td');d.textContent=n+(o?' (נראה כמו נושא, לא יוחלף)':it.full?' ← '+it.full:it.f?' (רק שם אחד, ב־'+it.f.base.slice(0,40)+')':'');const e=document.createElement('td');e.textContent=it.code;tr.append(a,d,e);b.append(tr)});
   const many=CUR.files.length>1;
   $('listSt').textContent=(many?'נמצאו '+CUR.files.length+' מיפויים עם '+CUR.names.length+' תלמידים':'נמצאו '+CUR.names.length+' שמות')+'. אם משהו כאן הוא לא שם של תלמיד, מבטלים את הסימון. אם תלמיד לא מסומן, מסמנים אותו.';
   show('skip',CUR.skip.length?'קבצים שלא יוחלפו:\n'+CUR.skip.join('\n'):'');
@@ -195,9 +205,10 @@ async function run(){
   const done=[],w=[],used=new Set();let total=0;
   for(const f of CUR.files){
     $('go').textContent='מחליף… '+(done.length+1)+' מתוך '+CUR.files.length;await new Promise(r=>setTimeout(r));
-    const split=await splitCells(f.buf,pm),{zip,hits}=await rewrite(f.buf,rep,loneReplacer(pairs.filter(([n])=>has(f.names,n)||!CUR.names.includes(n)),[...every,...on.filter(x=>x.f===f).map(x=>[x.n,x.code])])),n2=await applySplit(zip,split);total+=hits+n2;
+    const keep=keepWords(XLSX.read(f.buf,{type:'array'}));
+    const split=await splitCells(f.buf,pm),{zip,hits}=await rewrite(f.buf,rep,loneReplacer(pairs.filter(([n])=>has(f.names,n)||!CUR.names.includes(n)),[...every,...on.filter(x=>x.f===f).map(x=>[x.n,x.code])],keep)),n2=await applySplit(zip,split);total+=hits+n2;
     const buf=await zip.generateAsync({type:'arraybuffer',compression:'DEFLATE'});
-    const left=await leftovers(buf,f.names.filter(n=>!off.has(n)&&!TERM.test(n)));
+    const left=await leftovers(buf,f.names.filter(n=>!off.has(n)&&!odd(n)),keep);
     const fn=rep(f.base.replace(/\.xlsx$/i,''));
     const dir=f.path.includes('/')?f.path.split('/').slice(0,-1).map(rep).join('/')+'/':'';
     let name=dir+'לשלוח - '+fn+' - מספרים',k=2;while(used.has(name))name=dir+'לשלוח - '+fn+' - מספרים ('+k+++')';used.add(name);
