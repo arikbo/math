@@ -45,8 +45,9 @@ footer{text-align:center;color:#555A70;font-size:13px;padding:14px 0 28px}
 <main class="w">
 <section class="card">
 <h2>1. בחירת קבצים</h2>
-<div class="row"><label class="btn">קובץ מיפוי (xlsx)<input type="file" id="file" accept=".xlsx"></label><label class="btn o">מפתח קיים, אם יש<input type="file" id="key" accept=".xlsx"></label><button class="o" id="demo">לנסות עם דוגמה</button></div>
+<div class="row"><label class="btn">קובצי מיפוי<input type="file" id="file" accept=".xlsx,.zip" multiple></label><label class="btn o">מפתח קיים, אם יש<input type="file" id="key" accept=".xlsx"></label><button class="o" id="demo">לנסות עם דוגמה</button></div>
 <p class="mut" id="keySt">אם כבר יש מפתח לקבוצה, טוענים אותו לפני המיפוי. כך כל תלמיד שומר על אותו מספר גם במועד ב׳.</p>
+<p class="mut">אפשר לבחור כמה קבצים ביחד, או תיקייה שירדה מ־Drive כקובץ zip.</p>
 <div class="msg err" id="err" role="alert" hidden></div>
 </section>
 <section class="card" id="list" hidden>
@@ -55,6 +56,7 @@ footer{text-align:center;color:#555A70;font-size:13px;padding:14px 0 28px}
 <table><thead><tr><th>להחליף</th><th>שם בקובץ</th><th>יהפוך ל</th></tr></thead><tbody id="rows"></tbody></table>
 <p class="mut"><label for="extra">חסר שם? כותבים כאן, שם מלא בכל שורה:</label></p>
 <textarea id="extra"></textarea>
+<div class="msg warn" id="skip" hidden></div>
 <div class="row" style="margin-top:12px"><button id="go">החלפה במספרים</button></div>
 </section>
 <section class="card" id="res" hidden>

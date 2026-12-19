@@ -111,37 +111,65 @@ async function loadKey(f){
   $('keySt').textContent='נטען מפתח עם '+k.size+' תלמידים: '+f.name;
 }
 const codeFor=(map,name,st)=>{for(const v of variants(name))if(map.has(v))return map.get(v);const c='תלמיד '+st.n++;map.set(name,c);return c};
-function open(buf,fname){
-  $('res').hidden=true;OUT=null;
-  const wb=XLSX.read(buf,{type:'array'}),names=detect(wb);
-  if(!names.length)throw new Error('לא מצאתי עמודת שמות בקובץ. אפשר לבדוק שיש בו כותרת ״שם התלמיד״.');
-  const cnt={};names.forEach(n=>cnt[n]=(cnt[n]||0)+1);const dup=Object.keys(cnt).filter(n=>cnt[n]>1);
-  if(dup.length)throw new Error('יש שני תלמידים עם אותו שם: '+dup.join(', ')+'.\nצריך להבדיל ביניהם בקובץ (למשל להוסיף אות) ולנסות שוב.');
-  CUR={buf,fname,names};draw();
+// accepts one or more xlsx files, or a zip (for example a folder downloaded from Drive)
+async function gather(files){
+  const out=[],skip=[];
+  const add=async(name,buf)=>{
+    const base=name.split('/').pop();
+    if(/^(~\$|\._)/.test(base)||/__MACOSX/.test(name))return;
+    if(/\.zip$/i.test(base)){const z=await JSZip.loadAsync(buf);for(const f of Object.values(z.files))if(!f.dir)await add(f.name,await f.async('arraybuffer'));return}
+    if(!/\.xlsx$/i.test(base)){if(/\.xls$/i.test(base))skip.push(base+' – קובץ xls ישן, לשמור כ־xlsx');return}
+    if(/^סודי - /.test(base)){skip.push(base+' – קובץ סודי');return}
+    let names;try{names=detect(XLSX.read(buf,{type:'array'}))}catch(e){skip.push(base+' – לא נקרא');return}
+    if(!names.length){skip.push(base+' – לא נמצאו שמות');return}
+    if(names.every(n=>/^תלמיד \d+$/.test(n))){skip.push(base+' – כבר עם מספרים');return}
+    const cnt={};names.forEach(n=>cnt[n]=(cnt[n]||0)+1);const dup=Object.keys(cnt).filter(n=>cnt[n]>1);
+    if(dup.length){skip.push(base+' – שני תלמידים עם אותו שם: '+dup.join(', '));return}
+    out.push({path:name,base,buf,names});
+  };
+  for(const f of files)await add(f.name,await f.arrayBuffer());
+  return {out,skip};
+}
+async function open(files){
+  $('res').hidden=true;OUT=null;CUR=null;$('list').hidden=true;
+  const {out,skip}=await gather(files);
+  if(!out.length)throw new Error('לא נמצא קובץ מיפוי עם שמות.'+(skip.length?'\n'+skip.join('\n'):''));
+  CUR={files:out,skip,names:[...new Set(out.flatMap(f=>f.names))]};draw();
 }
 function draw(){
   const map=new Map(KEY),st={n:NEXT},b=$('rows');b.textContent='';
   CUR.names.forEach((n,i)=>{const tr=document.createElement('tr');const c=document.createElement('input');c.type='checkbox';c.checked=true;c.dataset.i=i;c.setAttribute('aria-label',n);
     const a=document.createElement('td');a.append(c);const d=document.createElement('td');d.textContent=n;const e=document.createElement('td');e.textContent=codeFor(map,n,st);tr.append(a,d,e);b.append(tr)});
-  $('listSt').textContent='נמצאו '+CUR.names.length+' שמות. אם משהו כאן הוא לא שם של תלמיד, מבטלים את הסימון.';
+  const many=CUR.files.length>1;
+  $('listSt').textContent=(many?'נמצאו '+CUR.files.length+' מיפויים עם '+CUR.names.length+' תלמידים':'נמצאו '+CUR.names.length+' שמות')+'. אם משהו כאן הוא לא שם של תלמיד, מבטלים את הסימון.';
+  show('skip',CUR.skip.length?'קבצים שלא יוחלפו:\n'+CUR.skip.join('\n'):'');
   $('list').hidden=false;
 }
 async function run(){
-  const names=[...document.querySelectorAll('#rows input')].filter(c=>c.checked).map(c=>CUR.names[c.dataset.i]);
+  const off=new Set([...document.querySelectorAll('#rows input')].filter(c=>!c.checked).map(c=>CUR.names[c.dataset.i]));
+  const names=CUR.names.filter(n=>!off.has(n));
   $('extra').value.split('\n').map(N).filter(x=>x.length>2).forEach(x=>{if(!names.includes(x))names.push(x)});
   if(!names.length)throw new Error('לא נבחר אף שם.');
-  const map=new Map(KEY),st={n:NEXT},pairs=names.map(n=>[n,codeFor(map,n,st)]);
-  const split=await splitCells(CUR.buf,new Map(pairs));
-  const rep=nameReplacer(pairs);
-  const {zip,hits}=await rewrite(CUR.buf,rep);
-  const n2=await applySplit(zip,split);
-  const out=await zip.generateAsync({type:'arraybuffer',compression:'DEFLATE'});
-  const left=await leftovers(out,names),fn=rep(CUR.fname.replace(/\.xlsx$/i,''));
-  OUT={buf:out,name:'לשלוח - '+fn+' - מספרים.xlsx',base:fn,map};
+  const map=new Map(KEY),st={n:NEXT},pairs=names.map(n=>[n,codeFor(map,n,st)]),pm=new Map(pairs),rep=nameReplacer(pairs);
+  const done=[],w=[],used=new Set();let total=0;
+  for(const f of CUR.files){
+    $('go').textContent='מחליף… '+(done.length+1)+' מתוך '+CUR.files.length;await new Promise(r=>setTimeout(r));
+    const split=await splitCells(f.buf,pm),{zip,hits}=await rewrite(f.buf,rep),n2=await applySplit(zip,split);total+=hits+n2;
+    const buf=await zip.generateAsync({type:'arraybuffer',compression:'DEFLATE'});
+    const left=await leftovers(buf,f.names.filter(n=>!off.has(n)));
+    const fn=rep(f.base.replace(/\.xlsx$/i,''));
+    const dir=f.path.includes('/')?f.path.split('/').slice(0,-1).map(rep).join('/')+'/':'';
+    let name=dir+'לשלוח - '+fn+' - מספרים',k=2;while(used.has(name))name=dir+'לשלוח - '+fn+' - מספרים ('+k+++')';used.add(name);
+    done.push({name:name+'.xlsx',base:fn,buf});
+    if(left.txt.length)w.push((CUR.files.length>1?fn+':\n':'')+left.txt.slice(0,8).join('\n'));
+    if(left.img)w.push(fn+': יש תמונות. הדף לא בודק אם יש בהן שמות.');
+  }
+  $('go').textContent='החלפה במספרים';
+  if(done.length===1)OUT={buf:done[0].buf,name:done[0].name.split('/').pop(),base:done[0].base,map};
+  else{const z=new JSZip();done.forEach(d=>z.file(d.name,d.buf));OUT={buf:await z.generateAsync({type:'arraybuffer'}),name:'לשלוח - כל המיפויים עם מספרים.zip',base:'כל התלמידים',map}}
   KEY=map;NEXT=st.n;
-  show('resOk','הוחלפו '+names.length+' שמות ('+(hits+n2)+' מקומות בקובץ). הציונים והנוסחאות לא השתנו.');
-  const w=[];if(left.txt.length)w.push('לבדוק לפני ששולחים – מילים שדומות לשמות נשארו:\n'+left.txt.slice(0,15).join('\n'));if(left.img)w.push('יש בקובץ תמונות. הדף לא בודק אם יש בהן שמות.');
-  show('resWarn',w.join('\n\n'));
+  show('resOk',(done.length>1?'הוחלפו '+done.length+' מיפויים: ':'הוחלפו ')+names.length+' שמות ('+total+' מקומות). הציונים והנוסחאות לא השתנו.');
+  show('resWarn',w.length?'לבדוק לפני ששולחים – מילים שדומות לשמות נשארו:\n'+w.join('\n\n'):'');
   $('res').hidden=false;$('res').scrollIntoView({behavior:'smooth'});
 }
 function save(buf,name,type){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([buf],{type:type||'application/octet-stream'}));a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000)}
@@ -160,7 +188,7 @@ async function back(f){
 }
 const guard=(id,fn)=>async e=>{show(id,'');try{await fn(e)}catch(x){show(id,x.message||'משהו השתבש בקריאת הקובץ','err')}};
 const pick=fn=>async e=>{const f=e.target.files[0];e.target.value='';if(f)await fn(f)};
-$('file').onchange=guard('err',pick(async f=>{if(!/\.xlsx$/i.test(f.name))throw new Error('צריך קובץ ‎.xlsx. באקסל: שמירה בשם, ואז ‎xlsx.');open(await f.arrayBuffer(),f.name)}));
+$('file').onchange=guard('err',async e=>{const f=[...e.target.files];e.target.value='';if(f.length)await open(f)});
 $('key').onchange=guard('err',pick(async f=>{await loadKey(f);if(CUR)draw()}));
 $('back').onchange=guard('backMsg',pick(back));
 $('go').onclick=guard('err',run);
@@ -169,4 +197,4 @@ $('dlKey').onclick=saveKey;
 $('demo').onclick=guard('err',async()=>{
   const rows=[['מיפוי – מבחן לדוגמה'],['','שאלה',1,2,3],['','נושא','משוואות','זוויות','יחס'],['','ניקוד מרבי',30,30,40],[1,'אלמוני נועם',22,30,26],[2,'דוגמה מאיה',15,21,25],[3,'ישראלי דנה',30,27,37],[4,'פלוני עומר','','','']];
   const ws=XLSX.utils.aoa_to_sheet(rows),wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,'מיפוי');wb.Workbook={Views:[{RTL:true}]};
-  open(XLSX.write(wb,{type:'array',bookType:'xlsx'}),'מיפוי לדוגמה.xlsx')});
+  await open([new File([XLSX.write(wb,{type:'array',bookType:'xlsx'})],'מיפוי לדוגמה.xlsx')])});
