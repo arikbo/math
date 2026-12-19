@@ -74,16 +74,16 @@ footer{text-align:center;color:#555A70;font-size:13px;padding:14px 0 28px}
 </section>
 <details class="card"><summary>רק בסוף, אחרי שהתוכנית מוכנה: להחזיר שמות</summary>
 <p class="msg warn" style="margin:12px 0">הקובץ שיוצא מכאן הוא עם שמות. לא שולחים אותו לכלי AI.</p>
-<p class="mut" style="margin:0 0 12px">טוענים למעלה את המפתח, ואז בוחרים כאן קובץ Excel או Word עם מספרים.</p>
-<label class="btn o">קובץ עם מספרים<input type="file" id="back" accept=".xlsx,.docx"></label>
+<p class="mut" style="margin:0 0 12px">טוענים למעלה את המפתח, ואז בוחרים כאן קובצי Excel או Word עם מספרים, או zip שלהם.</p>
+<label class="btn o">קבצים עם מספרים, או zip<input type="file" id="back" accept=".xlsx,.docx,.zip" multiple></label>
 <button class="o" id="who">לראות מי זה מי</button>
 <table id="whoT" hidden><thead><tr><th>קוד</th><th>שם</th></tr></thead><tbody id="whoRows"></tbody></table>
 <div class="msg" id="backMsg" role="status" hidden></div>
 </details>
 </main>
-<footer>גרסה 8<br>נבנה על ידי: אריק - <span dir="ltr">@mathfun.with.arik</span></footer>
+<footer>גרסה 9<br>נבנה על ידי: אריק - <span dir="ltr">@mathfun.with.arik</span></footer>
 <script src="../hitarvut/lib/xlsx.full.min.js"></script>
 <script src="../hitarvut/lib/jszip.min.js"></script>
-<script src="app.js?v=8"></script>
+<script src="app.js?v=9"></script>
 </body>
 </html>

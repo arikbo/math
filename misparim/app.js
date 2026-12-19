@@ -251,18 +251,25 @@ function who(){
   const b=$('whoRows');b.textContent='';[...KEY].sort((x,y)=>x[1].match(/\d+/)[0]-y[1].match(/\d+/)[0]).forEach(([n,c])=>{const tr=document.createElement('tr');[c,n].forEach(v=>{const d=document.createElement('td');d.textContent=v;tr.append(d)});b.append(tr)});
   $('whoT').hidden=!$('whoT').hidden;$('who').textContent=$('whoT').hidden?'לראות מי זה מי':'להסתיר';
 }
-async function back(f){
+async function back(files){
   if(!KEY.size)throw new Error('קודם טוענים את קובץ המפתח, בחלק 1.');
-  const {zip,hits}=await rewrite(await f.arrayBuffer(),codeReplacer([...KEY]));
-  if(!hits)throw new Error('לא מצאתי בקובץ ״תלמיד 1״, ״תלמיד 2״ וכו׳.');
-  save(await zip.generateAsync({type:'arraybuffer',compression:'DEFLATE'}),'סודי - עם שמות - '+f.name.replace(/^לשלוח - /,'').replace(/ - מספרים(?=\.(xlsx|docx)$)/i,''));
-  show('backMsg','הקובץ עם השמות ירד. הוא סודי, כמו המפתח.','ok');
+  const rep=codeReplacer([...KEY]),out=[],clean=n=>n.replace(/^לשלוח - /,'').replace(/ - מספרים(?=( ?\(\d+\))?\.(xlsx|docx)$)/i,'');
+  const add=async(name,buf)=>{
+    if(/\.zip$/i.test(name)){const z=await JSZip.loadAsync(buf);for(const f of Object.values(z.files))if(!f.dir)await add(f.name,await f.async('arraybuffer'));return}
+    if(!/\.(xlsx|docx)$/i.test(name)||/__MACOSX|(^|\/)(~\$|\._)/.test(name))return;
+    const {zip,hits}=await rewrite(buf,rep);if(!hits)return;
+    const p=name.split('/'),b=clean(p.pop());out.push({dir:p.length?p.join('/')+'/':'',name:'סודי - עם שמות - '+b,buf:await zip.generateAsync({type:'arraybuffer',compression:'DEFLATE'})})};
+  for(const f of files)await add(f.name,await f.arrayBuffer());
+  if(!out.length)throw new Error('לא מצאתי בקבצים ״תלמיד 1״, ״תלמיד 2״ וכו׳.');
+  if(out.length===1)save(out[0].buf,out[0].name);
+  else{const z=new JSZip();out.forEach(o=>z.file(o.dir+o.name,o.buf));save(await z.generateAsync({type:'arraybuffer'}),'סודי - עם שמות - '+out.length+' קבצים.zip')}
+  show('backMsg',(out.length>1?out.length+' קבצים עם השמות ירדו. הם סודיים':'הקובץ עם השמות ירד. הוא סודי')+', כמו המפתח. לא שולחים לכלי AI.','ok');
 }
 const guard=(id,fn)=>async e=>{show(id,'');try{await fn(e)}catch(x){show(id,x.message||'משהו השתבש בקריאת הקובץ','err')}};
 const pick=fn=>async e=>{const f=e.target.files[0];e.target.value='';if(f)await fn(f)};
 $('dir').onchange=$('file').onchange=guard('err',async e=>{const f=[...e.target.files];e.target.value='';if(f.length)await open(f)});
 $('key').onchange=guard('err',pick(loadKey));
-$('back').onchange=guard('backMsg',pick(back));
+$('back').onchange=guard('backMsg',async e=>{const f=[...e.target.files];e.target.value='';if(f.length)await back(f)});
 $('go').onclick=guard('err',run);
 $('dl').onclick=()=>save(OUT.buf,OUT.name);
 $('dlKey').onclick=guard('keyMsg',saveKey);
