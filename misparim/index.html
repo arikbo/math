@@ -84,10 +84,21 @@ footer{text-align:center;color:#555A70;font-size:13px;padding:14px 0 28px}
 <table id="whoT" hidden><thead><tr><th>קוד</th><th>שם</th></tr></thead><tbody id="whoRows"></tbody></table>
 <div class="msg" id="backMsg" role="status" hidden></div>
 </details>
+<details class="card" id="lockBox"><summary>לנעול קבצים בסיסמה, או לפתוח קובץ נעול</summary>
+<p class="mut" style="margin:12px 0">לכל קובץ: מיפויים עם שמות, תוצאות של בחנים ועוד. הסיסמה לא נשמרת ואי אפשר לשחזר אותה.</p>
+<h2>לנעול</h2>
+<div class="row"><label class="btn o">קבצים<input type="file" id="lf" multiple></label><label class="btn o">תיקייה שלמה<input type="file" id="ld" webkitdirectory multiple></label><span class="mut" id="lockSt" style="margin:0"></span></div>
+<div class="row" style="margin-top:12px"><input type="password" id="lp1" aria-label="סיסמה לנעילה" placeholder="סיסמה" autocomplete="new-password"><input type="password" id="lp2" aria-label="שוב אותה סיסמה" placeholder="שוב אותה סיסמה" autocomplete="new-password"><button id="lockBtn">נעילה והורדה</button></div>
+<div class="msg" id="lockMsg" role="status" hidden></div>
+<h2 style="margin-top:26px">לפתוח</h2>
+<div class="row"><label class="btn o">קובץ נעול<input type="file" id="uf"></label><span class="mut" id="openSt" style="margin:0"></span></div>
+<div class="row" style="margin-top:12px"><input type="password" id="up" aria-label="סיסמה לפתיחה" placeholder="סיסמה" autocomplete="current-password"><button id="openBtn">פתיחה</button></div>
+<div class="msg" id="openMsg" role="status" hidden></div>
+</details>
 </main>
-<footer>גרסה 10<br>נבנה על ידי: אריק - <span dir="ltr">@mathfun.with.arik</span></footer>
+<footer>גרסה 11<br>נבנה על ידי: אריק - <span dir="ltr">@mathfun.with.arik</span></footer>
 <script src="../hitarvut/lib/xlsx.full.min.js"></script>
 <script src="../hitarvut/lib/jszip.min.js"></script>
-<script src="app.js?v=10"></script>
+<script src="app.js?v=11"></script>
 </body>
 </html>

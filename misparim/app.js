@@ -285,3 +285,31 @@ $('demo').onclick=guard('err',async()=>{
   const rows=[['מיפוי – מבחן לדוגמה'],['','שאלה',1,2,3],['','נושא','משוואות','זוויות','יחס'],['','ניקוד מרבי',30,30,40],[1,'אלמוני נועם',22,30,26],[2,'דוגמה מאיה',15,21,25],[3,'ישראלי דנה',30,27,37],[4,'פלוני עומר','','','']];
   const ws=XLSX.utils.aoa_to_sheet(rows),wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,'מיפוי');wb.Workbook={Views:[{RTL:true}]};
   await open([new File([XLSX.write(wb,{type:'array',bookType:'xlsx'})],'מיפוי לדוגמה.xlsx')])});
+
+/* lock any files with a password, and open them again: everything stays in the browser */
+const FMAGIC='misparim-files-1';
+async function lockFiles(){
+  const f=LF;if(!f.length)throw new Error('קודם בוחרים קבצים או תיקייה.');
+  const a=$('lp1').value;if(a.length<8)throw new Error('צריך סיסמה של 8 תווים לפחות.');if(a!==$('lp2').value)throw new Error('שתי הסיסמאות לא זהות.');
+  show('lockMsg','נועל…');const z=new JSZip(),used=new Set();
+  for(const x of f){let n=x.webkitRelativePath||x.name,k=2;while(used.has(n))n=(x.webkitRelativePath||x.name).replace(/(\.[^.]*)?$/,' ('+k+++')$1');used.add(n);z.file(n,await x.arrayBuffer())}
+  const zip=await z.generateAsync({type:'arraybuffer',compression:'DEFLATE'}),salt=crypto.getRandomValues(new Uint8Array(16)),iv=crypto.getRandomValues(new Uint8Array(12));
+  const enc=await crypto.subtle.encrypt({name:'AES-GCM',iv},await derive(a,salt,ITER),zip),head=new TextEncoder().encode(JSON.stringify({type:FMAGIC,iter:ITER,salt:b64(salt),iv:b64(iv)})+'\n');
+  const base=f.length===1?f[0].name.replace(/\.[^.]+$/,''):f[0].webkitRelativePath?f[0].webkitRelativePath.split('/')[0]:f.length+' קבצים';
+  save(new Blob([head,enc]),'נעול - '+base+'.locked');$('lp1').value=$('lp2').value='';LF=[];$('lockSt').textContent='';
+  show('lockMsg','הקובץ הנעול ירד. לפני שמוחקים את המקור, מנסים לפתוח אותו כאן למטה.','ok');
+}
+async function openFiles(){
+  if(!UF)throw new Error('קודם בוחרים קובץ נעול.');const buf=new Uint8Array(await UF.arrayBuffer()),nl=buf.slice(0,600).indexOf(10);
+  let h;try{h=JSON.parse(new TextDecoder().decode(buf.slice(0,nl)))}catch(e){}
+  if(!h||h.type!==FMAGIC)throw new Error('זה לא קובץ שננעל כאן. את המפתח הסודי פותחים למעלה, ב״מפתח קיים״.');
+  let d;try{d=await crypto.subtle.decrypt({name:'AES-GCM',iv:un64(h.iv)},await derive($('up').value,un64(h.salt),Math.min(+h.iter||ITER,5e6)),buf.slice(nl+1))}catch(e){throw new Error('הסיסמה לא נכונה.')}
+  const z=await JSZip.loadAsync(d),l=Object.values(z.files).filter(x=>!x.dir);
+  if(l.length===1)save(await l[0].async('arraybuffer'),l[0].name.split('/').pop());else save(d,UF.name.replace(/^נעול - /,'').replace(/\.locked$/,'')+'.zip');
+  $('up').value='';show('openMsg','נפתח: '+l.length+' קבצים ירדו.','ok');
+}
+let LF=[],UF=null;
+$('lf').onchange=$('ld').onchange=e=>{LF=[...e.target.files].filter(x=>!/^(\.|~\$)/.test(x.name));e.target.value='';$('lockSt').textContent='נבחרו '+LF.length+' קבצים';show('lockMsg','')};
+$('lockBtn').onclick=guard('lockMsg',lockFiles);
+$('uf').onchange=e=>{UF=e.target.files[0]||null;e.target.value='';$('openSt').textContent=UF?'נבחר: '+UF.name:'';show('openMsg','')};
+$('openBtn').onclick=guard('openMsg',openFiles);
