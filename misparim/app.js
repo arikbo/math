@@ -132,13 +132,26 @@ async function leftovers(blobBuf,names,keep){
 }
 
 const show=(id,m,c)=>{const e=$(id);e.hidden=!m;e.textContent=m||'';if(c)e.className='msg '+c};
-async function loadKey(f){
-  const wb=XLSX.read(await f.arrayBuffer(),{type:'array'}),k=new Map();
-  for(const n of wb.SheetNames)for(const r of grid(wb,n)){const i=r.findIndex(v=>/^תלמיד \d+$/.test(N(v)));const nm=i>=0?N(r[i+1]):'';if(nm&&!/^(אין שם במפתח|קוד לא נמצא)$/.test(nm)&&!k.has(nm))k.set(nm,N(r[i]))}
+// the key file is encrypted here, in the browser (AES-GCM, key from the password by PBKDF2)
+const ITER=600000,MAGIC='misparim-key-1',b64=u=>{let t='';new Uint8Array(u).forEach(x=>t+=String.fromCharCode(x));return btoa(t)},un64=t=>Uint8Array.from(atob(t),c=>c.charCodeAt(0));
+async function derive(pw,salt,iter){const k=await crypto.subtle.importKey('raw',new TextEncoder().encode(pw.normalize('NFC')),'PBKDF2',false,['deriveKey']);return crypto.subtle.deriveKey({name:'PBKDF2',hash:'SHA-256',salt,iterations:iter},k,{name:'AES-GCM',length:256},false,['encrypt','decrypt'])}
+async function lock(obj,pw){const salt=crypto.getRandomValues(new Uint8Array(16)),iv=crypto.getRandomValues(new Uint8Array(12)),k=await derive(pw,salt,ITER);
+  const d=await crypto.subtle.encrypt({name:'AES-GCM',iv},k,new TextEncoder().encode(JSON.stringify(obj)));return JSON.stringify({type:MAGIC,iter:ITER,salt:b64(salt),iv:b64(iv),data:b64(d)})}
+async function unlock(o,pw){const k=await derive(pw,un64(o.salt),Math.min(+o.iter||ITER,5e6));let d;try{d=await crypto.subtle.decrypt({name:'AES-GCM',iv:un64(o.iv)},k,un64(o.data))}catch(e){throw new Error('הסיסמה לא נכונה.')}return JSON.parse(new TextDecoder().decode(d))}
+let LOCKED=null;
+function setKey(k,name){
   if(!k.size)throw new Error('לא מצאתי בקובץ הזה שמות ליד קודים. האם זה קובץ מפתח?');
-  KEY=k;NEXT=Math.max(...[...k.values()].map(c=>+c.match(/\d+/)[0]))+1;
-  $('keySt').textContent='נטען מפתח עם '+k.size+' תלמידים: '+f.name;
+  KEY=k;NEXT=Math.max(...[...k.values()].map(c=>+c.match(/\d+/)[0]))+1;LOCKED=null;$('unlock').hidden=true;$('pwIn').value='';
+  $('keySt').textContent='המפתח נטען: '+k.size+' תלמידים';if(CUR)draw();
 }
+async function loadKey(f){
+  const buf=await f.arrayBuffer(),head=new TextDecoder().decode(buf.slice(0,60));
+  if(head.includes(MAGIC)){LOCKED=JSON.parse(new TextDecoder().decode(buf));$('unlock').hidden=false;$('keySt').textContent='המפתח נעול. כותבים את הסיסמה ולוחצים ״פתיחה״.';$('pwIn').focus();return}
+  const wb=XLSX.read(buf,{type:'array'}),k=new Map();
+  for(const n of wb.SheetNames)for(const r of grid(wb,n)){const i=r.findIndex(v=>/^תלמיד \d+$/.test(N(v)));const nm=i>=0?N(r[i+1]):'';if(nm&&!/^(אין שם במפתח|קוד לא נמצא)$/.test(nm)&&!k.has(nm))k.set(nm,N(r[i]))}
+  setKey(k);
+}
+async function openKey(){if(!LOCKED)return;const pw=$('pwIn').value;if(!pw)throw new Error('צריך לכתוב סיסמה.');setKey(new Map(await unlock(LOCKED,pw)))}
 const codeFor=(map,name,st)=>{for(const v of variants(name))if(map.has(v))return map.get(v);const c='תלמיד '+st.n++;map.set(name,c);return c};
 // accepts one or more xlsx files, or a zip (for example a folder downloaded from Drive)
 async function gather(files){
@@ -157,7 +170,7 @@ async function gather(files){
     if(dup.length){skip.push(base+' – שני תלמידים עם אותו שם: '+dup.join(', '));return}
     out.push({path:name,base,buf,names});
   };
-  for(const f of files)await add(f.name,await f.arrayBuffer());
+  for(const f of files)if(/\.(xlsx|xls|zip)$/i.test(f.name))await add(f.webkitRelativePath||f.name,await f.arrayBuffer());
   return {out,skip};
 }
 function hasId(buf){const wb=XLSX.read(buf,{type:'array'});return wb.SheetNames.some(n=>grid(wb,n).some(r=>r.some(v=>/^\d{8,9}$/.test(T(v)))))}
@@ -226,11 +239,17 @@ async function run(){
   $('res').hidden=false;$('res').scrollIntoView({behavior:'smooth'});
 }
 function save(buf,name,type){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([buf],{type:type||'application/octet-stream'}));a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000)}
-function saveKey(){
-  const rows=[['מפתח מספרים ושמות'],['קובץ סודי – רק במחשב שלך. לא להעלות ל־Drive או לכלי AI'],[],[],['קוד במיפוי','שם התלמיד/ה']];
-  [...OUT.map].sort((a,b)=>a[1].match(/\d+/)[0]-b[1].match(/\d+/)[0]).forEach(([n,c])=>rows.push([c,n]));
-  const ws=XLSX.utils.aoa_to_sheet(rows);ws['!cols']=[{wch:16},{wch:32}];const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,'מפתח');wb.Workbook={Views:[{RTL:true}]};
-  save(XLSX.write(wb,{type:'array',bookType:'xlsx'}),'סודי - מפתח - '+OUT.base+'.xlsx');
+async function saveKey(){
+  const a=$('pw1').value,b=$('pw2').value;
+  if(a.length<8)throw new Error('צריך סיסמה של 8 תווים לפחות.');
+  if(a!==b)throw new Error('שתי הסיסמאות לא זהות.');
+  save(await lock([...OUT.map],a),'סודי - מפתח נעול - '+OUT.base+'.locked');$('pw1').value=$('pw2').value='';
+  show('keyMsg','המפתח הנעול ירד. בלי הסיסמה אי אפשר לפתוח אותו, גם לא לשחזר.','ok');
+}
+function who(){
+  if(!KEY.size)throw new Error('קודם טוענים את קובץ המפתח, בחלק 1.');
+  const b=$('whoRows');b.textContent='';[...KEY].sort((x,y)=>x[1].match(/\d+/)[0]-y[1].match(/\d+/)[0]).forEach(([n,c])=>{const tr=document.createElement('tr');[c,n].forEach(v=>{const d=document.createElement('td');d.textContent=v;tr.append(d)});b.append(tr)});
+  $('whoT').hidden=!$('whoT').hidden;$('who').textContent=$('whoT').hidden?'לראות מי זה מי':'להסתיר';
 }
 async function back(f){
   if(!KEY.size)throw new Error('קודם טוענים את קובץ המפתח, בחלק 1.');
@@ -241,12 +260,15 @@ async function back(f){
 }
 const guard=(id,fn)=>async e=>{show(id,'');try{await fn(e)}catch(x){show(id,x.message||'משהו השתבש בקריאת הקובץ','err')}};
 const pick=fn=>async e=>{const f=e.target.files[0];e.target.value='';if(f)await fn(f)};
-$('file').onchange=guard('err',async e=>{const f=[...e.target.files];e.target.value='';if(f.length)await open(f)});
-$('key').onchange=guard('err',pick(async f=>{await loadKey(f);if(CUR)draw()}));
+$('dir').onchange=$('file').onchange=guard('err',async e=>{const f=[...e.target.files];e.target.value='';if(f.length)await open(f)});
+$('key').onchange=guard('err',pick(loadKey));
 $('back').onchange=guard('backMsg',pick(back));
 $('go').onclick=guard('err',run);
 $('dl').onclick=()=>save(OUT.buf,OUT.name);
-$('dlKey').onclick=saveKey;
+$('dlKey').onclick=guard('keyMsg',saveKey);
+$('open').onclick=guard('err',openKey);
+$('pwIn').onkeydown=e=>{if(e.key==='Enter')$('open').click()};
+$('who').onclick=guard('backMsg',who);
 $('demo').onclick=guard('err',async()=>{
   const rows=[['מיפוי – מבחן לדוגמה'],['','שאלה',1,2,3],['','נושא','משוואות','זוויות','יחס'],['','ניקוד מרבי',30,30,40],[1,'אלמוני נועם',22,30,26],[2,'דוגמה מאיה',15,21,25],[3,'ישראלי דנה',30,27,37],[4,'פלוני עומר','','','']];
   const ws=XLSX.utils.aoa_to_sheet(rows),wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,'מיפוי');wb.Workbook={Views:[{RTL:true}]};

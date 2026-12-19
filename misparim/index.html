@@ -33,6 +33,8 @@ td,th{padding:8px 6px;border-bottom:1px solid #E4DDEA;text-align:right}
 th{font-size:14px;color:#555A70}
 td:first-child,th:first-child{width:44px}
 td:last-child{color:#2C7673;font-weight:700;white-space:nowrap}
+input[type=password]{font:16px Arial;min-height:46px;padding:8px 14px;border:1.5px solid #cfc7dd;border-radius:14px;min-width:190px}
+#whoT td:first-child,#whoT th:first-child{width:120px}
 input[type=checkbox]{width:20px;height:20px}
 textarea{width:100%;min-height:64px;font:16px Arial;border:1.5px solid #cfc7dd;border-radius:12px;padding:10px}
 summary{cursor:pointer;font-weight:700;font-size:18px}
@@ -45,9 +47,10 @@ footer{text-align:center;color:#555A70;font-size:13px;padding:14px 0 28px}
 <main class="w">
 <section class="card">
 <h2>1. בחירת קבצים</h2>
-<div class="row"><label class="btn">קובצי מיפוי<input type="file" id="file" accept=".xlsx,.zip" multiple></label><label class="btn o">מפתח קיים, אם יש<input type="file" id="key" accept=".xlsx"></label><button class="o" id="demo">לנסות עם דוגמה</button></div>
+<div class="row"><label class="btn">תיקייה שלמה<input type="file" id="dir" webkitdirectory multiple></label><label class="btn">קבצים או zip<input type="file" id="file" accept=".xlsx,.zip" multiple></label><label class="btn o">מפתח קיים, אם יש<input type="file" id="key"></label><button class="o" id="demo">לנסות עם דוגמה</button></div>
 <p class="mut" id="keySt">אם כבר יש מפתח לקבוצה, טוענים אותו לפני המיפוי. כך כל תלמיד שומר על אותו מספר גם במועד ב׳.</p>
-<p class="mut">אפשר לבחור כמה קבצים ביחד, או תיקייה שירדה מ־Drive כקובץ zip.</p>
+<div class="row" id="unlock" hidden><input type="password" id="pwIn" aria-label="סיסמת המפתח" placeholder="סיסמת המפתח" autocomplete="current-password"><button id="open">פתיחה</button></div>
+<p class="mut">התיקייה מ־Drive ירדה כתיקייה רגילה? לוחצים ״תיקייה שלמה״. ירדה כ־zip? לוחצים ״קבצים או zip״.</p>
 <div class="msg err" id="err" role="alert" hidden></div>
 </section>
 <section class="card" id="list" hidden>
@@ -63,19 +66,24 @@ footer{text-align:center;color:#555A70;font-size:13px;padding:14px 0 28px}
 <h2>3. הורדה</h2>
 <div class="msg ok" id="resOk"></div>
 <div class="msg warn" id="resWarn" hidden></div>
-<div class="row" style="margin-top:14px"><button id="dl">המיפוי עם מספרים – לשלוח</button><button class="red" id="dlKey">קובץ המפתח – סודי</button></div>
-<p class="mut">המיפוי עם המספרים הוא הקובץ שמשתפים. המפתח נשאר רק במחשב שלך: לא ב־Drive ולא בכלי AI.</p>
+<div class="row" style="margin-top:14px"><button id="dl">המיפוי עם מספרים – לשלוח</button></div>
+<p class="mut"><b>המפתח הסודי, נעול בסיסמה.</b> בוחרים סיסמה (8 תווים לפחות), כותבים אותה פעמיים ומורידים:</p>
+<div class="row"><input type="password" id="pw1" aria-label="סיסמה" placeholder="סיסמה" autocomplete="new-password"><input type="password" id="pw2" aria-label="שוב אותה סיסמה" placeholder="שוב אותה סיסמה" autocomplete="new-password"><button class="red" id="dlKey">קובץ המפתח – סודי</button></div>
+<div class="msg" id="keyMsg" role="status" hidden></div>
+<p class="mut">המיפוי עם המספרים הוא הקובץ שמשתפים. את המפתח הנעול אפשר לשמור גם ב־Drive. את הסיסמה לא נותנים לאף אחד, גם לא לכלי AI.</p>
 </section>
 <details class="card"><summary>רק בסוף, אחרי שהתוכנית מוכנה: להחזיר שמות</summary>
 <p class="msg warn" style="margin:12px 0">הקובץ שיוצא מכאן הוא עם שמות. לא שולחים אותו לכלי AI.</p>
 <p class="mut" style="margin:0 0 12px">טוענים למעלה את המפתח, ואז בוחרים כאן קובץ Excel או Word עם מספרים.</p>
 <label class="btn o">קובץ עם מספרים<input type="file" id="back" accept=".xlsx,.docx"></label>
+<button class="o" id="who">לראות מי זה מי</button>
+<table id="whoT" hidden><thead><tr><th>קוד</th><th>שם</th></tr></thead><tbody id="whoRows"></tbody></table>
 <div class="msg" id="backMsg" role="status" hidden></div>
 </details>
 </main>
-<footer>גרסה 6<br>נבנה על ידי: אריק - <span dir="ltr">@mathfun.with.arik</span></footer>
+<footer>גרסה 8<br>נבנה על ידי: אריק - <span dir="ltr">@mathfun.with.arik</span></footer>
 <script src="../hitarvut/lib/xlsx.full.min.js"></script>
 <script src="../hitarvut/lib/jszip.min.js"></script>
-<script src="app.js?v=6"></script>
+<script src="app.js?v=8"></script>
 </body>
 </html>
