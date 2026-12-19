@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'unsafe-inline'; img-src data: blob:; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<title>משמות למספרים</title>
+<style>
+:root{color-scheme:light}
+*{box-sizing:border-box}
+body{margin:0;background:#FBF7F2;color:#2B2D42;font:17px/1.55 Arial,sans-serif}
+.w{max-width:760px;margin:0 auto;padding:0 18px}
+header{background:#2B2D42;color:#F6F2EC;padding:34px 0 30px}
+h1{font-size:34px;margin:0 0 8px;line-height:1.15}
+h2{font-size:21px;margin:0 0 10px}
+header p{margin:0;color:#E6E1EE}
+.lock{display:inline-block;margin-top:14px;background:#2C7673;color:#fff;border-radius:20px;padding:6px 14px;font-size:15px;font-weight:700}
+.card{background:#fff;border-radius:20px;padding:20px 22px;margin:18px 0;box-shadow:0 3px 14px #2b2d4214}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+button,.btn{font:700 16px Arial,sans-serif;min-height:46px;padding:10px 20px;border-radius:24px;border:0;background:#2C7673;color:#fff;cursor:pointer;display:inline-block}
+.o{background:#fff;color:#2C7673;box-shadow:inset 0 0 0 2px #2C7673}
+.red{background:#B9533A}
+button:focus-visible,input:focus-visible,textarea:focus-visible,label:focus-within{outline:3px solid #B9533A;outline-offset:2px}
+input[type=file]{position:absolute;opacity:0;width:1px;height:1px}
+.mut{color:#555A70;font-size:15px;margin:8px 0 0}
+.msg{border-radius:14px;padding:12px 16px;margin:14px 0 0;white-space:pre-line}
+.err{background:#FBE3DA;color:#8f2f1c;font-weight:700}
+.warn{background:#F6EAD7;color:#6b4a12}
+.ok{background:#DCEFEA;color:#1d5653;font-weight:700}
+table{width:100%;border-collapse:collapse;margin-top:8px}
+td,th{padding:8px 6px;border-bottom:1px solid #E4DDEA;text-align:right}
+th{font-size:14px;color:#555A70}
+td:first-child,th:first-child{width:44px}
+td:last-child{color:#2C7673;font-weight:700;white-space:nowrap}
+input[type=checkbox]{width:20px;height:20px}
+textarea{width:100%;min-height:64px;font:16px Arial;border:1.5px solid #cfc7dd;border-radius:12px;padding:10px}
+[hidden]{display:none!important}
+footer{text-align:center;color:#555A70;font-size:13px;padding:14px 0 28px}
+</style>
+</head>
+<body>
+<header><div class="w"><h1>משמות למספרים</h1><p>בוחרים קובץ מיפוי, ומקבלים אותו עם ״תלמיד 1״, ״תלמיד 2״ במקום שמות.</p><span class="lock">הכול קורה בדפדפן. הדף חסום לשליחת מידע</span></div></header>
+<main class="w">
+<section class="card">
+<h2>1. בחירת קבצים</h2>
+<div class="row"><label class="btn">קובץ מיפוי (xlsx)<input type="file" id="file" accept=".xlsx"></label><label class="btn o">מפתח קיים, אם יש<input type="file" id="key" accept=".xlsx"></label><button class="o" id="demo">לנסות עם דוגמה</button></div>
+<p class="mut" id="keySt">אם כבר יש מפתח לקבוצה, טוענים אותו לפני המיפוי. כך כל תלמיד שומר על אותו מספר גם במועד ב׳.</p>
+<div class="msg err" id="err" role="alert" hidden></div>
+</section>
+<section class="card" id="list" hidden>
+<h2>2. בדיקת הרשימה</h2>
+<p class="mut" id="listSt"></p>
+<table><thead><tr><th>להחליף</th><th>שם בקובץ</th><th>יהפוך ל</th></tr></thead><tbody id="rows"></tbody></table>
+<p class="mut"><label for="extra">חסר שם? כותבים כאן, שם מלא בכל שורה:</label></p>
+<textarea id="extra"></textarea>
+<div class="row" style="margin-top:12px"><button id="go">החלפה במספרים</button></div>
+</section>
+<section class="card" id="res" hidden>
+<h2>3. הורדה</h2>
+<div class="msg ok" id="resOk"></div>
+<div class="msg warn" id="resWarn" hidden></div>
+<div class="row" style="margin-top:14px"><button id="dl">המיפוי עם מספרים</button><button class="red" id="dlKey">קובץ המפתח – סודי</button></div>
+<p class="mut">המיפוי עם המספרים הוא הקובץ שמשתפים. המפתח נשאר רק במחשב שלך: לא ב־Drive ולא בכלי AI.</p>
+</section>
+<section class="card">
+<h2>להחזיר שמות</h2>
+<p class="mut" style="margin:0 0 12px">טוענים למעלה את המפתח, ואז בוחרים כאן קובץ Excel או Word עם מספרים.</p>
+<label class="btn o">קובץ עם מספרים<input type="file" id="back" accept=".xlsx,.docx"></label>
+<div class="msg" id="backMsg" role="status" hidden></div>
+</section>
+</main>
+<footer>נבנה על ידי: אריק - <span dir="ltr">@mathfun.with.arik</span></footer>
+<script src="../hitarvut/lib/xlsx.full.min.js"></script>
+<script src="../hitarvut/lib/jszip.min.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

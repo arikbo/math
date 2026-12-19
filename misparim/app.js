@@ -1,0 +1,172 @@
+'use strict';
+const $=id=>document.getElementById(id);
+const BIDI='\\u200e\\u200f\\u202a-\\u202e\\u2066-\\u2069';
+const T=v=>(v==null?'':String(v)).replace(new RegExp('['+BIDI+']','g'),'').replace(/\s+/g,' ').trim();
+const Q=s=>s.replace(/[״“”]/g,'"').replace(/[׳’‘`´]/g,"'");
+const N=v=>Q(T(v));
+const SUM=/ממוצע|אחוז|%|נבחנים|סה"כ|סך הכל|סך הכול|חציון|סטיית|מקסימום|מינימום|הערות|מקרא|נושא|ניקוד|שם התלמיד|^שם$|^שם (משפחה|פרטי|מלא)/;
+let KEY=new Map(),NEXT=1,CUR=null,OUT=null;
+const esc=s=>s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+
+function grid(wb,n){return XLSX.utils.sheet_to_json(wb.Sheets[n],{header:1,raw:true,defval:''})}
+function detect(wb){
+  let best=[];
+  for(const n of wb.SheetNames){
+    const rows=grid(wb,n),top=Math.min(rows.length,40);
+    let hr=-1,from=-1,cols=[];
+    const row=re=>{for(let r=0;r<top;r++)for(let c=0;c<3;c++)if(re.test(N(rows[r]&&rows[r][c])))return r;return -1};
+    const tR=row(/^נושא/),mR=row(/^ניקוד/);
+    if(tR>=0&&mR>=0){
+      from=Math.max(tR,mR)+1;
+      let first=-1;const w=Math.max(rows[tR].length,rows[mR].length);
+      for(let c=1;c<w;c++)if(N(rows[tR][c])&&Number(rows[mR][c])>0){first=c;break}
+      for(let c=0;c<first;c++)cols.push(c);
+    }
+    // explicit header such as "שם התלמיד" / "שם משפחה" + "שם פרטי"
+    for(let r=0;r<top&&hr<0;r++){const hit=[];(rows[r]||[]).forEach((v,c)=>{if(/^שם( |$)|^(ה)?תלמיד(\/?ה|ים)?$/.test(N(v)))hit.push(c)});if(hit.length){hr=r;if(!cols.length){cols=hit;from=r+1}}}
+    if(!cols.length)continue;
+    from=Math.max(from,0);
+    const text=v=>{const t=N(v);return t&&isNaN(Number(t))&&/[א-תa-z]/i.test(t)&&!/^[זחט]'? ?-?\d/.test(t)&&t.length<45?t:''};
+    const body=rows.slice(from).filter(r=>!(r||[]).slice(0,Math.max(...cols)+1).some(v=>SUM.test(N(v))));
+    // a name column has mostly different values; a class or group column repeats
+    cols=cols.filter(c=>{const v=body.map(r=>text(r[c])).filter(Boolean);return v.length&&(v.length<3||new Set(v).size/v.length>.5)}).slice(0,2);
+    if(!cols.length)continue;
+    const names=body.map(r=>cols.map(c=>text(r[c])).filter(Boolean).join(' ')).filter(x=>x.length>2);
+    if(names.length>best.length)best=names;
+  }
+  return best;
+}
+function rx(name){return name.split(' ').map(t=>esc(t).replace(/'/g,"['׳’‘`´]").replace(/"/g,'["״“”]')).join('[\\s'+BIDI+']+')}
+function variants(name){const p=name.split(' ');const v=[name];for(let i=1;i<p.length;i++)v.push(p.slice(i).concat(p.slice(0,i)).join(' '));return v}
+function nameReplacer(pairs){
+  const m=new Map(),all=[];
+  for(const [name,code] of pairs)for(const v of variants(name))if(!m.has(v)){m.set(v,code);all.push(v)}
+  all.sort((a,b)=>b.length-a.length);
+  const re=new RegExp('(?<![א-תa-z])(?:'+all.map(rx).join('|')+')(?![א-תa-z])','gi');
+  return s=>s.replace(re,x=>m.get(N(x))||[...m].find(([k])=>k.toLowerCase()===N(x).toLowerCase())?.[1]||x);
+}
+function codeReplacer(pairs){const m=new Map(pairs.map(([n,c])=>[c,n]));return s=>s.replace(/תלמיד \d+(?!\d)/g,x=>m.get(x)||x)}
+
+const HOLD=new Set(['si','is','text','p']);
+async function rewrite(buf,rep){
+  const zip=await JSZip.loadAsync(buf);let hits=0;
+  for(const f of Object.values(zip.files)){
+    if(f.dir||!/\.xml$/.test(f.name)||/\[Content_Types\]|styles|theme/.test(f.name))continue;
+    const src=await f.async('string'),doc=new DOMParser().parseFromString(src,'application/xml');
+    if(doc.getElementsByTagName('parsererror').length)throw new Error('חלק מהקובץ לא נקרא');
+    let ch=0;
+    const tw=doc.createTreeWalker(doc,NodeFilter.SHOW_TEXT),nodes=[];while(tw.nextNode())nodes.push(tw.currentNode);
+    nodes.forEach(n=>{const a=n.data,b=rep(a);if(a!==b){n.data=b;ch++}});
+    // a name that is split between differently formatted parts of one cell
+    for(const e of doc.getElementsByTagName('*')){
+      if(!HOLD.has(e.localName))continue;
+      const ts=[...e.getElementsByTagName('*')].filter(x=>x.localName==='t');if(ts.length<2)continue;
+      const a=ts.map(x=>x.textContent).join(''),b=rep(a);if(a!==b){ts.forEach((x,i)=>x.textContent=i?'':b);ts[0].setAttribute('xml:space','preserve');ch++}
+    }
+    for(const e of doc.getElementsByTagName('*'))for(const at of [...e.attributes]){if(at.name.startsWith('xmlns'))continue;const b=rep(at.value);if(b!==at.value){at.value=b;ch++}}
+    if(ch){hits+=ch;let o=new XMLSerializer().serializeToString(doc);if(!o.startsWith('<?xml'))o='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n'+o;zip.file(f.name,o)}
+  }
+  return {zip,hits};
+}
+// two columns (family + first): the parts sit in separate cells, so both cells are handled here
+async function splitCells(buf,names){
+  const wb=XLSX.read(buf,{type:'array'}),pairs=[];
+  for(const n of wb.SheetNames){const ws=wb.Sheets[n],ref=ws['!ref'];if(!ref)continue;const g=XLSX.utils.decode_range(ref);
+    for(let r=g.s.r;r<=g.e.r;r++)for(let c=g.s.c;c<g.e.c;c++){const a=ws[XLSX.utils.encode_cell({r,c})],b=ws[XLSX.utils.encode_cell({r,c:c+1})];if(!a||!b||a.t!=='s'||b.t!=='s')continue;
+      const k=N(a.v)+' '+N(b.v),code=names.get(k)||names.get(N(b.v)+' '+N(a.v));if(code)pairs.push([n,r,c,code])}}
+  return pairs;
+}
+async function applySplit(zip,pairs){
+  if(!pairs.length)return 0;
+  const rd=async p=>new DOMParser().parseFromString(await zip.file(p).async('string'),'application/xml');
+  const wb=await rd('xl/workbook.xml'),rel=await rd('xl/_rels/workbook.xml.rels');
+  const path=n=>{const s=[...wb.getElementsByTagName('*')].find(e=>e.localName==='sheet'&&e.getAttribute('name')===n);const id=s&&[...s.attributes].find(a=>a.localName==='id'&&a.prefix).value;const t=[...rel.getElementsByTagName('*')].find(e=>e.getAttribute('Id')===id).getAttribute('Target');return t.startsWith('/')?t.slice(1):'xl/'+t};
+  const by={};pairs.forEach(p=>(by[p[0]]=by[p[0]]||[]).push(p));
+  for(const n in by){const p=path(n),d=await rd(p),cells=new Map([...d.getElementsByTagName('*')].filter(e=>e.localName==='c').map(e=>[e.getAttribute('r'),e]));
+    const set=(ref,v)=>{const c=cells.get(ref);if(!c)return;while(c.firstChild)c.removeChild(c.firstChild);c.removeAttribute('t');if(!v)return;c.setAttribute('t','inlineStr');const is=d.createElementNS(c.namespaceURI,'is'),t=d.createElementNS(c.namespaceURI,'t');t.textContent=v;is.appendChild(t);c.appendChild(is)};
+    by[n].forEach(([,r,c,code])=>{set(XLSX.utils.encode_cell({r,c}),code);set(XLSX.utils.encode_cell({r,c:c+1}),'')});
+    zip.file(p,'<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n'+new XMLSerializer().serializeToString(d).replace(/^<\?xml[^>]*\?>\s*/,''))}
+  // strings no cell uses any more would still sit in the file: blank them
+  const used=new Set();
+  for(const f of Object.keys(zip.files).filter(x=>/^xl\/worksheets\/[^/]+\.xml$/.test(x))){const d=await rd(f);[...d.getElementsByTagName('*')].forEach(e=>{if(e.localName==='c'&&e.getAttribute('t')==='s'){const v=[...e.children].find(x=>x.localName==='v');if(v)used.add(+v.textContent)}})}
+  if(zip.file('xl/sharedStrings.xml')){const d=await rd('xl/sharedStrings.xml');[...d.getElementsByTagName('*')].filter(e=>e.localName==='si').forEach((e,i)=>{if(!used.has(i))[...e.getElementsByTagName('*')].forEach(t=>{if(t.localName==='t')t.textContent=''})});zip.file('xl/sharedStrings.xml','<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n'+new XMLSerializer().serializeToString(d).replace(/^<\?xml[^>]*\?>\s*/,''))}
+  return pairs.length;
+}
+async function leftovers(blobBuf,names){
+  const toks=new Set();names.forEach(n=>n.split(' ').forEach(t=>{if(t.replace(/[^א-תa-z]/gi,'').length>2)toks.add(t)}));
+  const found=new Set(),wb=XLSX.read(blobBuf,{type:'array'});
+  const chk=(s,where)=>{N(s).split(/[^א-תa-z']+/i).forEach(w=>{for(const t of toks)if(w===t||(w.length===t.length+1&&/^[הולבמשכ]/.test(w)&&w.slice(1)===t))found.add(w+' ('+where+')')})};
+  wb.SheetNames.forEach(n=>{chk(n,'שם גיליון');const ws=wb.Sheets[n];for(const a in ws)if(a[0]!=='!'){const c=ws[a];if(c.t==='s')chk(c.v,n+' '+a);(c.c||[]).forEach(x=>chk(x.t,'הערה בתא '+a))}});
+  const zip=await JSZip.loadAsync(blobBuf);
+  return {found:[...found],img:Object.keys(zip.files).some(f=>/^xl\/media\//.test(f)),
+    txt:await (async()=>{for(const f of Object.values(zip.files)){if(/\.xml$/.test(f.name)&&/drawings|charts|docProps/.test(f.name)){chk(new DOMParser().parseFromString(await f.async('string'),'application/xml').documentElement.textContent.replace(/\s+/g,' '),'תרשים או תיבת טקסט')}}return [...found]})()};
+}
+
+const show=(id,m,c)=>{const e=$(id);e.hidden=!m;e.textContent=m||'';if(c)e.className='msg '+c};
+async function loadKey(f){
+  const wb=XLSX.read(await f.arrayBuffer(),{type:'array'}),k=new Map();
+  for(const n of wb.SheetNames)for(const r of grid(wb,n)){const i=r.findIndex(v=>/^תלמיד \d+$/.test(N(v)));const nm=i>=0?N(r[i+1]):'';if(nm&&!/^(אין שם במפתח|קוד לא נמצא)$/.test(nm)&&!k.has(nm))k.set(nm,N(r[i]))}
+  if(!k.size)throw new Error('לא מצאתי בקובץ הזה שמות ליד קודים. האם זה קובץ מפתח?');
+  KEY=k;NEXT=Math.max(...[...k.values()].map(c=>+c.match(/\d+/)[0]))+1;
+  $('keySt').textContent='נטען מפתח עם '+k.size+' תלמידים: '+f.name;
+}
+const codeFor=(map,name,st)=>{for(const v of variants(name))if(map.has(v))return map.get(v);const c='תלמיד '+st.n++;map.set(name,c);return c};
+function open(buf,fname){
+  $('res').hidden=true;OUT=null;
+  const wb=XLSX.read(buf,{type:'array'}),names=detect(wb);
+  if(!names.length)throw new Error('לא מצאתי עמודת שמות בקובץ. אפשר לבדוק שיש בו כותרת ״שם התלמיד״.');
+  const cnt={};names.forEach(n=>cnt[n]=(cnt[n]||0)+1);const dup=Object.keys(cnt).filter(n=>cnt[n]>1);
+  if(dup.length)throw new Error('יש שני תלמידים עם אותו שם: '+dup.join(', ')+'.\nצריך להבדיל ביניהם בקובץ (למשל להוסיף אות) ולנסות שוב.');
+  CUR={buf,fname,names};draw();
+}
+function draw(){
+  const map=new Map(KEY),st={n:NEXT},b=$('rows');b.textContent='';
+  CUR.names.forEach((n,i)=>{const tr=document.createElement('tr');const c=document.createElement('input');c.type='checkbox';c.checked=true;c.dataset.i=i;c.setAttribute('aria-label',n);
+    const a=document.createElement('td');a.append(c);const d=document.createElement('td');d.textContent=n;const e=document.createElement('td');e.textContent=codeFor(map,n,st);tr.append(a,d,e);b.append(tr)});
+  $('listSt').textContent='נמצאו '+CUR.names.length+' שמות. אם משהו כאן הוא לא שם של תלמיד, מבטלים את הסימון.';
+  $('list').hidden=false;
+}
+async function run(){
+  const names=[...document.querySelectorAll('#rows input')].filter(c=>c.checked).map(c=>CUR.names[c.dataset.i]);
+  $('extra').value.split('\n').map(N).filter(x=>x.length>2).forEach(x=>{if(!names.includes(x))names.push(x)});
+  if(!names.length)throw new Error('לא נבחר אף שם.');
+  const map=new Map(KEY),st={n:NEXT},pairs=names.map(n=>[n,codeFor(map,n,st)]);
+  const split=await splitCells(CUR.buf,new Map(pairs));
+  const rep=nameReplacer(pairs);
+  const {zip,hits}=await rewrite(CUR.buf,rep);
+  const n2=await applySplit(zip,split);
+  const out=await zip.generateAsync({type:'arraybuffer',compression:'DEFLATE'});
+  const left=await leftovers(out,names),fn=rep(CUR.fname.replace(/\.xlsx$/i,''));
+  OUT={buf:out,name:fn+' - מספרים.xlsx',map};
+  KEY=map;NEXT=st.n;
+  show('resOk','הוחלפו '+names.length+' שמות ('+(hits+n2)+' מקומות בקובץ). הציונים והנוסחאות לא השתנו.');
+  const w=[];if(left.txt.length)w.push('לבדוק לפני ששולחים – מילים שדומות לשמות נשארו:\n'+left.txt.slice(0,15).join('\n'));if(left.img)w.push('יש בקובץ תמונות. הדף לא בודק אם יש בהן שמות.');
+  show('resWarn',w.join('\n\n'));
+  $('res').hidden=false;$('res').scrollIntoView({behavior:'smooth'});
+}
+function save(buf,name,type){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([buf],{type:type||'application/octet-stream'}));a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000)}
+function saveKey(){
+  const rows=[['מפתח מספרים ושמות'],['קובץ סודי – רק במחשב שלך. לא להעלות ל־Drive או לכלי AI'],[],[],['קוד במיפוי','שם התלמיד/ה']];
+  [...OUT.map].sort((a,b)=>a[1].match(/\d+/)[0]-b[1].match(/\d+/)[0]).forEach(([n,c])=>rows.push([c,n]));
+  const ws=XLSX.utils.aoa_to_sheet(rows);ws['!cols']=[{wch:16},{wch:32}];const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,'מפתח');wb.Workbook={Views:[{RTL:true}]};
+  save(XLSX.write(wb,{type:'array',bookType:'xlsx'}),'סודי - מפתח - '+OUT.name.replace(' - מספרים',''));
+}
+async function back(f){
+  if(!KEY.size)throw new Error('קודם טוענים את קובץ המפתח, בחלק 1.');
+  const {zip,hits}=await rewrite(await f.arrayBuffer(),codeReplacer([...KEY]));
+  if(!hits)throw new Error('לא מצאתי בקובץ ״תלמיד 1״, ״תלמיד 2״ וכו׳.');
+  save(await zip.generateAsync({type:'arraybuffer',compression:'DEFLATE'}),f.name.replace(/( - מספרים)?\.(xlsx|docx)$/i,' - עם שמות.$2'));
+  show('backMsg','הקובץ עם השמות ירד. הוא סודי, כמו המפתח.','ok');
+}
+const guard=(id,fn)=>async e=>{show(id,'');try{await fn(e)}catch(x){show(id,x.message||'משהו השתבש בקריאת הקובץ','err')}};
+const pick=fn=>async e=>{const f=e.target.files[0];e.target.value='';if(f)await fn(f)};
+$('file').onchange=guard('err',pick(async f=>{if(!/\.xlsx$/i.test(f.name))throw new Error('צריך קובץ ‎.xlsx. באקסל: שמירה בשם, ואז ‎xlsx.');open(await f.arrayBuffer(),f.name)}));
+$('key').onchange=guard('err',pick(async f=>{await loadKey(f);if(CUR)draw()}));
+$('back').onchange=guard('backMsg',pick(back));
+$('go').onclick=guard('err',run);
+$('dl').onclick=()=>save(OUT.buf,OUT.name);
+$('dlKey').onclick=saveKey;
+$('demo').onclick=guard('err',async()=>{
+  const rows=[['מיפוי – מבחן לדוגמה'],['','שאלה',1,2,3],['','נושא','משוואות','זוויות','יחס'],['','ניקוד מרבי',30,30,40],[1,'אלמוני נועם',22,30,26],[2,'דוגמה מאיה',15,21,25],[3,'ישראלי דנה',30,27,37],[4,'פלוני עומר','','','']];
+  const ws=XLSX.utils.aoa_to_sheet(rows),wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,'מיפוי');wb.Workbook={Views:[{RTL:true}]};
+  open(XLSX.write(wb,{type:'array',bookType:'xlsx'}),'מיפוי לדוגמה.xlsx')});
