@@ -9,29 +9,35 @@ let KEY=new Map(),NEXT=1,CUR=null,OUT=null;
 const esc=s=>s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
 
 function grid(wb,n){return XLSX.utils.sheet_to_json(wb.Sheets[n],{header:1,raw:true,defval:''})}
+// words that belong to a test mapping, never to a student's name
+const TERM=/משווא|זווי|זוית|פונקצי|מספרים|מכוונים|מוחלט|נגדי|צירים|ציר ה|פיתגורס|דלתון|משולש|חפיפה|מקוצר|מילולית|יחס|פרופורצי|קנה מידה|אחוזים|גיאומטרי|אלגברה|אלגברי|היקף|שטח|נפח|פרבולה|גרף|גרפים|ביטוי|סדר פעולות|שברים|חזקות|שורש|הסתברות|סטטיסטיק|ידע וזיהוי|אלגוריתמי|חשיבה|תהליכי|חיפוש פתוח|^פתוח$|בונוס|שאלה|סעיף|תיאור|מועד|מבחן|מיפוי|קבוצ|הקבצה|כיתה|שכבה|ציון|ציונים|הצלחה|תלמידים|טווח|מתחת ל|חוזק|לחיזוק|מסקנ|המלצ|סיכום|השוואה|עברו|שינוי|שיפור|בדיקה/;
 function detect(wb){
-  let best=[];
-  for(const n of wb.SheetNames){
-    const rows=grid(wb,n),top=Math.min(rows.length,40);
-    let hr=-1,from=-1,cols=[];
-    const row=re=>{for(let r=0;r<top;r++)for(let c=0;c<3;c++)if(re.test(N(rows[r]&&rows[r][c])))return r;return -1};
-    const tR=row(/^נושא/),mR=row(/^ניקוד/);
-    if(tR>=0&&mR>=0){
-      from=Math.max(tR,mR)+1;
-      let first=-1;const w=Math.max(rows[tR].length,rows[mR].length);
+  const sheets=wb.SheetNames.map(n=>grid(wb,n)),at=(rows,re)=>{for(let r=0;r<Math.min(rows.length,40);r++)for(let c=0;c<3;c++)if(re.test(N(rows[r]&&rows[r][c])))return r;return -1};
+  // every text that the mapping itself uses as a heading (topics, levels, descriptions)
+  const heads=new Set();
+  const info=sheets.map(rows=>{const tR=at(rows,/^נושא/),mR=at(rows,/^ניקוד/),map=tR>=0&&mR>=0&&tR!==mR;
+    if(map)for(let r=0;r<=Math.max(tR,mR);r++)(rows[r]||[]).forEach(v=>{const t=N(v);if(t)heads.add(t)});return {rows,tR,mR,map}});
+  const anyMap=info.some(x=>x.map);let best=[];
+  for(const {rows,tR,mR,map} of info){
+    if(anyMap&&!map)continue;
+    let from=-1,cols=[];
+    if(map){
+      from=Math.max(tR,mR)+1;let first=-1;const w=Math.max(rows[tR].length,rows[mR].length);
       for(let c=1;c<w;c++)if(N(rows[tR][c])&&Number(rows[mR][c])>0){first=c;break}
       for(let c=0;c<first;c++)cols.push(c);
     }
-    // explicit header such as "שם התלמיד" / "שם משפחה" + "שם פרטי"
-    for(let r=0;r<top&&hr<0;r++){const hit=[];(rows[r]||[]).forEach((v,c)=>{if(/^שם( |$)|^(ה)?תלמיד(\/?ה|ים)?$/.test(N(v)))hit.push(c)});if(hit.length){hr=r;if(!cols.length){cols=hit;from=r+1}}}
+    for(let r=0;r<Math.min(rows.length,40)&&!cols.length;r++){const hit=[];(rows[r]||[]).forEach((v,c)=>{if(/^שם( |$)|^(ה)?תלמיד(\/?ה|ים)?$/.test(N(v)))hit.push(c)});if(hit.length){cols=hit;from=r+1}}
     if(!cols.length)continue;
-    from=Math.max(from,0);
-    const text=v=>{const t=N(v);return t&&isNaN(Number(t))&&/[א-תa-z]/i.test(t)&&!/^[זחט]'? ?-?\d/.test(t)&&t.length<45?t:''};
-    const body=rows.slice(from).filter(r=>!(r||[]).slice(0,Math.max(...cols)+1).some(v=>SUM.test(N(v))));
-    // a name column has mostly different values; a class or group column repeats
-    cols=cols.filter(c=>{const v=body.map(r=>text(r[c])).filter(Boolean);return v.length&&(v.length<3||new Set(v).size/v.length>.5)}).slice(0,2);
-    if(!cols.length)continue;
-    const names=body.map(r=>cols.map(c=>text(r[c])).filter(Boolean).join(' ')).filter(x=>x.length>2);
+    const text=v=>{const t=N(v);return t&&isNaN(Number(t))&&/[א-תa-z]/i.test(t)&&!/^[זחט]'? ?-?\d/.test(t)&&t.length<45&&!heads.has(t)?t:''};
+    // students are one block: it ends at the averages row or after a few empty rows
+    const body=[],last=Math.max(...cols)+1;let gap=0;
+    for(let r=from;r<rows.length;r++){const part=(rows[r]||[]).slice(0,last);
+      if(part.some(v=>SUM.test(N(v)))){if(body.length)break;continue}
+      if(!part.some(v=>text(v))){if(body.length&&++gap>3)break;continue}
+      gap=0;body.push(rows[r])}
+    const cs=cols.filter(c=>{const v=body.map(r=>text(r[c])).filter(Boolean);return v.length&&(v.length<3||new Set(v).size/v.length>.5)}).slice(0,2);
+    if(!cs.length)continue;
+    const names=body.map(r=>cs.map(c=>text(r[c])).filter(Boolean).join(' ')).filter(x=>x.length>2);
     if(names.length>best.length)best=names;
   }
   return best;
@@ -140,10 +146,10 @@ async function open(files){
 }
 function draw(){
   const map=new Map(KEY),st={n:NEXT},b=$('rows');b.textContent='';
-  CUR.names.forEach((n,i)=>{const tr=document.createElement('tr');const c=document.createElement('input');c.type='checkbox';c.checked=true;c.dataset.i=i;c.setAttribute('aria-label',n);
-    const a=document.createElement('td');a.append(c);const d=document.createElement('td');d.textContent=n;const e=document.createElement('td');e.textContent=codeFor(map,n,st);tr.append(a,d,e);b.append(tr)});
+  CUR.names.forEach((n,i)=>{const tr=document.createElement('tr');const c=document.createElement('input');c.type='checkbox';const odd=TERM.test(n);c.checked=!odd;c.dataset.i=i;c.setAttribute('aria-label',n);
+    const a=document.createElement('td');a.append(c);const d=document.createElement('td');d.textContent=n+(odd?' (נראה כמו נושא, לא יוחלף)':'');const e=document.createElement('td');e.textContent=codeFor(map,n,st);tr.append(a,d,e);b.append(tr)});
   const many=CUR.files.length>1;
-  $('listSt').textContent=(many?'נמצאו '+CUR.files.length+' מיפויים עם '+CUR.names.length+' תלמידים':'נמצאו '+CUR.names.length+' שמות')+'. אם משהו כאן הוא לא שם של תלמיד, מבטלים את הסימון.';
+  $('listSt').textContent=(many?'נמצאו '+CUR.files.length+' מיפויים עם '+CUR.names.length+' תלמידים':'נמצאו '+CUR.names.length+' שמות')+'. אם משהו כאן הוא לא שם של תלמיד, מבטלים את הסימון. אם תלמיד לא מסומן, מסמנים אותו.';
   show('skip',CUR.skip.length?'קבצים שלא יוחלפו:\n'+CUR.skip.join('\n'):'');
   $('list').hidden=false;
 }
