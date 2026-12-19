@@ -120,6 +120,7 @@ async function gather(files){
     if(/\.zip$/i.test(base)){const z=await JSZip.loadAsync(buf);for(const f of Object.values(z.files))if(!f.dir)await add(f.name,await f.async('arraybuffer'));return}
     if(!/\.xlsx$/i.test(base)){if(/\.xls$/i.test(base))skip.push(base+' – קובץ xls ישן, לשמור כ־xlsx');return}
     if(/^סודי - /.test(base)){skip.push(base+' – קובץ סודי');return}
+    if(/GroupPupilsList|ClassPupils/i.test(base)){skip.push(base+' – רשימת תלמידים, לא מיפוי');return}
     let names;try{names=detect(XLSX.read(buf,{type:'array'}))}catch(e){skip.push(base+' – לא נקרא');return}
     if(!names.length){skip.push(base+' – לא נמצאו שמות');return}
     if(names.every(n=>/^תלמיד \d+$/.test(n))){skip.push(base+' – כבר עם מספרים');return}
@@ -130,6 +131,7 @@ async function gather(files){
   for(const f of files)await add(f.name,await f.arrayBuffer());
   return {out,skip};
 }
+function hasId(buf){const wb=XLSX.read(buf,{type:'array'});return wb.SheetNames.some(n=>grid(wb,n).some(r=>r.some(v=>/^\d{8,9}$/.test(T(v)))))}
 async function open(files){
   $('res').hidden=true;OUT=null;CUR=null;$('list').hidden=true;
   const {out,skip}=await gather(files);
@@ -162,6 +164,7 @@ async function run(){
     let name=dir+'לשלוח - '+fn+' - מספרים',k=2;while(used.has(name))name=dir+'לשלוח - '+fn+' - מספרים ('+k+++')';used.add(name);
     done.push({name:name+'.xlsx',base:fn,buf});
     if(left.txt.length)w.push((CUR.files.length>1?fn+':\n':'')+left.txt.slice(0,8).join('\n'));
+    if(hasId(buf))w.push(fn+': יש מספרים של 8–9 ספרות, אולי תעודות זהות. למחוק אותם לפני ששולחים.');
     if(left.img)w.push(fn+': יש תמונות. הדף לא בודק אם יש בהן שמות.');
   }
   $('go').textContent='החלפה במספרים';
