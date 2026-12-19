@@ -163,6 +163,7 @@ async function gather(files){
     if(!/\.xlsx$/i.test(base)){if(/\.xls$/i.test(base))skip.push(base+' – קובץ xls ישן, לשמור כ־xlsx');return}
     if(/^סודי - /.test(base)){skip.push(base+' – קובץ סודי');return}
     if(/GroupPupilsList|ClassPupils/i.test(base)){skip.push(base+' – רשימת תלמידים, לא מיפוי');return}
+    if(/^בונוס/.test(base)){skip.push(base+' – קובץ בונוס, לא מיפוי');return}
     let names;try{names=detect(XLSX.read(buf,{type:'array'}))}catch(e){skip.push(base+' – לא נקרא');return}
     if(!names.length){skip.push(base+' – לא נמצאו שמות');return}
     if(names.every(n=>/^תלמיד \d+$/.test(n))){skip.push(base+' – כבר עם מספרים');return}
@@ -215,7 +216,7 @@ async function run(){
   extra.forEach(x=>{if(multi(x))pairs.push([x,codeFor(map,x,st)]);else every.push([x,map.get(x+' (שם שהוספת)')||codeFor(map,x+' (שם שהוספת)',st)])});
   if(!on.length&&!extra.length)throw new Error('לא נבחר אף שם.');
   const names=[...on,...extra],rep=pairs.length?nameReplacer(pairs):x=>x,pm=new Map(pairs);
-  const done=[],w=[],used=new Set();let total=0;
+  const words=new Map(),done=[],w=[],used=new Set();let total=0;
   for(const f of CUR.files){
     $('go').textContent='מחליף… '+(done.length+1)+' מתוך '+CUR.files.length;await new Promise(r=>setTimeout(r));
     const keep=keepWords(XLSX.read(f.buf,{type:'array'}));
@@ -226,7 +227,8 @@ async function run(){
     const dir=f.path.includes('/')?f.path.split('/').slice(0,-1).map(rep).join('/')+'/':'';
     let name=dir+'לשלוח - '+fn+' - מספרים',k=2;while(used.has(name))name=dir+'לשלוח - '+fn+' - מספרים ('+k+++')';used.add(name);
     done.push({name:name+'.xlsx',base:fn,buf});
-    if(left.txt.length)w.push((CUR.files.length>1?fn+':\n':'')+left.txt.slice(0,8).join('\n'));
+    left.txt.forEach(t=>{const k=t.split(' (')[0];if(!words.has(k))words.set(k,fn+' · '+t.slice(k.length+2,-1))});
+    if(left.txt.length&&0)w.push((CUR.files.length>1?fn+':\n':'')+left.txt.slice(0,8).join('\n'));
     if(hasId(buf))w.push(fn+': יש מספרים של 8–9 ספרות, אולי תעודות זהות. למחוק אותם לפני ששולחים.');
     if(left.img)w.push(fn+': יש תמונות. הדף לא בודק אם יש בהן שמות.');
   }
@@ -234,8 +236,10 @@ async function run(){
   if(done.length===1)OUT={buf:done[0].buf,name:done[0].name.split('/').pop(),base:done[0].base,map};
   else{const z=new JSZip();done.forEach(d=>z.file(d.name,d.buf));OUT={buf:await z.generateAsync({type:'arraybuffer'}),name:'לשלוח - כל המיפויים עם מספרים.zip',base:'כל התלמידים',map}}
   KEY=map;NEXT=st.n;
-  show('resOk',(done.length>1?'הוחלפו '+done.length+' מיפויים: ':'הוחלפו ')+names.length+' שמות ('+total+' מקומות). הציונים והנוסחאות לא השתנו.'+(w.length?'':'\nהדף לא מצא שמות שנשארו. אפשר להוריד.')+(off.size?'\nלא הוחלפו, כי לא סומנו ברשימה: '+[...off].join(', '):''));
-  show('resWarn',w.length?'לבדוק לפני ששולחים – מילים שדומות לשמות נשארו:\n'+w.join('\n\n'):'');
+  show('resOk',(done.length>1?'הוחלפו '+done.length+' מיפויים: ':'הוחלפו ')+names.length+' שמות ('+total+' מקומות). הציונים והנוסחאות לא השתנו.'+(w.length||words.size?'':'\nהדף לא מצא שמות שנשארו. אפשר להוריד.')+(off.size?'\nלא הוחלפו, כי לא סומנו ברשימה: '+[...off].join(', '):''));
+  show('resWarn',w.join('\n\n'));
+  const lb=$('leftBtns');lb.textContent='';$('left').hidden=!words.size;
+  words.forEach((where,k)=>{const b=document.createElement('button');b.className='o chip';b.type='button';b.textContent=k;b.title=where;b.setAttribute('aria-pressed','false');b.onclick=()=>{const on=b.getAttribute('aria-pressed')!=='true';b.setAttribute('aria-pressed',on)};lb.append(b)});
   $('res').hidden=false;$('res').scrollIntoView({behavior:'smooth'});
 }
 function save(buf,name,type){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([buf],{type:type||'application/octet-stream'}));a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000)}
@@ -271,6 +275,7 @@ $('dir').onchange=$('file').onchange=guard('err',async e=>{const f=[...e.target.
 $('key').onchange=guard('err',pick(loadKey));
 $('back').onchange=guard('backMsg',async e=>{const f=[...e.target.files];e.target.value='';if(f.length)await back(f)});
 $('go').onclick=guard('err',run);
+$('fixLeft').onclick=guard('err',async()=>{const p=[...document.querySelectorAll('#leftBtns [aria-pressed=true]')].map(b=>b.textContent);if(!p.length){show('fixMsg','קודם לוחצים על המילים שהן שמות.','err');return}show('fixMsg','');const t=$('extra');t.value=(t.value.trim()?t.value.trim()+'\n':'')+p.join('\n');await run()});
 $('dl').onclick=()=>save(OUT.buf,OUT.name);
 $('dlKey').onclick=guard('keyMsg',saveKey);
 $('open').onclick=guard('err',openKey);

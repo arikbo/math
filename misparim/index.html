@@ -38,6 +38,8 @@ input[type=password]{font:16px Arial;min-height:46px;padding:8px 14px;border:1.5
 input[type=checkbox]{width:20px;height:20px}
 textarea{width:100%;min-height:64px;font:16px Arial;border:1.5px solid #cfc7dd;border-radius:12px;padding:10px}
 summary{cursor:pointer;font-weight:700;font-size:18px}
+.chip{min-height:40px;padding:6px 16px}
+.chip[aria-pressed=true]{background:#B9533A;color:#fff;box-shadow:none}
 [hidden]{display:none!important}
 footer{text-align:center;color:#555A70;font-size:13px;padding:14px 0 28px}
 </style>
@@ -66,6 +68,8 @@ footer{text-align:center;color:#555A70;font-size:13px;padding:14px 0 28px}
 <h2>3. הורדה</h2>
 <div class="msg ok" id="resOk"></div>
 <div class="msg warn" id="resWarn" hidden></div>
+<div class="msg warn" id="left" hidden><b>יש כאן שם של תלמיד?</b> לוחצים עליו. מילים רגילות משאירים. אם אין אף שם, אפשר להוריד.
+<div class="row" id="leftBtns" style="margin:12px 0"></div><button id="fixLeft">להחליף את מה שסימנתי</button><div class="msg" id="fixMsg" role="alert" hidden></div></div>
 <div class="row" style="margin-top:14px"><button id="dl">המיפוי עם מספרים – לשלוח</button></div>
 <p class="mut"><b>המפתח הסודי, נעול בסיסמה.</b> בוחרים סיסמה (8 תווים לפחות), כותבים אותה פעמיים ומורידים:</p>
 <div class="row"><input type="password" id="pw1" aria-label="סיסמה" placeholder="סיסמה" autocomplete="new-password"><input type="password" id="pw2" aria-label="שוב אותה סיסמה" placeholder="שוב אותה סיסמה" autocomplete="new-password"><button class="red" id="dlKey">קובץ המפתח – סודי</button></div>
@@ -81,9 +85,9 @@ footer{text-align:center;color:#555A70;font-size:13px;padding:14px 0 28px}
 <div class="msg" id="backMsg" role="status" hidden></div>
 </details>
 </main>
-<footer>גרסה 9<br>נבנה על ידי: אריק - <span dir="ltr">@mathfun.with.arik</span></footer>
+<footer>גרסה 10<br>נבנה על ידי: אריק - <span dir="ltr">@mathfun.with.arik</span></footer>
 <script src="../hitarvut/lib/xlsx.full.min.js"></script>
 <script src="../hitarvut/lib/jszip.min.js"></script>
-<script src="app.js?v=9"></script>
+<script src="app.js?v=10"></script>
 </body>
 </html>
