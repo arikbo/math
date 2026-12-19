@@ -137,7 +137,7 @@ async function run(){
   const n2=await applySplit(zip,split);
   const out=await zip.generateAsync({type:'arraybuffer',compression:'DEFLATE'});
   const left=await leftovers(out,names),fn=rep(CUR.fname.replace(/\.xlsx$/i,''));
-  OUT={buf:out,name:fn+' - מספרים.xlsx',map};
+  OUT={buf:out,name:'לשלוח - '+fn+' - מספרים.xlsx',base:fn,map};
   KEY=map;NEXT=st.n;
   show('resOk','הוחלפו '+names.length+' שמות ('+(hits+n2)+' מקומות בקובץ). הציונים והנוסחאות לא השתנו.');
   const w=[];if(left.txt.length)w.push('לבדוק לפני ששולחים – מילים שדומות לשמות נשארו:\n'+left.txt.slice(0,15).join('\n'));if(left.img)w.push('יש בקובץ תמונות. הדף לא בודק אם יש בהן שמות.');
@@ -149,13 +149,13 @@ function saveKey(){
   const rows=[['מפתח מספרים ושמות'],['קובץ סודי – רק במחשב שלך. לא להעלות ל־Drive או לכלי AI'],[],[],['קוד במיפוי','שם התלמיד/ה']];
   [...OUT.map].sort((a,b)=>a[1].match(/\d+/)[0]-b[1].match(/\d+/)[0]).forEach(([n,c])=>rows.push([c,n]));
   const ws=XLSX.utils.aoa_to_sheet(rows);ws['!cols']=[{wch:16},{wch:32}];const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,'מפתח');wb.Workbook={Views:[{RTL:true}]};
-  save(XLSX.write(wb,{type:'array',bookType:'xlsx'}),'סודי - מפתח - '+OUT.name.replace(' - מספרים',''));
+  save(XLSX.write(wb,{type:'array',bookType:'xlsx'}),'סודי - מפתח - '+OUT.base+'.xlsx');
 }
 async function back(f){
   if(!KEY.size)throw new Error('קודם טוענים את קובץ המפתח, בחלק 1.');
   const {zip,hits}=await rewrite(await f.arrayBuffer(),codeReplacer([...KEY]));
   if(!hits)throw new Error('לא מצאתי בקובץ ״תלמיד 1״, ״תלמיד 2״ וכו׳.');
-  save(await zip.generateAsync({type:'arraybuffer',compression:'DEFLATE'}),f.name.replace(/( - מספרים)?\.(xlsx|docx)$/i,' - עם שמות.$2'));
+  save(await zip.generateAsync({type:'arraybuffer',compression:'DEFLATE'}),'סודי - עם שמות - '+f.name.replace(/^לשלוח - /,'').replace(/ - מספרים(?=\.(xlsx|docx)$)/i,''));
   show('backMsg','הקובץ עם השמות ירד. הוא סודי, כמו המפתח.','ok');
 }
 const guard=(id,fn)=>async e=>{show(id,'');try{await fn(e)}catch(x){show(id,x.message||'משהו השתבש בקריאת הקובץ','err')}};
